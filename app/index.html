@@ -4779,6 +4779,7 @@ tr.row-detail .rd span {
         mergeMessages([data.message]);
         /* نسخة على الجهاز فورًا، والشيت ناقل بس */
         voiceStore(data.message.id, blob, mime, name);
+        if (isImageMime(mime)) FILE_URLS[data.message.id] = URL.createObjectURL(blob);
         voicePersist();
       }
       state.messagesLoaded = true;
@@ -5722,12 +5723,6 @@ tr.row-detail .rd span {
         if (menu.contains(ev.target)) return;
         hideAttachMenu();
       });
-      Array.prototype.forEach.call(document.querySelectorAll('[data-load-img]'), function (btn) {
-        btn.onclick = function () { loadChatImage(btn.getAttribute('data-load-img')); };
-      });
-      Array.prototype.forEach.call(document.querySelectorAll('[data-open-file]'), function (btn) {
-        btn.onclick = function () { openChatFile(btn.getAttribute('data-open-file')); };
-      });
       wireMessageActions();
       Array.prototype.forEach.call(document.querySelectorAll('[data-voice]'), function (btn) {
         btn.onclick = function () {
@@ -5738,8 +5733,14 @@ tr.row-detail .rd span {
       var chatBox = el('chatBody');
       if (chatBox) {
         chatBox.onclick = function (ev) {
-          var b = ev.target && ev.target.closest ? ev.target.closest('[data-voice]') : null;
-          if (b) playVoice(b.getAttribute('data-voice'), b.closest('.voice'));
+          var t = ev.target;
+          if (!t || !t.closest) return;
+          var loadImg = t.closest('[data-load-img]');
+          if (loadImg) { loadChatImage(loadImg.getAttribute('data-load-img')); return; }
+          var openFile = t.closest('[data-open-file]');
+          if (openFile) { openChatFile(openFile.getAttribute('data-open-file')); return; }
+          var voiceBtn = t.closest('[data-voice]');
+          if (voiceBtn) playVoice(voiceBtn.getAttribute('data-voice'), voiceBtn.closest('.voice'));
         };
       }
       return;
