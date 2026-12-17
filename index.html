@@ -1516,6 +1516,49 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 .chat-send .slot.has-text .mic-btn { display: none; }
 .chat-send .slot .send-btn:only-child { display: grid; }
 
+/* ============================================================
+   الشير — صفحة اللينكات + صفحة القراءة العامة
+   ============================================================ */
+.share-wrap { padding: 4px 2px 40px; }
+.share-lead { color:#5d6b70; font-size:13px; line-height:1.7; max-width:720px; margin:0 0 18px; }
+.share-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-bottom:26px; }
+.share-card { border:1px solid #E3E8E6; border-radius:14px; padding:16px 16px 18px; background:#fff; display:flex; flex-direction:column; gap:10px; }
+.share-card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.share-card h3 { margin:0; font-size:15px; color:#17343b; }
+.share-tag { font-size:11px; color:#0C7A5C; background:#EAF6F1; border-radius:999px; padding:3px 9px; white-space:nowrap; }
+.share-desc { margin:0; font-size:12.5px; line-height:1.7; color:#5d6b70; flex:1; }
+.share-h2 { font-size:14px; color:#17343b; margin:22px 0 10px; }
+.share-empty { color:#7b8a90; font-size:13px; }
+.share-table-wrap { overflow:auto; border:1px solid #E3E8E6; border-radius:12px; }
+.share-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.share-table th { text-align:right; background:#F4F8F6; color:#41585f; font-weight:600; padding:9px 10px; white-space:nowrap; }
+.share-table td { padding:9px 10px; border-top:1px solid #EDF1EF; color:#22323a; vertical-align:middle; }
+.share-table td.num { font-variant-numeric:tabular-nums; }
+.share-table tr.is-dead td { color:#93a1a6; }
+.share-token { color:#8b999e; font-size:11px; }
+.share-actions { display:flex; gap:8px; justify-content:flex-end; }
+.share-actions .btn { padding:6px 12px; font-size:12px; }
+.btn.danger { color:#B03A2E; border-color:#F0D4D0; }
+
+body.share-public #authScreen,
+body.share-public #appShell,
+body.share-public .ptr,
+body.share-public #toasts { display:none !important; }
+body.share-public { background:#F2F6F4; }
+.share-public-wrap { max-width:860px; margin:0 auto; padding:28px 16px 60px; }
+.share-public-card { background:#fff; border:1px solid #E3E8E6; border-radius:16px; padding:26px 24px 22px; }
+.share-public-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.share-public-brand { font-size:12px; letter-spacing:.08em; color:#0C7A5C; font-weight:700; }
+.share-public-card h1 { font-size:22px; margin:0 0 6px; color:#17343b; }
+.share-public-meta { font-size:12px; color:#7b8a90; margin:0 0 18px; }
+.share-public-kpis { display:flex; gap:12px; margin-bottom:8px; }
+.share-public-kpis .kpi { flex:1; background:#F4F8F6; border-left:4px solid #1F4E5A; border-radius:10px; padding:12px 14px; }
+.share-public-kpis .kpi span { display:block; font-size:11.5px; color:#5d6b70; margin-bottom:4px; }
+.share-public-kpis .kpi b { font-size:22px; color:#17343b; }
+.share-public-sub { font-size:12px; color:#7b8a90; margin:10px 0 4px; }
+.share-public-block h2 { font-size:13.5px; color:#17343b; margin:20px 0 8px; }
+.share-public-foot { margin:22px 0 0; font-size:11.5px; line-height:1.7; color:#8b999e; border-top:1px solid #EDF1EF; padding-top:14px; }
+
 </style>
 </head>
 <body>
@@ -1925,7 +1968,8 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     { id: 'mine', label: 'المرسل سابقًا', icon: 'table', feature: 'report' },
     { id: 'approvals', label: 'طلبات التسجيل', icon: 'user-check', perm: 'approvals' },
     { id: 'users', label: 'المستخدمين', icon: 'users', perm: 'users' },
-    { id: 'comments', label: 'التعليقات', icon: 'comment', perm: 'manageComments' }
+    { id: 'comments', label: 'التعليقات', icon: 'comment', perm: 'manageComments' },
+    { id: 'share', label: 'الشير', icon: 'link', adminOnly: true }
   ];
 
   /* بنود الحضور التلاتة بقت صلاحية لكل حساب، والأدمن العام معاه الكل */
@@ -1973,6 +2017,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     var isAdmin = !!user && user.role === ROLES.ADMIN;
     return NAV.filter(function (item) {
       if (item.feature && !FEATURES[item.feature]) return false;
+      if (item.adminOnly) return isAdmin;
       if (item.group) return tabsFor(user, item.group).length > 0;
       var need = PERM_BY_VIEW[item.id];
       if (need === 'defects' || need === 'assistant' || need === 'approvals') return isAdmin || perms[need] === true;
@@ -1983,6 +2028,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
   }
 
   function canView(user, view) {
+    if (view === 'share') return !!user && user.role === ROLES.ADMIN;
     var need = PERM_BY_VIEW[view];
     if (!need) return true;
     if (user && user.role === ROLES.ADMIN) return true;
@@ -2215,7 +2261,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.62';
+  var BUILD = '2.9.63';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2239,7 +2285,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     bootstrap: 1, signup: 1, login: 1, logout: 1, changePassword: 1,
     addComment: 1, deleteComment: 1, sendMessage: 1, sendVoice: 1,
     submitReports: 1, deleteReport: 1,
-    sendSupport: 1, supportReply: 1, attendanceSubmit: 1,
+    sendSupport: 1, supportReply: 1, attendanceSubmit: 1, shareCreate: 1, shareRevoke: 1,
     approve: 1, reject: 1, setRole: 1, setUserStatus: 1,
     resetPassword: 1, deleteUser: 1
   };
@@ -2251,6 +2297,8 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     hr: [],
     hrLoaded: false,
     comments: [],
+    share: null,
+    shareBusy: false,
     requests: [],
     approvals: [],
     empQuery: '',
@@ -2899,7 +2947,8 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.7-2.5 2-2.5 3.8"/><path d="M12 17h.01"/>',
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
-      comment: '<path d="M4 5h16v10H9l-5 4Z"/><path d="M8 9h8M8 12h5"/>'
+      comment: '<path d="M4 5h16v10H9l-5 4Z"/><path d="M8 9h8M8 12h5"/>',
+      link: '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>'
     };
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || '') + '</svg>';
   }
@@ -2919,7 +2968,8 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     mine: ['المرسل سابقًا', 'التقارير اللي إنت أرسلتها'],
     approvals: ['طلبات التسجيل', 'وافق أو ارفض الحسابات الجديدة'],
     users: ['المستخدمين', 'الصلاحيات وحالة الحسابات'],
-    comments: ['التعليقات', 'قايمة التعليقات المستخدمة في الفورم']
+    comments: ['التعليقات', 'قايمة التعليقات المستخدمة في الفورم'],
+    share: ['الشير', 'لينكات قراءة فقط لداتا مختارة']
   };
 
   var CHAT_VIEWS = { home: 'الشات العام', support: 'الدعم', assistant: 'المساعد الذكي' };
@@ -2989,6 +3039,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     else if (state.view === 'approvals') view.innerHTML = renderApprovals();
     else if (state.view === 'users') view.innerHTML = renderUsers();
     else if (state.view === 'comments') view.innerHTML = renderComments();
+    else if (state.view === 'share') view.innerHTML = renderShare();
     else if (state.view === 'account') view.innerHTML = renderAccount();
     else if (state.view === 'attendance') view.innerHTML = renderAttendance();
     else if (state.view === 'submitted') view.innerHTML = renderSubmitted();
@@ -7515,6 +7566,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
   }
 
   function bindView() {
+    if (state.view === 'share') bindShare();
     if (state.view === 'requests') bindRequests();
     if (state.view === 'reqApprovals') bindRequests();
     if (state.view === 'empSearch') bindEmpSearch();
@@ -7982,6 +8034,175 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
   }
 
   /* نفس اللي زرار «تحديث» في كل شاشة بيعمله */
+
+  /* ============================================================
+     الشير — لينكات قراءة فقط
+     ============================================================ */
+
+  var SHARE_DESC = {
+    'attendance-summary': 'إجماليات الحضور والغياب: أعداد لكل حالة، ولكل تيم، ولكل وظيفة — من غير أسماء ولا أرقام موظفين.',
+    'defects-summary': 'إجماليات عيوب اللاينات: أعداد لكل يوم، ولكل لاين، ولكل وردية — من غير أسماء ولا أرقام موظفين.'
+  };
+
+  function shareUrl(token) {
+    var base = location.origin + location.pathname;
+    return base + '?share=' + encodeURIComponent(token);
+  }
+
+  function shareDate(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return C.formatDate(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2)) +
+      ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+
+  function loadShare() {
+    return api('shareList').then(function (data) {
+      state.share = data;
+      if (state.view === 'share') render();
+    });
+  }
+
+  function renderShare() {
+    var s = state.share;
+    if (!s) return '<div class="share-wrap"><p class="share-empty">جاري التحميل…</p></div>';
+    var links = (s.links || []).filter(function (l) { return l.live; });
+    var dead = (s.links || []).filter(function (l) { return !l.live; });
+    var cards = (s.datasets || []).map(function (d) {
+      return '<div class="share-card">' +
+        '<div class="share-card-head"><h3>' + esc(d.label) + '</h3><span class="share-tag">قراءة فقط</span></div>' +
+        '<p class="share-desc">' + esc(SHARE_DESC[d.key] || '') + '</p>' +
+        '<button type="button" class="btn btn-primary" data-share-new="' + esc(d.key) + '"' + (state.shareBusy ? ' disabled' : '') + '>إنشاء لينك</button>' +
+        '</div>';
+    }).join('');
+    var rows = links.map(function (l) {
+      return '<tr>' +
+        '<td><strong>' + esc(l.label) + '</strong><br><small class="share-token">' + esc(l.token.slice(0, 12)) + '…</small></td>' +
+        '<td>' + esc(shareDate(l.createdAt)) + '</td>' +
+        '<td>' + esc(shareDate(l.expiresAt)) + '</td>' +
+        '<td>' + esc(String(l.views || 0)) + '</td>' +
+        '<td class="share-actions">' +
+          '<button type="button" class="btn btn-ghost" data-share-copy="' + esc(l.token) + '">نسخ اللينك</button>' +
+          '<button type="button" class="btn btn-ghost danger" data-share-revoke="' + esc(l.token) + '">إلغاء</button>' +
+        '</td></tr>';
+    }).join('');
+    var deadRows = dead.length ? '<h2 class="share-h2">لينكات مقفولة</h2><div class="share-table-wrap"><table class="share-table"><thead><tr><th>الداتا</th><th>اتعمل</th><th>كان بينتهي</th><th>مشاهدات</th><th>الحالة</th></tr></thead><tbody>' +
+      dead.map(function (l) {
+        return '<tr class="is-dead"><td>' + esc(l.label) + '</td><td>' + esc(shareDate(l.createdAt)) + '</td><td>' + esc(shareDate(l.expiresAt)) +
+          '</td><td>' + esc(String(l.views || 0)) + '</td><td>' + (l.revoked ? 'ملغي' : 'منتهي') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '';
+    return '<div class="share-wrap">' +
+      '<p class="share-lead">اللينك بيفتح صفحة قراءة فقط بالداتا اللي تختارها، من غير تسجيل دخول ومن غير أي صفحة تانية. اللينك بيقف لوحده بعد ٣٠ يوم، وتقدر تلغيه في أي وقت.</p>' +
+      '<div class="share-cards">' + cards + '</div>' +
+      '<h2 class="share-h2">لينكات شغالة</h2>' +
+      (links.length
+        ? '<div class="share-table-wrap"><table class="share-table"><thead><tr><th>الداتا</th><th>اتعمل</th><th>بينتهي</th><th>مشاهدات</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="share-empty">مفيش لينكات شغالة.</p>') +
+      deadRows +
+      '</div>';
+  }
+
+  function bindShare() {
+    var view = el('view');
+    if (!view) return;
+    view.onclick = function (ev) {
+      var t = ev.target.closest ? ev.target.closest('button') : null;
+      if (!t) return;
+      var mk = t.getAttribute('data-share-new');
+      if (mk) {
+        if (state.shareBusy) return;
+        state.shareBusy = true;
+        t.disabled = true;
+        api('shareCreate', { dataset: mk }).then(function (data) {
+          state.shareBusy = false;
+          var url = shareUrl(data.link.token);
+          copyText(url).then(function () { toast('اللينك اتنسخ', 'ok'); }, function () {});
+          return loadShare().then(function () {
+            var box = el('shareJustMade');
+            if (box) box.textContent = url;
+          });
+        }).catch(function (err) {
+          state.shareBusy = false;
+          toast(err.message || 'مش قادر أعمل لينك', 'err');
+          render();
+        });
+        return;
+      }
+      var cp = t.getAttribute('data-share-copy');
+      if (cp) {
+        copyText(shareUrl(cp)).then(function () { toast('اللينك اتنسخ', 'ok'); }, function () { toast('النسخ مش متاح', 'err'); });
+        return;
+      }
+      var rv = t.getAttribute('data-share-revoke');
+      if (rv) {
+        if (!window.confirm('اللينك ده هيقف حالًا ومش هيفتح تاني. تأكد؟')) return;
+        t.disabled = true;
+        api('shareRevoke', { share: rv }).then(function () {
+          toast('اللينك اتلغى', 'ok');
+          return loadShare();
+        }).catch(function (err) {
+          t.disabled = false;
+          toast(err.message || 'مش قادر ألغي اللينك', 'err');
+        });
+      }
+    };
+  }
+
+  function publicTable(title, obj, keyLabel) {
+    var keys = Object.keys(obj || {});
+    if (!keys.length) return '';
+    keys.sort(function (a, b) { return (obj[b] || 0) - (obj[a] || 0) || (a < b ? -1 : 1); });
+    return '<div class="share-public-block"><h2>' + esc(title) + '</h2><table class="share-table"><thead><tr><th>' + esc(keyLabel) + '</th><th>العدد</th></tr></thead><tbody>' +
+      keys.map(function (k) {
+        return '<tr><td>' + esc(k || '—') + '</td><td class="num">' + esc(String(obj[k])) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function publicShareHtml(d) {
+    var data = d.data || {};
+    var body = '';
+    if (d.dataset === 'attendance-summary') {
+      body = '<div class="share-public-kpis">' +
+        '<div class="kpi"><span>حالات النهارده</span><b>' + esc(String((data.day || {}).total || 0)) + '</b></div>' +
+        '<div class="kpi"><span>حالات الأسبوع</span><b>' + esc(String((data.week || {}).total || 0)) + '</b></div>' +
+        '</div>' +
+        '<p class="share-public-sub">الأسبوع: ' + esc(data.from || '') + ' إلى ' + esc(data.to || '') + '</p>' +
+        publicTable('الأسبوع — لكل حالة', (data.week || {}).byStatus, 'الحالة') +
+        publicTable('الأسبوع — لكل تيم', (data.week || {}).byTeam, 'التيم') +
+        publicTable('الأسبوع — لكل وظيفة', (data.week || {}).byPosition, 'الوظيفة') +
+        publicTable('الأسبوع — لكل يوم', (data.week || {}).byDay, 'اليوم');
+    } else {
+      body = '<div class="share-public-kpis"><div class="kpi"><span>إجمالي العيوب</span><b>' + esc(String(data.total || 0)) + '</b></div></div>' +
+        '<p class="share-public-sub">من ' + esc(data.from || '') + ' إلى ' + esc(data.to || '') + '</p>' +
+        publicTable('لكل يوم', data.byDay, 'اليوم') +
+        publicTable('لكل لاين', data.byLine, 'اللاين') +
+        publicTable('لكل وردية', data.byShift, 'الوردية');
+    }
+    return '<div class="share-public-card">' +
+      '<div class="share-public-head"><span class="share-public-brand">نظام الجودة</span><span class="share-tag">قراءة فقط</span></div>' +
+      '<h1>' + esc(d.label || 'داتا مشتركة') + '</h1>' +
+      '<p class="share-public-meta">اتعمل في ' + esc(shareDate(d.createdAt)) + ' · بينتهي ' + esc(shareDate(d.expiresAt)) + '</p>' +
+      body +
+      '<p class="share-public-foot">اللينك ده بيعرض إجماليات بس: من غير أسماء، ومن غير أرقام موظفين، ومن غير صور أو تليفونات. صاحب النظام يقدر يلغيه في أي وقت.</p>' +
+      '</div>';
+  }
+
+  function renderPublicShare(token) {
+    document.body.classList.add('share-public');
+    var host = document.createElement('div');
+    host.className = 'share-public-wrap';
+    host.innerHTML = '<div class="share-public-card"><p class="share-empty">جاري تحميل الداتا…</p></div>';
+    document.body.appendChild(host);
+    api('shareView', { share: token }, { publicCall: true, forceGet: true }).then(function (d) {
+      host.innerHTML = publicShareHtml(d);
+      document.title = (d.label || 'داتا مشتركة') + ' · نظام الجودة';
+    }).catch(function (err) {
+      host.innerHTML = '<div class="share-public-card"><h1>اللينك مش متاح</h1><p class="share-empty">' +
+        esc(err && err.message ? err.message : 'اللينك مش موجود أو اتقفل.') + '</p></div>';
+    });
+  }
+
   function refreshViewData() {
     var p;
     if (!state.user) p = refreshPing();
@@ -8002,6 +8223,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     else if (state.view === 'approvals') p = loadPending();
     else if (state.view === 'users') p = loadUsers();
     else if (state.view === 'comments') p = loadComments();
+    else if (state.view === 'share') p = loadShare();
     else if (state.view === 'account') p = api('me').then(function (data) {
       if (data && data.user) { state.user = data.user; saveSession(); }
       if (state.view === 'account') render();
@@ -8186,6 +8408,9 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
   }
 
   function boot() {
+    var shareToken = '';
+    try { shareToken = new URLSearchParams(location.search).get('share') || ''; } catch (e) { shareToken = ''; }
+    if (shareToken) { renderPublicShare(shareToken); return; }
     applyTheme((function () {
       try { return localStorage.getItem(STORE.theme) || 'light'; } catch (e) { return 'light'; }
     })());
