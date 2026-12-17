@@ -1232,7 +1232,7 @@ tr.row-detail .rd span {
 .def-comment { display: grid; gap: 4px; margin-top: 10px; }
 .def-comment > span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
 .def-comment input, .def-comment textarea { width: 100%; box-sizing: border-box; padding: 10px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-family: inherit; font-size: 12.5px; }
-.def-comment textarea { min-height: 68px; max-height: 220px; line-height: 1.6; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; background: transparent; color: inherit; }
+.def-comment textarea { min-height: 76px; max-height: 200px; line-height: 1.7; resize: none; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; background: var(--surface-2); color: inherit; border-radius: 14px; padding: 11px 12px; font-size: 13px; }
 .def-comment textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 .def-savebar {
   position: fixed; inset-inline: 0; bottom: 0; background: rgba(255,255,255,.97);
@@ -1990,7 +1990,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.19';
+  var BUILD = '2.9.20';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -4196,8 +4196,11 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     var cm = el('defComment');
     if (cm) {
       var defGrow = function () {
+        var max = 200;
         cm.style.height = 'auto';
-        cm.style.height = Math.min(Math.max(cm.scrollHeight + 2, 68), 220) + 'px';
+        var h = cm.scrollHeight + 2;
+        cm.style.height = Math.min(Math.max(h, 76), max) + 'px';
+        cm.style.overflowY = h > max ? 'auto' : 'hidden';
       };
       cm.oninput = function () { d.comment = cm.value; defGrow(); };
       defGrow();
