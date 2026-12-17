@@ -1957,7 +1957,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.13-voice';
+  var BUILD = '2.9.14-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -7036,10 +7036,16 @@ tr.row-detail .rd span {
     window.addEventListener('pageshow', function () { refreshActiveView(); });
 
     el('nav').addEventListener('click', function (ev) {
-      var tabBtn = ev.target.closest ? ev.target.closest('[data-tab-view]') : null;
-      if (tabBtn) { go(tabBtn.getAttribute('data-tab-view')); return; }
       var btn = ev.target.closest ? ev.target.closest('[data-view]') : null;
       if (btn) { closeSidebar(); go(btn.getAttribute('data-view')); }
+    });
+    /* تابات الشاشة جوه #view، فمستمع على المستند مش على القايمة الجانبية */
+    document.addEventListener('click', function (ev) {
+      if (!ev.target || !ev.target.closest) return;
+      var tabBtn = ev.target.closest('[data-tab-view]');
+      if (!tabBtn) return;
+      ev.preventDefault();
+      go(tabBtn.getAttribute('data-tab-view'));
     });
     el('logoutBtn').onclick = function () {
       api('logout').catch(function () { /* بنطلع برضه */ }).then(function () {
