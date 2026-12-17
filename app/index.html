@@ -4508,9 +4508,9 @@ tr.row-detail .rd span {
     else if (kind === 'yesterday') ASSIST_PICK.day = 'ليوم أمس';
     else if (kind === 'week') ASSIST_PICK.day = 'لآخر أسبوع';
     else if (kind === 'month') ASSIST_PICK.day = 'لآخر شهر';
-    else if (kind === 'mail') ASSIST_PICK.delivery = 'ويتبعت على الميل';
-    else if (kind === 'chat') ASSIST_PICK.delivery = 'وينشر في الشات العام';
-    else if (kind === 'here') ASSIST_PICK.delivery = 'ويتعرض هنا في التطبيق';
+    else if (kind === 'mail') ASSIST_PICK.delivery = 'يتبعت على الميل';
+    else if (kind === 'chat') ASSIST_PICK.delivery = 'ينشر في الشات العام';
+    else if (kind === 'here') ASSIST_PICK.delivery = 'يتعرض هنا في التطبيق';
     if (input) input.value = assistantCompose();
     if (wrap && kind !== 'pick') wrap.hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll('[data-qc]'), function (b) {
