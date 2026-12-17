@@ -1588,7 +1588,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.7.2';
+  var BUILD = '2.8.0';
 
   /* نفس نقاط الفورم القديم — صفحة الحضور بتشتغل بيهم زي الأصل */
   var OLD_TABLE_KEY = 'attendance_table_data';
@@ -1634,6 +1634,7 @@ tr.row-detail .rd span {
     profileBusy: false,
     deleted: {},
     seen: { chatAt: '' },
+    seenSent: {},
     notified: {},
     notifyState: '',
     notifyTimer: null,
@@ -2371,6 +2372,14 @@ tr.row-detail .rd span {
       '</section>';
   }
 
+  /* مشغل الصوت المحفوظ على الجهاز: بيفضل موجود بعد أي إعادة رسم للشات */
+  var VOICE_URLS = {};
+
+  function voicePlayerHtml(id, url) {
+    return '<audio controls src="' + url + '"></audio>' +
+      '<a class="voice-dl" download="voice-' + esc(String(id).replace(/[^\w-]/g, '')) + '.webm" href="' + url + '">تحميل</a>';
+  }
+
   function renderMessages() {
     if (!state.messages.length) {
       return '<div class="empty"><div class="big">💬</div><strong>مفيش رسائل لسه</strong>' +
@@ -2388,12 +2397,14 @@ tr.row-detail .rd span {
             '<button type="button" class="btn btn-ghost btn-sm" data-open-file="' + esc(m.id) + '">فتح</button>' +
           '</div>' + (m.text && m.text.indexOf('ملف:') !== 0 ? '<div class="msg-text">' + esc(m.text) + '</div>' : '')
         : m.hasAudio
-        ? '<div class="voice" data-voice-holder="' + esc(m.id) + '">' +
-            '<button type="button" class="voice-play" data-voice="' + esc(m.id) + '" aria-label="تشغيل الرسالة الصوتية">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>' +
-            '</button>' +
-            '<span class="voice-len">' + esc(formatDuration(m.audioDuration)) + '</span>' +
-            '<span class="voice-wave" aria-hidden="true"></span>' +
+        ? '<div class="voice" data-voice-holder="' + esc(m.id) + '"' + (VOICE_URLS[m.id] ? ' data-loaded="1"' : '') + '>' +
+            (VOICE_URLS[m.id]
+              ? voicePlayerHtml(m.id, VOICE_URLS[m.id])
+              : '<button type="button" class="voice-play" data-voice="' + esc(m.id) + '" aria-label="تشغيل الرسالة الصوتية">' +
+                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>' +
+                '</button>' +
+                '<span class="voice-len">' + esc(formatDuration(m.audioDuration)) + '</span>' +
+                '<span class="voice-wave" aria-hidden="true"></span>') +
           '</div>'
         : '<div class="msg-text">' + esc(m.text) + '</div>';
       return '<div class="msg ' + cls + '" data-msg="' + esc(m.id) + '">' +
@@ -2401,6 +2412,8 @@ tr.row-detail .rd span {
           (own || m.isAssistant ? '' : avatarHtml(m.employeeId, m.name, 'avatar-xs')) +
           '<span class="msg-name">' + esc(own ? 'أنت' : (m.name ? C.shortName(m.name) : (m.employeeId || C.ASSISTANT_NAME))) + '</span>' +
           '<span class="msg-time">' + esc(C.formatStamp(m.createdAt)) + '</span>' +
+          (own ? '<span class="tick' + (m.seenAt ? ' is-seen' : '') + '" title="' +
+            (m.seenAt ? 'اتشافت' : 'اتبعتت') + '">' + (m.seenAt ? '✓✓' : '✓') + '</span>' : '') +
         '</div>' +
         body +
       '</div>';
@@ -2646,6 +2659,20 @@ tr.row-detail .rd span {
     } catch (e) { /* مش حرج */ }
   }
 
+  /* علامة اتشافت: دفعة واحدة لكل فتح للشات، وبس للرسايل المعروضة فعلًا */
+  function markSeenBatch() {
+    if (!state.user || document.hidden || state.view !== 'home') return;
+    var me = String(state.user.employeeId);
+    var ids = state.messages.filter(function (m) {
+      return m && m.id && !m.isAssistant && String(m.employeeId) !== me && !m.seenAt && !state.seenSent[m.id];
+    }).map(function (m) { return m.id; }).slice(0, 100);
+    if (!ids.length) return;
+    ids.forEach(function (id) { state.seenSent[id] = 1; });
+    api('chatSeen', { ids: ids }).catch(function () {
+      ids.forEach(function (id) { delete state.seenSent[id]; });
+    });
+  }
+
   function paintChat() {
     var body = el('chatBody');
     if (!body) return;
@@ -2665,6 +2692,7 @@ tr.row-detail .rd span {
       body.scrollTop = keepScroll;           /* مانقفزش: نسيب مكان القراءة زي ما هو */
       if (after > before) showPill('chatNewPill', after - before);
     }
+    markSeenBatch();
   }
 
   function showPill(id, count) {
@@ -4716,10 +4744,10 @@ tr.row-detail .rd span {
   }
 
   function paintVoice(holder, id, blob) {
-    var url = URL.createObjectURL(blob);
+    if (!VOICE_URLS[id]) VOICE_URLS[id] = URL.createObjectURL(blob);
     holder.setAttribute('data-loaded', '1');
-    holder.innerHTML = '<audio controls autoplay src="' + url + '"></audio>' +
-      '<a class="voice-dl" download="voice-' + esc(String(id).replace(/[^\w-]/g, '')) + '.webm" href="' + url + '">تحميل</a>';
+    holder.innerHTML = '<audio controls autoplay src="' + VOICE_URLS[id] + '"></audio>' +
+      '<a class="voice-dl" download="voice-' + esc(String(id).replace(/[^\w-]/g, '')) + '.webm" href="' + VOICE_URLS[id] + '">تحميل</a>';
   }
 
   /* التشغيل من الجهاز الأول؛ لو التسجيل مش محفوظ هنا بعد، بنجيبه مرة واحدة
@@ -5343,6 +5371,14 @@ tr.row-detail .rd span {
           playVoice(btn.getAttribute('data-voice'), btn.closest('.voice'));
         };
       });
+      /* تفويض على الحاوية: يشتغل حتى للرسايل اللي وصلت بعد الربط */
+      var chatBox = el('chatBody');
+      if (chatBox) {
+        chatBox.onclick = function (ev) {
+          var b = ev.target && ev.target.closest ? ev.target.closest('[data-voice]') : null;
+          if (b) playVoice(b.getAttribute('data-voice'), b.closest('.voice'));
+        };
+      }
       return;
     }
 
