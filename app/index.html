@@ -1180,6 +1180,99 @@ tr.row-detail .rd span {
 .perm-opt:hover { background: var(--brand-soft); }
 .perm-opt input { width: 18px; height: 18px; accent-color: var(--brand); }
 
+
+/* ============================================================
+   Line Defects — شاشة إنجليزي (الشكل زي الموك أب)
+   ============================================================ */
+.def-screen { padding: 0 0 92px; direction: ltr; text-align: left; }
+.def-sheet { direction: ltr; text-align: left; }
+.def-savebar { direction: ltr; }
+.def-wrap { padding: 0; }
+.def-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 12px; margin: 0 0 10px; }
+.def-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.def-fld { display: grid; gap: 4px; }
+.def-fld > span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; }
+.def-fld input, .def-fld select {
+  width: 100%; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 600; min-height: 34px;
+  font-family: inherit;
+}
+.def-chips { display: flex; gap: 6px; }
+.def-chip {
+  flex: 1; text-align: center; padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface); font-size: 12px; font-weight: 700; color: var(--muted); font-family: inherit;
+}
+.def-chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.def-secbar { display: flex; gap: 6px; margin: 0 0 10px; }
+.def-sec {
+  flex: 1; text-align: center; padding: 8px 2px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface); font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.2;
+  font-family: inherit;
+}
+.def-sec b { display: block; font-size: 12.5px; color: var(--text); }
+.def-sec.on { background: var(--brand-soft); border-color: #bfe8da; color: var(--brand-strong); }
+.def-sec.on b { color: var(--brand-strong); }
+.def-sec.has b { color: var(--brand-strong); }
+.def-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.def-head h3 { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--brand-strong); }
+.def-cnt { margin-inline-start: auto; font-size: 11px; font-weight: 700; color: var(--muted); }
+.def-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #f0f2f4; }
+.def-row:last-of-type { border-bottom: 0; }
+.def-lbl { flex: 1; font-size: 12.5px; font-weight: 600; }
+.def-step { display: flex; align-items: center; gap: 5px; }
+.def-step button {
+  width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--muted); font-size: 15px; font-weight: 700; line-height: 1; font-family: inherit;
+}
+.def-val {
+  width: 48px; height: 32px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700;
+}
+.def-val.hot { border-color: #f9c2bd; background: #fef3f2; color: #b42318; }
+.def-comment { display: grid; gap: 4px; margin-top: 10px; }
+.def-comment > span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.def-comment input { width: 100%; padding: 10px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-family: inherit; font-size: 12.5px; }
+.def-savebar {
+  position: fixed; inset-inline: 0; bottom: 0; background: rgba(255,255,255,.97);
+  border-top: 1px solid var(--border); padding: 10px 14px 12px; display: flex; align-items: center; gap: 10px; z-index: 40;
+}
+.def-tot { display: grid; line-height: 1.1; }
+.def-tot small { font-size: 9.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+.def-tot b { font-size: 17px; color: var(--brand-strong); }
+.def-save {
+  margin-inline-start: auto; border: 0; border-radius: 11px; background: var(--brand); color: #fff;
+  font-family: inherit; font-weight: 700; font-size: 13px; padding: 11px 18px;
+}
+.def-scrim { position: fixed; inset: 0; background: rgba(16,24,40,.34); z-index: 50; }
+.def-sheet {
+  position: fixed; inset-inline: 0; bottom: 0; background: var(--surface); border-radius: 20px 20px 0 0;
+  box-shadow: 0 -12px 32px rgba(16,24,40,.18); padding: 14px 14px 20px; z-index: 60; max-height: 88vh; overflow: auto;
+}
+.def-grab { width: 44px; height: 4px; border-radius: 99px; background: #e4e7ec; margin: 0 auto 10px; }
+.def-sheet h3 { margin: 0 0 3px; font-size: 14px; font-weight: 700; }
+.def-hint { margin: 0 0 10px; font-size: 10.5px; color: var(--muted); }
+.def-note {
+  background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 11px 12px;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 11.5px;
+  line-height: 1.75; color: #0f172a; white-space: pre-wrap; margin: 0 0 10px; direction: ltr; text-align: left;
+}
+.def-acts { display: flex; gap: 8px; margin-top: 4px; }
+.def-copy {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit;
+  font-weight: 700; font-size: 12.5px; border-radius: 11px; padding: 11px 14px;
+}
+.def-confirm { flex: 1; border: 0; border-radius: 11px; background: var(--brand); color: #fff; font-family: inherit; font-weight: 700; font-size: 13.5px; padding: 11px; }
+.def-hist-comment { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+/* شريط تابات جوه الشاشة (زي زرّين الدخول / حساب جديد) */
+.screen-tabs { display: flex; gap: 22px; margin: 0 0 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.screen-tab {
+  padding: 0 0 11px; background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit;
+}
+.screen-tab.is-active { color: var(--text); border-bottom-color: var(--brand); }
+@media (max-width: 560px) { .screen-tabs { gap: 16px; } .screen-tab { font-size: 12.5px; } }
+
 </style>
 </head>
 <body>
@@ -1531,6 +1624,20 @@ tr.row-detail .rd span {
      مبنيين وبيتشغلوا بكرة بمفتاح واحد: FEATURES.report = true. */
   var FEATURES = { report: false, attendance: true };
 
+  /* عيوب اللاينات: نفس الـ54 لاينة اللي في ملفه، بالترتيب، من غير أي تعديل */
+  var DEFECT_LINES = ['Back Door 1 346D','Back Door 2 346D','Luggage Room 346D','Rear Door 1 346D','Rear Door 2 346D','Roof 346D','Front Door LH 346D','Front Door RH 346D','Back Door 1 369D','Back Door 2 369D','Front Door RH 369D','Front Door LH 369D','Luggage Room 412B','Roof 369D','Rear Door 1 369D','Rear Door 2 369D','Cord Assy 412B','Floor Sub 412B','IP RHD 537D','IP LHD 537D C1','IP LHD 537D C2','IP CHR (LHD) C1','IP CHR (LHD) C2','IP CHR (LHD) C3','IP CHR (RHD)','Roof 537D','Front 537D','Rear Door 1 419D','Luggage 537D&419B','BACK DOOR 2 419D','BACK DOOR 1 419D','CH-R 130D IPNo.02','CH-R 130D ROOF','CH-R SmallFloor,No.3','CH-R SmallFloor,No.6','FRDOOR,RH130D','FRDOOR,LH130D','WIRE RR DOOR NO.1 130D','WIRE RR DOOR NO.2 130D','WIRE RR BUMPER 130D','WIRE BACK DOOR NO.1 130D','82191-F4170','8219B-02180','82191-04010','82191-F4090','8219B-F4050','82192-F4100','82191-F4140','82192-02470-2460','82192-02370-2360','578W Engine','578W Front Bumper','578W Rear Bumper','578W Luggage 2-3'];
+
+  var DEFECT_SHIFTS = ['1st shift', '2nd shift', '3rd shift'];
+
+  /* الأقسام زي الرسم: كل قسم شريحة، والقسم المفتوح بس هو اللي بيظهر */
+  var DEFECT_SECTIONS = [
+    { id: 'inspection', label: 'Inspection', fields: [['i1', '1st Inspection'], ['i2', '2nd Inspection'], ['i3', '3rd Inspection']] },
+    { id: 'defects', label: 'Defects', fields: [['misslocation', 'Misslocation'], ['pack', 'Pack'], ['firewall', 'Firewall']] },
+    { id: 'absence', label: 'Absence', fields: [['absence', 'Absence of Prodn']], comment: true },
+    { id: 'inline', label: 'In Line', fields: [['inLine', 'In Line Checker'], ['sandwich', 'Sandwich Checker']] },
+    { id: 'waiting', label: 'Waiting', fields: [['w1', 'Waiting 1st shift'], ['w2', 'Waiting 2nd shift'], ['w3', 'Waiting 3rd shift'], ['oven', 'Waiting oven'], ['hand', 'Hand'], ['et', 'E.T'], ['wFirewall', 'Waiting Firewall'], ['etLink', 'E.T Link Half']] }
+  ];
+
   /* القيمة المخزّنة إنجليزي زي النظام القديم (وبتتكتب في الشيت بالحرف،
      «Line Stopagge» بجيم مضعّفة عن قصد)، والمعروض في القايمة زي ما هو مكتوب:
      الورديات إنجليزي، والإجازات عربي. */
@@ -1563,9 +1670,10 @@ tr.row-detail .rd span {
   /* التنقل فوق بس. «حسابي» و«الدعم» و«تسجيل الخروج» في بلوك تحت. */
   var NAV = [
     { id: 'home', label: 'الرئيسية', icon: 'chat', always: true },
-    { id: 'attendance', label: 'تسجيل الحضور والغياب', icon: 'clock', feature: 'attendance', always: true },
-    { id: 'submitted', label: 'المرسل سابقًا', icon: 'table', feature: 'attendance', always: true },
-    { id: 'requests', label: 'طلبات التعديل والتسويات والإجازات', icon: 'user-check', feature: 'attendance', always: true },
+    { id: 'attendance', label: 'الحضور والغياب', icon: 'clock', feature: 'attendance', group: 'attendance' },
+
+    { id: 'defects', label: 'عيوب اللاينات', icon: 'edit', feature: 'attendance', group: 'defects' },
+
     { id: 'report', label: 'فورم إرسال تقرير العيوب', icon: 'edit', feature: 'report' },
     { id: 'mine', label: 'المرسل سابقًا', icon: 'table', feature: 'report' },
     { id: 'approvals', label: 'طلبات التسجيل', icon: 'user-check', perm: 'approvals' },
@@ -1574,7 +1682,33 @@ tr.row-detail .rd span {
   ];
 
   /* بنود الحضور التلاتة بقت صلاحية لكل حساب، والأدمن العام معاه الكل */
-  var PERM_BY_VIEW = { attendance: 'attendance', submitted: 'submitted', requests: 'requests' };
+  var PERM_BY_VIEW = { attendance: 'attendance', submitted: 'submitted', requests: 'requests', defects: 'defects', defectsHistory: 'defects' };
+
+  /* تاب واحد جوه كل مجموعة: نفس شكل زرّين تسجيل الدخول / حساب جديد */
+  var TABS = {
+    attendance: [
+      { view: 'attendance', label: 'تسجيل الحضور والغياب', perm: 'attendance' },
+      { view: 'submitted', label: 'المرسل سابقًا', perm: 'submitted' },
+      { view: 'requests', label: 'طلبات التعديل', perm: 'requests' }
+    ],
+    defects: [
+      { view: 'defects', label: 'تسجيل العيوب', perm: 'defects' },
+      { view: 'defectsHistory', label: 'المرسل سابقًا', perm: 'defects' }
+    ]
+  };
+
+  var GROUP_OF = { attendance: 'attendance', submitted: 'attendance', requests: 'attendance', defects: 'defects', defectsHistory: 'defects' };
+
+  function groupOf(view) { return GROUP_OF[view] || ''; }
+
+  function tabsFor(user, group) {
+    var isAdmin = !!user && user.role === ROLES.ADMIN;
+    var perms = (user && user.perms) || {};
+    return (TABS[group] || []).filter(function (t) {
+      if (isAdmin) return true;
+      return t.perm === 'defects' ? perms.defects === true : perms[t.perm] !== false;
+    });
+  }
 
   function navItems(user) {
     var p = permissions(user && user.role);
@@ -1582,7 +1716,9 @@ tr.row-detail .rd span {
     var isAdmin = !!user && user.role === ROLES.ADMIN;
     return NAV.filter(function (item) {
       if (item.feature && !FEATURES[item.feature]) return false;
+      if (item.group) return tabsFor(user, item.group).length > 0;
       var need = PERM_BY_VIEW[item.id];
+      if (need === 'defects') return isAdmin || perms.defects === true;
       if (need) return isAdmin || perms[need] !== false;
       if (item.always) return true;
       return !!p[item.perm];
@@ -1594,6 +1730,7 @@ tr.row-detail .rd span {
     if (!need) return true;
     if (user && user.role === ROLES.ADMIN) return true;
     var perms = (user && user.perms) || {};
+    if (need === 'defects') return perms.defects === true;
     return perms[need] !== false;
   }
 
@@ -1753,6 +1890,11 @@ tr.row-detail .rd span {
 
   var Core = {
     FEATURES: FEATURES,
+    groupOf: groupOf,
+    tabsFor: tabsFor,
+    DEFECT_LINES: DEFECT_LINES,
+    DEFECT_SHIFTS: DEFECT_SHIFTS,
+    DEFECT_SECTIONS: DEFECT_SECTIONS,
     ATT_STATUS: ATT_STATUS,
     attStatusLabel: attStatusLabel,
     attStatusTone: attStatusTone,
@@ -1815,7 +1957,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.6-voice';
+  var BUILD = '2.9.13-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -2387,7 +2529,7 @@ tr.row-detail .rd span {
     }
     var nav = el('nav');
     nav.innerHTML = C.navItems(user).map(function (item) {
-      return '<button type="button" class="nav-item' + (state.view === item.id ? ' is-active' : '') +
+      return '<button type="button" class="nav-item' + ((item.group ? C.groupOf(state.view) === item.group : state.view === item.id) ? ' is-active' : '') +
         '" data-view="' + item.id + '">' + icon(item.icon) +
         '<span>' + esc(item.label) + '</span>' +
         (item.id === 'approvals' ? '<span class="count" data-pending hidden>0</span>' : '') +
@@ -2419,6 +2561,8 @@ tr.row-detail .rd span {
     account: ['حسابي', 'تغيير كلمة المرور'],
     attendance: ['تسجيل الحضور والغياب', 'حضور وغياب الفريق — دفعة واحدة'],
     submitted: ['سجل الإرسالات', 'كل الدفعات اللي اتبعتت، الأحدث الأول'],
+    defects: ['Line Defects', 'One row per line per shift'],
+    defectsHistory: ['سجل عيوب اللاينات', 'العيوب اللي إرسالها، الأحدث الأول'],
     requests: ['طلبات التعديل والتسويات والإجازات', 'موافقة أو رفض التعديلات والإجازات'],
     report: ['تقرير العيوب', 'املأ التقرير وأرسله'],
     mine: ['المرسل سابقًا', 'التقارير اللي إنت أرسلتها'],
@@ -2453,6 +2597,7 @@ tr.row-detail .rd span {
     if (view === 'comments') loadComments();
     if (view === 'attendance') { loadOldHr(); loadAttComments(); loadAttendance(); }
     if (view === 'submitted') loadAttendance();
+    if (view === 'defectsHistory') loadAttendance();
     if (view === 'requests') loadRequests();
   }
 
@@ -2469,12 +2614,20 @@ tr.row-detail .rd span {
     else if (state.view === 'account') view.innerHTML = renderAccount();
     else if (state.view === 'attendance') view.innerHTML = renderAttendance();
     else if (state.view === 'submitted') view.innerHTML = renderSubmitted();
+    else if (state.view === 'defects') view.innerHTML = renderDefects();
+    else if (state.view === 'defectsHistory') view.innerHTML = renderDefectsHistory();
     else if (state.view === 'requests') view.innerHTML = renderRequests();
+    var grp = C.groupOf(state.view);
+    if (grp) {
+      var tabs = C.tabsFor(state.user, grp);
+      if (tabs.length > 1) view.innerHTML = tabsStrip(tabs) + view.innerHTML;
+    }
     bindView();
     document.body.classList.toggle('chat-mode', state.view === 'home' || state.view === 'support' || state.view === 'assistant');
     if (state.view === 'home') paintChat();
     if (state.view === 'support') paintSupport();
     if (state.view === 'assistant') paintAssistant();
+    if (state.view === 'defects') bindDefects();
   }
 
   /* ============================================================
@@ -3853,6 +4006,250 @@ tr.row-detail .rd span {
       .then(done);
   }
 
+  /* ============================================================
+     Line Defects — الشاشة (إنجليزي بالكامل زي ما طلب)
+     ============================================================ */
+  function defState() {
+    if (!state.defects) {
+      state.defects = { date: C.isoToday(), team: '', shift: '2nd shift', line: '', counts: {}, comment: '', open: 'inspection', review: false };
+    }
+    return state.defects;
+  }
+
+  function defTotal() {
+    var d = defState();
+    var t = 0;
+    C.DEFECT_SECTIONS.forEach(function (sec) {
+      sec.fields.forEach(function (f) { t += Number(d.counts[f[0]] || 0) || 0; });
+    });
+    return t;
+  }
+
+  function defSectionCount(sec) {
+    var d = defState();
+    var n = 0;
+    sec.fields.forEach(function (f) { n += Number(d.counts[f[0]] || 0) || 0; });
+    return n;
+  }
+
+  /* النوته اللي هتتبعت: بس الخانات اللي فيها رقم */
+  function defNote() {
+    var d = defState();
+    var lines = [];
+    lines.push(d.date.split('-').reverse().join('/') + ' · Team ' + (d.team || '—') + ' · ' + d.shift);
+    lines.push(d.line || '—');
+    C.DEFECT_SECTIONS.forEach(function (sec) {
+      sec.fields.forEach(function (f) {
+        var v = Number(d.counts[f[0]] || 0) || 0;
+        if (v > 0) lines.push(sec.label + ' · ' + f[1] + ': ' + v);
+      });
+    });
+    if (d.comment) lines.push('Comment: ' + d.comment);
+    lines.push('');
+    lines.push('Total defects: ' + defTotal());
+    return lines.join('\n');
+  }
+
+  function renderDefects() {
+    var d = defState();
+    var secs = C.DEFECT_SECTIONS.map(function (sec) {
+      var on = d.open === sec.id;
+      var n = defSectionCount(sec);
+      return '<button type="button" class="def-sec' + (on ? ' on' : '') + (n ? ' has' : '') + '" data-def-sec="' + sec.id + '">' +
+        esc(sec.label) + '<b>' + n + '</b></button>';
+    }).join('');
+
+    var open = null;
+    C.DEFECT_SECTIONS.forEach(function (sec) { if (sec.id === d.open) open = sec; });
+    var rows = (open ? open.fields : []).map(function (f) {
+      var v = Number(d.counts[f[0]] || 0) || 0;
+      return '<div class="def-row"><div class="def-lbl">' + esc(f[1]) + '</div>' +
+        '<div class="def-step">' +
+          '<button type="button" data-def-minus="' + f[0] + '">−</button>' +
+          '<div class="def-val' + (v ? ' hot' : '') + '">' + v + '</div>' +
+          '<button type="button" data-def-plus="' + f[0] + '">+</button>' +
+        '</div></div>';
+    }).join('');
+    var comment = (open && open.comment)
+      ? '<label class="def-comment"><span>Comment — reason (optional)</span>' +
+          '<input id="defComment" maxlength="500" value="' + esc(d.comment) + '" placeholder="Write the reason…"></label>'
+      : '';
+
+    var lineOpts = '<option value="">Select line…</option>' + C.DEFECT_LINES.map(function (l) {
+      return '<option value="' + esc(l) + '"' + (l === d.line ? ' selected' : '') + '>' + esc(l) + '</option>';
+    }).join('');
+
+    var body =
+      '<div class="def-wrap">' +
+        '<div class="def-card">' +
+          '<div class="def-grid2">' +
+            '<label class="def-fld"><span>Date</span><input type="date" id="defDate" value="' + esc(d.date) + '"></label>' +
+            '<label class="def-fld"><span>Team</span><select id="defTeam">' +
+              ['', 'A', 'B', 'C'].map(function (t) {
+                return '<option value="' + t + '"' + (t === d.team ? ' selected' : '') + '>' + (t || '—') + '</option>';
+              }).join('') + '</select></label>' +
+          '</div>' +
+          '<div class="def-fld" style="margin-top:9px"><span>Shift</span>' +
+            '<div class="def-chips">' + C.DEFECT_SHIFTS.map(function (sh) {
+              return '<button type="button" class="def-chip' + (sh === d.shift ? ' on' : '') + '" data-def-shift="' + esc(sh) + '">' + esc(sh) + '</button>';
+            }).join('') + '</div>' +
+          '</div>' +
+          '<label class="def-fld" style="margin-top:9px"><span>Line</span><select id="defLine">' + lineOpts + '</select></label>' +
+        '</div>' +
+        '<div class="def-secbar">' + secs + '</div>' +
+        '<div class="def-card">' +
+          '<div class="def-head"><h3>' + esc(open ? open.label : '') + '</h3>' +
+            '<span class="def-cnt">' + (open ? defSectionCount(open) + ' counted' : '') + '</span></div>' +
+          rows + comment +
+        '</div>' +
+      '</div>' +
+      '<div class="def-savebar">' +
+        '<div class="def-tot"><small>Shift total</small><b>' + defTotal() + '</b></div>' +
+        '<button type="button" class="def-save" id="defReview">Save shift defects</button>' +
+      '</div>' +
+      (d.review
+        ? '<div class="def-scrim" id="defScrim"></div>' +
+          '<div class="def-sheet">' +
+            '<div class="def-grab"></div>' +
+            '<h3>Review — what will be sent</h3>' +
+            '<p class="def-hint">Only the fields you filled are included. Fields left at 0 are skipped.</p>' +
+            '<pre class="def-note" id="defNote">' + esc(defNote()) + '</pre>' +
+            '<div class="def-hint">Nothing is saved until you press save.</div>' +
+            '<div class="def-acts">' +
+              '<button type="button" class="def-copy" id="defCopy">Copy</button>' +
+              '<button type="button" class="def-confirm" id="defConfirm">Save shift defects</button>' +
+            '</div>' +
+          '</div>'
+        : '');
+
+    return '<section class="def-screen">' + body + '</section>';
+  }
+
+  function bindDefects() {
+    var d = defState();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-def-sec]'), function (b) {
+      b.onclick = function () { d.open = b.getAttribute('data-def-sec'); render(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-def-shift]'), function (b) {
+      b.onclick = function () { d.shift = b.getAttribute('data-def-shift'); render(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-def-plus]'), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-def-plus');
+        d.counts[k] = Math.min(9999, (Number(d.counts[k] || 0) || 0) + 1);
+        render();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-def-minus]'), function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-def-minus');
+        d.counts[k] = Math.max(0, (Number(d.counts[k] || 0) || 0) - 1);
+        render();
+      };
+    });
+    var dt = el('defDate'); if (dt) dt.onchange = function () { d.date = dt.value; render(); };
+    var tm = el('defTeam'); if (tm) tm.onchange = function () { d.team = tm.value; render(); };
+    var ln = el('defLine'); if (ln) ln.onchange = function () { d.line = ln.value; render(); };
+    var cm = el('defComment'); if (cm) cm.oninput = function () { d.comment = cm.value; };
+    var rv = el('defReview'); if (rv) rv.onclick = function () { d.review = true; render(); };
+    var sc = el('defScrim'); if (sc) sc.onclick = function () { d.review = false; render(); };
+    var cp = el('defCopy'); if (cp) cp.onclick = function () { defCopy(); };
+    var cf = el('defConfirm'); if (cf) cf.onclick = function () { submitDefects(); };
+  }
+
+  function defCopy() {
+    var text = defNote();
+    function done() { toast('Copied', 'ok'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { defCopyFallback(text); });
+    } else {
+      defCopyFallback(text);
+    }
+  }
+
+  function defCopyFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('Copied', 'ok'); }
+    catch (e) { toast('Copy failed', 'err'); }
+    ta.remove();
+  }
+
+  function submitDefects() {
+    var d = defState();
+    if (!d.line) { toast('Pick a line first.', 'err'); return; }
+    if (!defTotal() && !d.comment) { toast('Nothing to save: fill at least one count.', 'err'); return; }
+    var btn = el('defConfirm');
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+    api('defectsSubmit', {
+      date: d.date, team: d.team, shift: d.shift, line: d.line, counts: d.counts, comment: d.comment
+    }).then(function (res) {
+      toast(res && res.updated ? 'Shift updated' : 'Shift saved', 'ok');
+      state.defects = null;
+      state.att.loaded = false;
+      render();
+    }).catch(function (err) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Save shift defects'; }
+      toast(err.message, 'err');
+    });
+  }
+
+  /* بلوكات العيوب جوه «المرسل سابقًا» */
+  function defectsHistoryHtml() {
+    var items = (state.att && state.att.defects) || [];
+    if (!items.length) return '';
+    var groups = [];
+    var index = {};
+    items.forEach(function (it) {
+      var key = it.date || '';
+      if (!index[key]) { index[key] = { date: key, items: [] }; groups.push(index[key]); }
+      index[key].items.push(it);
+    });
+    return groups.map(function (g) {
+      var rows = g.items.map(function (it) {
+        var parts = [];
+        C.DEFECT_SECTIONS.forEach(function (sec) {
+          sec.fields.forEach(function (f) {
+            var v = Number((it.counts || {})[f[0]] || 0) || 0;
+            if (v > 0) parts.push(f[1] + ': ' + v);
+          });
+        });
+        return '<tr><td data-label="Shift">' + esc(it.shift) + '</td>' +
+          '<td data-label="Line"><strong>' + esc(it.line) + '</strong></td>' +
+          '<td class="num" data-label="Total">' + (it.total || 0) + '</td>' +
+          '<td data-label="Detail">' + esc(parts.join(' · ') || '—') +
+            (it.comment ? '<div class="def-hist-comment">' + esc(it.comment) + '</div>' : '') + '</td></tr>';
+      }).join('');
+      return '<div class="card-head" style="padding:14px 18px 6px"><h2>عيوب اللاينات — ' + esc(ddmmyyyy(g.date)) + '</h2>' +
+          '<span class="badge badge-muted">' + g.items.length + '</span></div>' +
+        '<div class="card-body tight"><div class="table-wrap"><table class="data stack"><thead><tr>' +
+          '<th>Shift</th><th>Line</th><th>Total</th><th>Detail</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    }).join('');
+  }
+
+  /* شريط التابات جوه الشاشة: نفس شكل زرّين تسجيل الدخول / حساب جديد */
+  function tabsStrip(tabs) {
+    return '<div class="screen-tabs" role="tablist">' + tabs.map(function (t) {
+      var on = state.view === t.view;
+      return '<button type="button" role="tab" class="screen-tab' + (on ? ' is-active' : '') +
+        '" data-tab-view="' + t.view + '">' + esc(t.label) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function renderDefectsHistory() {
+    var items = (state.att && state.att.defects) || [];
+    if (!items.length) {
+      return '<section class="card"><div class="empty"><div class="big">📋</div>' +
+        '<strong>مفيش عيوب مرسلة لسه</strong>' +
+        '<span>أول ما تحفظ وردية من شاشة العيوب هتظهر هنا.</span></div></section>';
+    }
+    return '<section class="card">' + defectsHistoryHtml() + '</section>';
+  }
+
   function renderSubmitted() {
     watchWidth();
     var batches = (state.att.batches || []).slice().sort(function (a, b) {
@@ -3864,7 +4261,9 @@ tr.row-detail .rd span {
         '<div class="spacer"></div>' +
       '</div>';
 
+    var defBlocks = defectsHistoryHtml();
     if (!batches.length) {
+      if (defBlocks) return '<section class="card">' + head + defBlocks + '</section>';
       return '<section class="card">' + head +
         '<div class="empty"><strong>مفيش دفعات لسه</strong><span>أول ما تبعت دفعة من فورم الحضور هتظهر هنا.</span></div>' +
       '</section>';
@@ -3946,7 +4345,7 @@ tr.row-detail .rd span {
       '</div>';
     }).join('');
 
-    return '<section class="att-wrap">' + '<section class="card">' + head + '</section>' + blocks + '</section>';
+    return '<section class="att-wrap">' + '<section class="card">' + head + '</section>' + defBlocks + blocks + '</section>';
   }
 
   /* نص النسخ بالظبط زي الفورم القديم: سطر الوقت، وبعدين لكل صف
@@ -4241,6 +4640,7 @@ tr.row-detail .rd span {
     if (!(state.att.rows || []).length) loadOldTable();
     return api('attendanceMine').then(function (data) {
       state.att.batches = (data && data.batches) || [];
+      state.att.defects = (data && data.defects) || [];
       state.att.scope = (data && data.scope) || 'mine';
       state.att.loaded = true;
       if (state.view === 'attendance' || state.view === 'submitted') render();
@@ -4468,12 +4868,22 @@ tr.row-detail .rd span {
       var own = String(m.authorId || '') === me && me !== '';
       var cls = own ? 'own' : (m.isAssistant ? 'assistant' : (m.isAdmin ? 'admin' : 'other'));
       var name = own ? 'أنت' : (m.authorName ? C.shortName(m.authorName) : ((m.isAssistant ? C.ASSISTANT_NAME : '') || m.authorId));
+      var shownText = (m.text && m.text.indexOf('ملف:') !== 0) ? m.text : '';
+      var fileCard = m.hasFile
+        ? '<div class="file-card">' +
+            '<span class="file-ico">' + esc(fileExt(m.fileName)) + '</span>' +
+            '<span class="file-meta"><strong>' + esc(m.fileName || 'ملف') + '</strong>' +
+              '<small>' + esc(humanSize(m.fileSize)) + '</small></span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-open-file="' + esc(m.id) + '">فتح</button>' +
+          '</div>'
+        : '';
       return '<div class="msg ' + cls + '" data-msg="' + esc(m.id) + '">' +
         '<div class="msg-meta">' +
           '<span class="msg-name">' + esc(name) + '</span>' +
           '<span class="msg-time">' + esc(C.formatStamp(m.createdAt)) + '</span>' +
         '</div>' +
-        '<div class="msg-text">' + esc(m.text) + '</div>' +
+        (shownText ? '<div class="msg-text">' + esc(shownText) + '</div>' : '') +
+        fileCard +
       '</div>';
     }).join('');
   }
@@ -4526,12 +4936,22 @@ tr.row-detail .rd span {
       var own = String(m.authorId || '') === me && me !== '';
       var cls = own ? 'own' : (m.isAssistant ? 'assistant' : 'other');
       var name = own ? 'أنت' : (m.authorName ? C.shortName(m.authorName) : C.ASSISTANT_NAME);
+      var shownText = (m.text && m.text.indexOf('ملف:') !== 0) ? m.text : '';
+      var fileCard = m.hasFile
+        ? '<div class="file-card">' +
+            '<span class="file-ico">' + esc(fileExt(m.fileName)) + '</span>' +
+            '<span class="file-meta"><strong>' + esc(m.fileName || 'ملف') + '</strong>' +
+              '<small>' + esc(humanSize(m.fileSize)) + '</small></span>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-open-file="' + esc(m.id) + '">فتح</button>' +
+          '</div>'
+        : '';
       return '<div class="msg ' + cls + '" data-msg="' + esc(m.id) + '">' +
         '<div class="msg-meta">' +
           '<span class="msg-name">' + esc(name) + '</span>' +
           '<span class="msg-time">' + esc(C.formatStamp(m.createdAt)) + '</span>' +
         '</div>' +
-        '<div class="msg-text">' + esc(m.text) + '</div>' +
+        (shownText ? '<div class="msg-text">' + esc(shownText) + '</div>' : '') +
+        fileCard +
       '</div>';
     }).join('');
   }
@@ -4613,6 +5033,7 @@ tr.row-detail .rd span {
     }).catch(function (err) {
       state.assistant.loaded = true;
       if (state.view === 'assistant') paintAssistant();
+    if (state.view === 'defects') bindDefects();
       toast(err.message || 'مش قادر أفتح المساعد الذكي.', 'err');
     });
   }
@@ -5908,6 +6329,7 @@ tr.row-detail .rd span {
     if (p.attendance !== false) parts.push('تسجيل');
     if (p.submitted !== false) parts.push('المرسل');
     if (p.requests !== false) parts.push('الطلبات');
+    if (p.defects === true) parts.push('عيوب');
     return parts.length ? parts.join(' + ') : 'ولا حاجة';
   }
 
@@ -5942,7 +6364,7 @@ tr.row-detail .rd span {
               '</button>' +
               '<div class="perm-menu" data-perm-panel="' + esc(u.id) + '"' +
                 (state.openPermMenu === u.id ? '' : ' hidden') + '>' +
-                [['attendance', 'تسجيل الحضور والغياب'], ['submitted', 'المرسل سابقًا'], ['requests', 'طلبات التعديل والتسويات والإجازات']].map(function (pair) {
+                [['attendance', 'تسجيل الحضور والغياب'], ['submitted', 'المرسل سابقًا'], ['requests', 'طلبات التعديل والتسويات والإجازات'], ['defects', 'عيوب اللاينات']].map(function (pair) {
                   var k = pair[0];
                   var on = u.role === 'administrator' ? true : ((u.perms || {})[k] !== false);
                   return '<label class="perm-opt">' +
@@ -6325,7 +6747,12 @@ tr.row-detail .rd span {
           var holder = document.querySelector('#view .card-body.tight');
           if (holder) {
             holder.innerHTML = renderMineTable(C.filterRows(state.rows, state.filters));
-            bindView();
+            var grp = C.groupOf(state.view);
+    if (grp) {
+      var tabs = C.tabsFor(state.user, grp);
+      if (tabs.length > 1) view.innerHTML = tabsStrip(tabs) + view.innerHTML;
+    }
+    bindView();
           }
         };
       });
@@ -6437,6 +6864,13 @@ tr.row-detail .rd span {
     return pageScrollTop() <= 0;
   }
 
+  /* التحديث بالسحب بيبدأ من شريط فوق أو من عنوان الشاشة بس.
+     أي سحب جوه المحادثة أو الجدول بيسكرول عادي ومش بيحدّث حاجة. */
+  function inHeaderBand(node) {
+    if (!node || !node.closest) return false;
+    return !!node.closest('.topbar, .card-head, #view > .card > .card-head');
+  }
+
   /* لمسة جوه صندوق بيسكرول لوحده (جدول، قايمة محادثات، مودال، خانة كتابة): مانلمسوش */
   function inNestedScroller(node) {
     return !!(node && node.closest && node.closest('.table-wrap, .thread-list, .modal, .sidebar, .chat-send, textarea, input'));
@@ -6481,6 +6915,7 @@ tr.row-detail .rd span {
     var modals = el('modalRoot');
     if (modals && modals.children.length) return;
     if (inNestedScroller(ev.target)) return;
+    if (!inHeaderBand(ev.target)) { PTR.active = false; return; }
     if (!atTop()) { PTR.active = false; return; }
     PTR.start = ev.touches[0].clientY;
     PTR.dist = 0;
@@ -6601,6 +7036,8 @@ tr.row-detail .rd span {
     window.addEventListener('pageshow', function () { refreshActiveView(); });
 
     el('nav').addEventListener('click', function (ev) {
+      var tabBtn = ev.target.closest ? ev.target.closest('[data-tab-view]') : null;
+      if (tabBtn) { go(tabBtn.getAttribute('data-tab-view')); return; }
       var btn = ev.target.closest ? ev.target.closest('[data-view]') : null;
       if (btn) { closeSidebar(); go(btn.getAttribute('data-view')); }
     });
