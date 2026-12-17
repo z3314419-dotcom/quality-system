@@ -1771,7 +1771,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.3-voice';
+  var BUILD = '2.9.4-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -2394,7 +2394,7 @@ tr.row-detail .rd span {
     render();
     if (view === 'home') { loadMessages(true); startChatPoll(); } else { stopChatPoll(); }
     if (view === 'support') { loadSupport(true); startSupportPoll(); } else { stopSupportPoll(); }
-    if (view === 'assistant') loadAssistant(true);
+    if (view === 'assistant') { loadAssistant(true); startAssistantPoll(); } else { stopAssistantPoll(); }
     if (view === 'report') startDraftPanel();
     if (view === 'mine') ensureRows(true);
     if (view === 'approvals') loadPending();
@@ -4536,13 +4536,29 @@ tr.row-detail .rd span {
     }
   }
 
+  /* الرد بيوصل من غير ما يقفل الشاشة: بنسأل كل ٢٠ ثانية وهي مفتوحة */
+  var ASSIST_POLL = null;
+
+  function startAssistantPoll() {
+    stopAssistantPoll();
+    ASSIST_POLL = setInterval(function () {
+      if (document.hidden || state.view !== 'assistant') return;
+      loadAssistant(true);
+    }, 20000);
+  }
+
+  function stopAssistantPoll() {
+    if (ASSIST_POLL) { clearInterval(ASSIST_POLL); ASSIST_POLL = null; }
+  }
+
   function loadAssistant(force) {
     if (state.assistant.loaded && !force) return Promise.resolve();
     return api('assistantThread').then(function (data) {
+      var before = state.assistant.messages.length;
       state.assistant.thread = data.thread || null;
       state.assistant.messages = data.messages || [];
       state.assistant.loaded = true;
-      if (state.view === 'assistant') paintAssistant();
+      if (state.view === 'assistant' && (force || state.assistant.messages.length !== before)) paintAssistant();
     }).catch(function (err) {
       state.assistant.loaded = true;
       if (state.view === 'assistant') paintAssistant();
