@@ -1132,6 +1132,26 @@ tr.row-detail .rd span {
   background: #fff; color: var(--brand-strong); font: inherit; font-weight: 700; cursor: pointer;
 }
 
+/* اختيارات سريعة للمساعد الذكي */
+.quick-chips {
+  display: flex; gap: 8px; padding: 10px 12px 2px; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.quick-chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 13px; white-space: nowrap;
+}
+.chip:hover { border-color: var(--brand); color: var(--brand-strong); }
+.chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.chip-date { display: flex; gap: 8px; align-items: center; padding: 8px 12px 0; }
+.chip-date[hidden] { display: none; }
+.chip-date input {
+  flex: 1; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit;
+}
+
 </style>
 </head>
 <body>
@@ -1751,7 +1771,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.2-voice';
+  var BUILD = '2.9.3-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -4421,6 +4441,20 @@ tr.row-detail .rd span {
         '<div class="spacer"></div>' +
       '</div>' +
       '<div class="chat-body" id="assistantBody"></div>' +
+      '<div class="quick-chips" id="assistantChips">' +
+        '<button type="button" class="chip" data-qc="today">تقرير اليوم</button>' +
+        '<button type="button" class="chip" data-qc="yesterday">أمس</button>' +
+        '<button type="button" class="chip" data-qc="pick">يوم أحدده</button>' +
+        '<button type="button" class="chip" data-qc="week">الأسبوع</button>' +
+        '<button type="button" class="chip" data-qc="month">الشهر</button>' +
+        '<button type="button" class="chip" data-qc="mail">على الميل</button>' +
+        '<button type="button" class="chip" data-qc="chat">في الشات العام</button>' +
+        '<button type="button" class="chip" data-qc="here">هنا في التطبيق</button>' +
+      '</div>' +
+      '<div class="chip-date" id="assistantDateWrap" hidden>' +
+        '<input type="date" id="assistantDate">' +
+        '<button type="button" class="btn btn-ghost btn-sm" id="assistantDateOk">تم</button>' +
+      '</div>' +
       '<div class="chat-send">' +
         '<input id="assistantInput" maxlength="500" placeholder="اكتب اللي محتاجه…" autocomplete="off">' +
         '<button type="button" class="send-btn" id="assistantSend" aria-label="إرسال">' +
@@ -4449,6 +4483,39 @@ tr.row-detail .rd span {
         '<div class="msg-text">' + esc(m.text) + '</div>' +
       '</div>';
     }).join('');
+  }
+
+  /* الاختيارات السريعة: بتتبني جملة في خانة الكتابة، والباقي يقدر يعدله أو يكتب من الأول */
+  var ASSIST_PICK = { day: '', delivery: '' };
+
+  function assistantCompose() {
+    var parts = [];
+    if (ASSIST_PICK.day) parts.push('عايز تقرير الحضور والغياب ' + ASSIST_PICK.day);
+    else parts.push('عايز تقرير الحضور والغياب');
+    if (ASSIST_PICK.delivery) parts.push(ASSIST_PICK.delivery);
+    return parts.join(' و') .replace(/ و$/, '');
+  }
+
+  function assistantChip(kind) {
+    var input = el('assistantInput');
+    var wrap = el('assistantDateWrap');
+    if (kind === 'pick') {
+      if (wrap) wrap.hidden = !wrap.hidden;
+      if (wrap && !wrap.hidden && el('assistantDate')) el('assistantDate').focus();
+      return;
+    }
+    if (kind === 'today') ASSIST_PICK.day = 'ليوم اليوم';
+    else if (kind === 'yesterday') ASSIST_PICK.day = 'ليوم أمس';
+    else if (kind === 'week') ASSIST_PICK.day = 'لآخر أسبوع';
+    else if (kind === 'month') ASSIST_PICK.day = 'لآخر شهر';
+    else if (kind === 'mail') ASSIST_PICK.delivery = 'ويتبعت على الميل';
+    else if (kind === 'chat') ASSIST_PICK.delivery = 'وينشر في الشات العام';
+    else if (kind === 'here') ASSIST_PICK.delivery = 'ويتعرض هنا في التطبيق';
+    if (input) input.value = assistantCompose();
+    if (wrap && kind !== 'pick') wrap.hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-qc]'), function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-qc') === kind);
+    });
   }
 
   function paintAssistant() {
@@ -6009,6 +6076,18 @@ tr.row-detail .rd span {
     }
 
     if (state.view === 'assistant') {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-qc]'), function (b) {
+        b.onclick = function () { assistantChip(b.getAttribute('data-qc')); };
+      });
+      if (el('assistantDateOk')) el('assistantDateOk').onclick = function () {
+        var d = el('assistantDate');
+        var v = d ? String(d.value || '') : '';
+        if (!v) { toast('اختار التاريخ الأول.', 'err'); return; }
+        var bits = v.split('-');
+        ASSIST_PICK.day = 'ليوم ' + bits[2] + '/' + bits[1] + '/' + bits[0];
+        if (el('assistantInput')) el('assistantInput').value = assistantCompose();
+        if (el('assistantDateWrap')) el('assistantDateWrap').hidden = true;
+      };
       if (el('assistantSend')) el('assistantSend').onclick = sendAssistantMsg;
       var aInput = el('assistantInput');
       if (aInput) {
