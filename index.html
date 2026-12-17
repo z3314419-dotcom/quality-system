@@ -1715,7 +1715,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
   ];
 
   /* بنود الحضور التلاتة بقت صلاحية لكل حساب، والأدمن العام معاه الكل */
-  var PERM_BY_VIEW = { attendance: 'attendance', submitted: 'submitted', requests: 'requests', defects: 'defects', defectsHistory: 'defects' };
+  var PERM_BY_VIEW = { attendance: 'attendance', submitted: 'submitted', requests: 'requests', defects: 'defects', defectsHistory: 'defects', assistant: 'assistant' };
 
   /* تاب واحد جوه كل مجموعة: نفس شكل زرّين تسجيل الدخول / حساب جديد */
   var TABS = {
@@ -1740,7 +1740,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     var p = perms || {};
     var att = p.attendance !== false || p.submitted !== false || p.requests !== false;
     var def = p.defects === true;
-    return { attendance: att, submitted: att, requests: att, defects: def };
+    return { attendance: att, submitted: att, requests: att, defects: def, assistant: p.assistant === true, approvals: p.approvals === true };
   }
 
   function tabsFor(user, group) {
@@ -1772,7 +1772,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     if (!need) return true;
     if (user && user.role === ROLES.ADMIN) return true;
     var perms = normPerms(user && user.perms);
-    if (need === 'defects') return perms.defects === true;
+    if (need === 'defects' || need === 'assistant') return perms[need] === true;
     return perms[need] !== false;
   }
 
@@ -2000,7 +2000,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.21';
+  var BUILD = '2.9.22';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2563,10 +2563,10 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
       el('supportNav').onclick = function () { go('support'); };
       el('supportNav').classList.toggle('is-active', state.view === 'support');
     }
-    /* المساعد الذكي للأدمن العام بس — الواجهة بتخفيه، والسيرفر بيرفض أي حد تاني */
+    /* المساعد الذكي: الأدمن العام دايمًا، وأي حساب متفتحله الصلاحية */
     if (el('assistantNav')) {
-      var generalAdmin = !!state.user && state.user.role === 'administrator';
-      el('assistantNav').hidden = !generalAdmin;
+      var canAssistant = C.canView(state.user, 'assistant');
+      el('assistantNav').hidden = !canAssistant;
       el('assistantNav').onclick = function () { go('assistant'); };
       el('assistantNav').classList.toggle('is-active', state.view === 'assistant');
     }
@@ -6496,11 +6496,23 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     return p.defects === true;
   }
 
+  function assistantOn(u) {
+    var p = (u && u.perms) || {};
+    return p.assistant === true;
+  }
+
+  function approvalsOn(u) {
+    var p = (u && u.perms) || {};
+    return p.approvals === true;
+  }
+
   function permSummary(u) {
     if (u.role === 'administrator') return 'الكل (أدمن عام)';
     var parts = [];
     if (attGroupOn(u)) parts.push('الحضور والغياب');
     if (defectsGroupOn(u)) parts.push('عيوب اللاينات');
+    if (assistantOn(u)) parts.push('المساعد الذكي');
+    if (approvalsOn(u)) parts.push('الموافقة على الطلبات');
     return parts.length ? parts.join(' + ') : 'ولا حاجة';
   }
 
@@ -6535,9 +6547,12 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
               '</button>' +
               '<div class="perm-menu" data-perm-panel="' + esc(u.id) + '"' +
                 (state.openPermMenu === u.id ? '' : ' hidden') + '>' +
-                [['attendanceGroup', 'الحضور والغياب'], ['defects', 'عيوب اللاينات']].map(function (pair) {
+                [['attendanceGroup', 'الحضور والغياب'], ['defects', 'عيوب اللاينات'], ['assistant', 'المساعد الذكي'], ['approvals', 'الموافقة على الطلبات']].map(function (pair) {
                   var k = pair[0];
-                  var on = u.role === 'administrator' ? true : (k === 'defects' ? defectsGroupOn(u) : attGroupOn(u));
+                  var on = u.role === 'administrator' ? true
+                    : (k === 'defects' ? defectsGroupOn(u)
+                      : (k === 'assistant' ? assistantOn(u)
+                        : (k === 'approvals' ? approvalsOn(u) : attGroupOn(u))));
                   return '<label class="perm-opt">' +
                       '<input type="checkbox" data-perm-user="' + esc(u.id) + '" data-perm-key="' + k + '"' +
                         (on ? ' checked' : '') + (u.role === 'administrator' ? ' disabled' : '') + '>' +
@@ -6572,6 +6587,14 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
       payload.attendance = next;
       payload.submitted = next;
       payload.requests = next;
+    } else if (key === 'assistant') {
+      cur = assistantOn(u);
+      next = !cur;
+      payload.assistant = next;
+    } else if (key === 'approvals') {
+      cur = approvalsOn(u);
+      next = !cur;
+      payload.approvals = next;
     } else {
       cur = defectsGroupOn(u);
       next = !cur;
