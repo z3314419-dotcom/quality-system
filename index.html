@@ -1152,6 +1152,11 @@ tr.row-detail .rd span {
   background: var(--surface); color: var(--text); font: inherit;
 }
 
+/* صلاحيات بنود الحضور في شاشة المستخدمين */
+.perm-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.perm-chip { padding: 5px 10px; font-size: 12px; }
+.perm-chip[disabled] { opacity: .55; cursor: default; }
+
 </style>
 </head>
 <body>
@@ -1545,13 +1550,28 @@ tr.row-detail .rd span {
     { id: 'comments', label: 'التعليقات', icon: 'comment', perm: 'manageComments' }
   ];
 
+  /* بنود الحضور التلاتة بقت صلاحية لكل حساب، والأدمن العام معاه الكل */
+  var PERM_BY_VIEW = { attendance: 'attendance', submitted: 'submitted', requests: 'requests' };
+
   function navItems(user) {
     var p = permissions(user && user.role);
+    var perms = (user && user.perms) || {};
+    var isAdmin = !!user && user.role === ROLES.ADMIN;
     return NAV.filter(function (item) {
       if (item.feature && !FEATURES[item.feature]) return false;
+      var need = PERM_BY_VIEW[item.id];
+      if (need) return isAdmin || perms[need] !== false;
       if (item.always) return true;
       return !!p[item.perm];
     });
+  }
+
+  function canView(user, view) {
+    var need = PERM_BY_VIEW[view];
+    if (!need) return true;
+    if (user && user.role === ROLES.ADMIN) return true;
+    var perms = (user && user.perms) || {};
+    return perms[need] !== false;
   }
 
   /* ---------- validation ---------- */
@@ -1736,6 +1756,7 @@ tr.row-detail .rd span {
     isAdminRole: isAdminRole,
     permissions: permissions,
     navItems: navItems,
+    canView: canView,
     isIsoDate: isIsoDate,
     findDuplicate: findDuplicate,
     filterRows: filterRows,
@@ -1771,7 +1792,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.4';
+  var BUILD = '2.9.5';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2395,6 +2416,12 @@ tr.row-detail .rd span {
     if (view === 'home') { loadMessages(true); startChatPoll(); } else { stopChatPoll(); }
     if (view === 'support') { loadSupport(true); startSupportPoll(); } else { stopSupportPoll(); }
     if (view === 'assistant') { loadAssistant(true); startAssistantPoll(); } else { stopAssistantPoll(); }
+    /* بند مش ممنوح للحساب: بنرجعه للرئيسية بدل ما نعرضله شاشة فاضية */
+    if (!C.canView(state.user, view)) {
+      toast('البند ده مش ممنوح لحسابك. كلّم الأدمن العام.', 'err');
+      go('home');
+      return;
+    }
     if (view === 'report') startDraftPanel();
     if (view === 'mine') ensureRows(true);
     if (view === 'approvals') loadPending();
@@ -5873,6 +5900,17 @@ tr.row-detail .rd span {
           '<td data-label="الحالة"><span class="badge ' + (u.status === 'active' ? 'badge-ok' : 'badge-danger') + '">' +
             (u.status === 'active' ? 'شغال' : u.status === 'disabled' ? 'موقوف' : esc(u.status)) + '</span></td>' +
           '<td data-label="آخر دخول">' + esc(C.formatStamp(u.lastLogin) || '—') + '</td>' +
+          '<td data-label="بنود الحضور" colspan="0" class="perm-cell">' +
+            '<div class="perm-chips">' +
+              ['attendance', 'submitted', 'requests'].map(function (k) {
+                var on = u.role === 'administrator' ? true : ((u.perms || {})[k] !== false);
+                var label = k === 'attendance' ? 'تسجيل' : (k === 'submitted' ? 'المرسل' : 'الطلبات');
+                return '<button type="button" class="chip perm-chip' + (on ? ' is-on' : '') + '"' +
+                  (u.role === 'administrator' ? ' disabled' : '') +
+                  ' data-perm-user="' + esc(u.id) + '" data-perm-key="' + k + '">' + label + '</button>';
+              }).join('') +
+            '</div>' +
+          '</td>' +
           '<td class="actions-cell" data-label="">' +
             (isSelf ? '<span class="badge badge-muted">حسابك</span>' :
               '<div class="row-actions">' +
@@ -5885,6 +5923,21 @@ tr.row-detail .rd span {
         '</tr>';
       }).join('') +
       '</tbody></table></div></div></section>';
+  }
+
+  function toggleUserPerm(id, key) {
+    var u = (state.users || []).filter(function (x) { return x.id === id; })[0];
+    if (!u) return;
+    var cur = (u.perms || {})[key] !== false;
+    var payload = { id: id };
+    payload[key] = !cur;
+    api('setUserPerms', payload).then(function (data) {
+      if (data && data.user) {
+        state.users = state.users.map(function (x) { return x.id === data.user.id ? data.user : x; });
+      }
+      toast(!cur ? 'اتفتحله البند' : 'اتقفل عليه البند', 'ok');
+      render();
+    }).catch(function (err) { toast(err.message || 'مش قادر أعدّل الصلاحية.', 'err'); });
   }
 
   function changeRole(id, role) {
@@ -6261,6 +6314,11 @@ tr.row-detail .rd span {
       });
       Array.prototype.forEach.call(document.querySelectorAll('[data-toggle-user]'), function (btn) {
         btn.onclick = function () { toggleUser(btn.getAttribute('data-toggle-user')); };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-perm-user]'), function (btn) {
+        btn.onclick = function () {
+          toggleUserPerm(btn.getAttribute('data-perm-user'), btn.getAttribute('data-perm-key'));
+        };
       });
       Array.prototype.forEach.call(document.querySelectorAll('[data-reset-user]'), function (btn) {
         btn.onclick = function () { resetPassword(btn.getAttribute('data-reset-user')); };
