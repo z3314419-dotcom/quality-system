@@ -458,6 +458,15 @@ table.data td.actions { display: flex; gap: 6px; }
 .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #d92d20; animation: recpulse 1s ease-in-out infinite; flex: none; }
 .rec-time { font-variant-numeric: tabular-nums; font-weight: 700; }
 .rec-note { color: var(--muted); font-size: 13px; margin-inline-end: auto; }
+.rec-play {
+  width: 34px; height: 34px; flex: none; border-radius: 50%; border: none; cursor: pointer;
+  background: var(--brand); color: #fff; font-size: 13px; display: grid; place-items: center;
+}
+.rec-bar .btn { flex: none; }
+@media (max-width: 420px) {
+  .rec-bar { gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); flex-wrap: wrap; }
+  .rec-note { font-size: 12px; flex: 1 1 100%; order: 5; margin: 0; }
+}
 @keyframes recpulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 
 .voice { display: flex; align-items: center; gap: 10px; }
@@ -1579,7 +1588,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.7.1';
+  var BUILD = '2.7.2';
 
   /* نفس نقاط الفورم القديم — صفحة الحضور بتشتغل بيهم زي الأصل */
   var OLD_TABLE_KEY = 'attendance_table_data';
@@ -2351,11 +2360,13 @@ tr.row-detail .rd span {
           '<button type="button" class="btn btn-primary" id="chatSend">إرسال</button>' +
         '</div>' +
         '<div class="rec-bar" id="recBar" hidden>' +
-          '<span class="rec-dot"></span>' +
+          '<span class="rec-dot" id="recDot"></span>' +
           '<span class="rec-time" id="recTime">0:00</span>' +
-          '<span class="rec-note">جاري التسجيل…</span>' +
+          '<span class="rec-note" id="recNote">جاري التسجيل…</span>' +
+          '<button type="button" class="rec-play" id="recPlay" hidden aria-label="اسمع التسجيل">▶</button>' +
           '<button type="button" class="btn btn-ghost btn-sm" id="recCancel">إلغاء</button>' +
-          '<button type="button" class="btn btn-primary btn-sm" id="recStop">إيقاف وإرسال</button>' +
+          '<button type="button" class="btn btn-primary btn-sm" id="recSend" hidden>إرسال</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="recStop">إيقاف</button>' +
         '</div>' +
       '</section>';
   }
@@ -4397,7 +4408,8 @@ tr.row-detail .rd span {
      الرسايل الصوتية
      ============================================================ */
 
-  var REC = { recorder: null, chunks: [], stream: null, startedAt: 0, timer: null, maxMs: 60000 };
+  var REC = { recorder: null, chunks: [], stream: null, startedAt: 0, timer: null, maxMs: 60000,
+    blob: null, ms: 0, url: '', audio: null, playing: false };
 
   function humanSize(bytes) {
     var n = Number(bytes) || 0;
@@ -4461,7 +4473,7 @@ tr.row-detail .rd span {
     if (!el2) return;
     var ms = Date.now() - REC.startedAt;
     el2.textContent = formatDuration(ms);
-    if (ms >= REC.maxMs) stopRecording(true);
+    if (ms >= REC.maxMs) stopRecording();
   }
 
   function startRecording() {
@@ -4494,13 +4506,24 @@ tr.row-detail .rd span {
         var blob = new Blob(REC.chunks, { type: type });
         var ms = Date.now() - REC.startedAt;
         cleanupRecording();
-        if (REC.wantSend) sendVoice(blob, ms);
+        if (REC.wantSend) showPreview(blob, ms);
       };
       REC.startedAt = Date.now();
       REC.wantSend = true;
+      REC.blob = null;
+      REC.ms = 0;
+      REC.playing = false;
+      if (REC.audio) { try { REC.audio.pause(); } catch (e) { /* ignore */ } REC.audio = null; }
+      if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } REC.url = ''; }
       REC.recorder.start();
       el('chatComposer').hidden = true;
       el('recBar').hidden = false;
+      if (el('recDot')) el('recDot').hidden = false;
+      if (el('recNote')) el('recNote').textContent = 'جاري التسجيل…';
+      if (el('recPlay')) el('recPlay').hidden = true;
+      if (el('recSend')) el('recSend').hidden = true;
+      if (el('recStop')) { el('recStop').hidden = false; el('recStop').textContent = 'إيقاف'; }
+      if (el('recCancel')) el('recCancel').textContent = 'إلغاء';
       REC.timer = setInterval(recTick, 250);
       recTick();
     }).catch(function (err) {
@@ -4524,18 +4547,85 @@ tr.row-detail .rd span {
     if (el('recTime')) el('recTime').textContent = '0:00';
   }
 
-  function stopRecording(send) {
+  /* بعد ما التسجيل يخلص: بنعرضه للسماع قبل الإرسال، وبعدها إرسال أو إعادة تسجيل */
+  function resetRecUI() {
+    REC.wantSend = false;
+    REC.blob = null;
+    REC.ms = 0;
+    REC.playing = false;
+    if (REC.audio) { try { REC.audio.pause(); } catch (e) { /* ignore */ } REC.audio = null; }
+    if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } REC.url = ''; }
+    cleanupRecording();
+  }
+
+  function showPreview(blob, ms) {
+    REC.blob = blob;
+    REC.ms = ms;
+    REC.playing = false;
+    if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } }
+    REC.url = URL.createObjectURL(blob);
+    if (el('chatComposer')) el('chatComposer').hidden = true;
+    if (el('recBar')) el('recBar').hidden = false;
+    if (el('recDot')) el('recDot').hidden = true;
+    if (el('recTime')) el('recTime').textContent = formatDuration(ms);
+    if (el('recNote')) el('recNote').textContent = 'اسمع التسجيل قبل ما تبعته';
+    if (el('recPlay')) { el('recPlay').hidden = false; el('recPlay').textContent = '▶'; }
+    if (el('recSend')) el('recSend').hidden = false;
+    if (el('recStop')) el('recStop').hidden = true;
+    if (el('recCancel')) el('recCancel').textContent = 'إعادة التسجيل';
+    if (el('chatBody')) el('chatBody').scrollTop = el('chatBody').scrollHeight;
+  }
+
+  function togglePreviewPlay() {
+    if (!REC.url) return;
+    if (!REC.audio) {
+      REC.audio = new Audio(REC.url);
+      REC.audio.onended = function () {
+        REC.playing = false;
+        if (el('recPlay')) el('recPlay').textContent = '▶';
+        if (el('recNote')) el('recNote').textContent = 'اسمع التسجيل قبل ما تبعته';
+      };
+    }
+    if (REC.playing) {
+      REC.audio.pause();
+      REC.playing = false;
+      if (el('recPlay')) el('recPlay').textContent = '▶';
+      if (el('recNote')) el('recNote').textContent = 'اسمع التسجيل قبل ما تبعته';
+      return;
+    }
+    var p = REC.audio.play();
+    REC.playing = true;
+    if (el('recPlay')) el('recPlay').textContent = '⏸';
+    if (el('recNote')) el('recNote').textContent = 'بيتشغل…';
+    if (p && p.catch) p.catch(function () {
+      REC.playing = false;
+      if (el('recPlay')) el('recPlay').textContent = '▶';
+      toast('مش قادر أشغل التسجيل هنا.', 'err');
+    });
+  }
+
+  function sendPreview() {
+    if (!REC.blob) return;
+    var blob = REC.blob, ms = REC.ms;
+    resetRecUI();
+    sendVoice(blob, ms);
+  }
+
+  function stopRecording() {
     if (!REC.recorder) return;
-    REC.wantSend = !!send;
+    REC.wantSend = true;
     if (REC.recorder.state !== 'inactive') REC.recorder.stop();
     else cleanupRecording();
   }
 
   function cancelRecording() {
-    REC.wantSend = false;
-    if (REC.recorder && REC.recorder.state !== 'inactive') REC.recorder.stop();
-    else cleanupRecording();
+    resetRecUI();
     toast('اتلغى التسجيل', 'ok');
+  }
+
+  function rerecord() {
+    resetRecUI();
+    startRecording();
   }
 
   function blobToBase64(blob) {
@@ -5238,8 +5328,12 @@ tr.row-detail .rd span {
         el('notifyNo').onclick = function () { saveNotifyState('off'); render(); };
       }
       if (el('micBtn')) el('micBtn').onclick = startRecording;
-      if (el('recStop')) el('recStop').onclick = function () { stopRecording(true); };
-      if (el('recCancel')) el('recCancel').onclick = cancelRecording;
+      if (el('recStop')) el('recStop').onclick = function () { stopRecording(); };
+      if (el('recPlay')) el('recPlay').onclick = togglePreviewPlay;
+      if (el('recSend')) el('recSend').onclick = sendPreview;
+      if (el('recCancel')) el('recCancel').onclick = function () {
+        if (REC.blob) rerecord(); else cancelRecording();
+      };
       Array.prototype.forEach.call(document.querySelectorAll('[data-open-file]'), function (btn) {
         btn.onclick = function () { openChatFile(btn.getAttribute('data-open-file')); };
       });
