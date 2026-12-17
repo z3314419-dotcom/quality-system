@@ -1588,7 +1588,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.8.1';
+  var BUILD = '2.8.2';
 
   /* نفس نقاط الفورم القديم — صفحة الحضور بتشتغل بيهم زي الأصل */
   var OLD_TABLE_KEY = 'attendance_table_data';
@@ -2354,20 +2354,8 @@ tr.row-detail .rd span {
         '<div class="chat-body" id="chatBody"></div>' +
         '<button type="button" class="new-pill" id="chatNewPill" hidden>رسائل جديدة</button>' +
         '<div class="chat-send" id="chatComposer">' +
-          '<button type="button" class="mic-btn" id="micBtn" aria-label="تسجيل رسالة صوتية" title="رسالة صوتية">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg>' +
-          '</button>' +
           '<input id="chatInput" maxlength="500" placeholder="اكتب رسالة لكل الفريق…" autocomplete="off">' +
           '<button type="button" class="btn btn-primary" id="chatSend">إرسال</button>' +
-        '</div>' +
-        '<div class="rec-bar" id="recBar" hidden>' +
-          '<span class="rec-dot" id="recDot"></span>' +
-          '<span class="rec-time" id="recTime">0:00</span>' +
-          '<span class="rec-note" id="recNote">جاري التسجيل…</span>' +
-          '<button type="button" class="rec-play" id="recPlay" hidden aria-label="اسمع التسجيل">▶</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm" id="recCancel">إلغاء</button>' +
-          '<button type="button" class="btn btn-primary btn-sm" id="recSend" hidden>إرسال</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm" id="recStop">إيقاف</button>' +
         '</div>' +
       '</section>';
   }
@@ -4436,8 +4424,6 @@ tr.row-detail .rd span {
      الرسايل الصوتية
      ============================================================ */
 
-  var REC = { recorder: null, chunks: [], stream: null, startedAt: 0, timer: null, maxMs: 60000,
-    blob: null, ms: 0, url: '', audio: null, playing: false };
 
   function humanSize(bytes) {
     var n = Number(bytes) || 0;
@@ -4479,194 +4465,6 @@ tr.row-detail .rd span {
     var m = Math.floor(total / 60);
     var s = total % 60;
     return m + ':' + (s < 10 ? '0' : '') + s;
-  }
-
-  function voiceSupport() {
-    if (!window.isSecureContext) return 'insecure';
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'nomediadevices';
-    if (typeof window.MediaRecorder === 'undefined') return 'norecorder';
-    return 'ok';
-  }
-
-  function pickMime() {
-    var list = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
-    for (var i = 0; i < list.length; i++) {
-      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(list[i])) return list[i];
-    }
-    return '';
-  }
-
-  function recTick() {
-    var el2 = el('recTime');
-    if (!el2) return;
-    var ms = Date.now() - REC.startedAt;
-    el2.textContent = formatDuration(ms);
-    if (ms >= REC.maxMs) stopRecording();
-  }
-
-  function startRecording() {
-    var support = voiceSupport();
-    if (support === 'insecure') {
-      toast('التسجيل الصوتي محتاج تفتح البرنامج من لينك https، مش من ملف على الجهاز.', 'err');
-      return;
-    }
-    if (support === 'norecorder') {
-      toast('المتصفح ده مش بيسجل صوت. جرّب Chrome أو Safari حديث.', 'err');
-      return;
-    }
-    if (support === 'nomediadevices') {
-      toast('المتصفح مش بيسمح بالميكروفون.', 'err');
-      return;
-    }
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-      REC.stream = stream;
-      REC.chunks = [];
-      var mime = pickMime();
-      var opts = { audioBitsPerSecond: 24000 };   /* صوت كلام واضح وحجم صغير */
-      if (mime) opts.mimeType = mime;
-      try { REC.recorder = new MediaRecorder(stream, opts); }
-      catch (e) { REC.recorder = new MediaRecorder(stream); }
-      REC.recorder.ondataavailable = function (ev) {
-        if (ev.data && ev.data.size) REC.chunks.push(ev.data);
-      };
-      REC.recorder.onstop = function () {
-        var type = (REC.recorder && REC.recorder.mimeType) || 'audio/webm';
-        var blob = new Blob(REC.chunks, { type: type });
-        var ms = Date.now() - REC.startedAt;
-        cleanupRecording();
-        if (REC.wantSend) showPreview(blob, ms);
-      };
-      REC.startedAt = Date.now();
-      REC.wantSend = true;
-      REC.blob = null;
-      REC.ms = 0;
-      REC.playing = false;
-      if (REC.audio) { try { REC.audio.pause(); } catch (e) { /* ignore */ } REC.audio = null; }
-      if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } REC.url = ''; }
-      REC.recorder.start();
-      el('chatComposer').hidden = true;
-      el('recBar').hidden = false;
-      if (el('recDot')) el('recDot').hidden = false;
-      if (el('recNote')) el('recNote').textContent = 'جاري التسجيل…';
-      if (el('recPlay')) el('recPlay').hidden = true;
-      if (el('recSend')) el('recSend').hidden = true;
-      if (el('recStop')) { el('recStop').hidden = false; el('recStop').textContent = 'إيقاف'; }
-      if (el('recCancel')) el('recCancel').textContent = 'إلغاء';
-      REC.timer = setInterval(recTick, 250);
-      recTick();
-    }).catch(function (err) {
-      var denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
-      toast(denied
-        ? 'الميكروفون مقفول. اسمح للموقع بالميكروفون من إعدادات المتصفح وجرب تاني.'
-        : 'مش قادر أفتح الميكروفون: ' + (err && err.message ? err.message : 'خطأ'), 'err');
-    });
-  }
-
-  function cleanupRecording() {
-    if (REC.timer) { clearInterval(REC.timer); REC.timer = null; }
-    if (REC.stream) {
-      REC.stream.getTracks().forEach(function (t) { t.stop(); });
-      REC.stream = null;
-    }
-    REC.recorder = null;
-    REC.chunks = [];
-    if (el('chatComposer')) el('chatComposer').hidden = false;
-    if (el('recBar')) el('recBar').hidden = true;
-    if (el('recTime')) el('recTime').textContent = '0:00';
-  }
-
-  /* بعد ما التسجيل يخلص: بنعرضه للسماع قبل الإرسال، وبعدها إرسال أو إعادة تسجيل */
-  function resetRecUI() {
-    REC.wantSend = false;
-    REC.blob = null;
-    REC.ms = 0;
-    REC.playing = false;
-    if (REC.audio) { try { REC.audio.pause(); } catch (e) { /* ignore */ } REC.audio = null; }
-    if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } REC.url = ''; }
-    cleanupRecording();
-  }
-
-  function showPreview(blob, ms) {
-    REC.blob = blob;
-    REC.ms = ms;
-    REC.playing = false;
-    if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } }
-    REC.url = URL.createObjectURL(blob);
-    if (el('chatComposer')) el('chatComposer').hidden = true;
-    if (el('recBar')) el('recBar').hidden = false;
-    if (el('recDot')) el('recDot').hidden = true;
-    if (el('recTime')) el('recTime').textContent = formatDuration(ms);
-    if (el('recNote')) el('recNote').textContent = 'اسمع التسجيل قبل ما تبعته';
-    if (el('recPlay')) { el('recPlay').hidden = false; el('recPlay').textContent = '▶'; }
-    if (el('recSend')) el('recSend').hidden = false;
-    if (el('recStop')) el('recStop').hidden = true;
-    if (el('recCancel')) el('recCancel').textContent = 'إعادة التسجيل';
-    if (el('chatBody')) el('chatBody').scrollTop = el('chatBody').scrollHeight;
-  }
-
-  function togglePreviewPlay() {
-    if (!REC.url) return;
-    if (!REC.audio) {
-      REC.audio = new Audio(REC.url);
-      REC.audio.onended = function () {
-        REC.playing = false;
-        if (el('recPlay')) el('recPlay').textContent = '▶';
-        if (el('recNote')) el('recNote').textContent = 'اسمع التسجيل قبل ما تبعته';
-      };
-    }
-    if (REC.playing) {
-      REC.audio.pause();
-      REC.playing = false;
-      if (el('recPlay')) el('recPlay').textContent = '▶';
-      if (el('recNote')) el('recNote').textContent = 'اسمع التسجيل قبل ما تبعته';
-      return;
-    }
-    var p = REC.audio.play();
-    REC.playing = true;
-    if (el('recPlay')) el('recPlay').textContent = '⏸';
-    if (el('recNote')) el('recNote').textContent = 'بيتشغل…';
-    if (p && p.catch) p.catch(function () {
-      REC.playing = false;
-      if (el('recPlay')) el('recPlay').textContent = '▶';
-      toast('مش قادر أشغل التسجيل هنا.', 'err');
-    });
-  }
-
-  function sendPreview() {
-    if (!REC.blob) return;
-    var blob = REC.blob, ms = REC.ms;
-    resetRecUI();
-    sendVoice(blob, ms);
-  }
-
-  function stopRecording() {
-    if (!REC.recorder) return;
-    REC.wantSend = true;
-    if (REC.recorder.state !== 'inactive') REC.recorder.stop();
-    else cleanupRecording();
-  }
-
-  function cancelRecording() {
-    resetRecUI();
-    toast('اتلغى التسجيل', 'ok');
-  }
-
-  function rerecord() {
-    resetRecUI();
-    startRecording();
-  }
-
-  function blobToBase64(blob) {
-    return new Promise(function (resolve, reject) {
-      var reader = new FileReader();
-      reader.onload = function () {
-        var result = String(reader.result || '');
-        var comma = result.indexOf(',');
-        resolve(comma >= 0 ? result.slice(comma + 1) : result);
-      };
-      reader.onerror = function () { reject(new Error('تعذر قراءة التسجيل.')); };
-      reader.readAsDataURL(blob);
-    });
   }
 
   /* الصوت بيتحفظ على جهاز المستخدم في IndexedDB، والسيرفر ناقل بس */
@@ -4711,36 +4509,6 @@ tr.row-detail .rd span {
 
   function voicePersist() {
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
-  }
-
-  function sendVoice(blob, ms) {
-    if (!blob || !blob.size) { toast('التسجيل فاضي، جرب تاني.', 'err'); return; }
-    if (blob.size > 520000) {
-      toast('التسجيل طويل أوي. خليه أقصر من دقيقة.', 'err');
-      return;
-    }
-    var btn = el('micBtn');
-    if (btn) btn.classList.add('is-busy');
-    toast('جاري إرسال التسجيل…', 'ok');
-    blobToBase64(blob).then(function (b64) {
-      return api('sendVoice', { audio: b64, mime: blob.type || 'audio/webm', duration: ms, clientId: newClientId() });
-    }).then(function (data) {
-      if (data && data.message) {
-        mergeMessages([data.message]);
-        /* نسخة على الجهاز فورًا، والسيرفر ناقل بس */
-        voiceStore(data.message.id, blob, blob.type);
-        voicePersist();
-      }
-      state.messagesLoaded = true;
-      paintChat();
-      var body = el('chatBody');
-      if (body) body.scrollTop = body.scrollHeight;
-      toast('اتبعتت', 'ok');
-    }).catch(function (err) {
-      toast('فشل إرسال التسجيل: ' + err.message, 'err');
-    }).then(function () {
-      if (btn) btn.classList.remove('is-busy');
-    });
   }
 
   function paintVoice(holder, id, blob) {
@@ -5355,13 +5123,6 @@ tr.row-detail .rd span {
       if (el('notifyNo')) {
         el('notifyNo').onclick = function () { saveNotifyState('off'); render(); };
       }
-      if (el('micBtn')) el('micBtn').onclick = startRecording;
-      if (el('recStop')) el('recStop').onclick = function () { stopRecording(); };
-      if (el('recPlay')) el('recPlay').onclick = togglePreviewPlay;
-      if (el('recSend')) el('recSend').onclick = sendPreview;
-      if (el('recCancel')) el('recCancel').onclick = function () {
-        if (REC.blob) rerecord(); else cancelRecording();
-      };
       Array.prototype.forEach.call(document.querySelectorAll('[data-open-file]'), function (btn) {
         btn.onclick = function () { openChatFile(btn.getAttribute('data-open-file')); };
       });
