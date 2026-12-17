@@ -1157,6 +1157,29 @@ tr.row-detail .rd span {
 .perm-chip { padding: 5px 10px; font-size: 12px; }
 .perm-chip[disabled] { opacity: .55; cursor: default; }
 
+/* دروب داون الصلاحيات في شاشة المستخدمين */
+.perm-dd { position: relative; }
+.perm-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+}
+.perm-btn[disabled] { opacity: .7; cursor: default; }
+.perm-caret { color: var(--muted); font-size: 11px; }
+.perm-menu {
+  position: absolute; z-index: 40; inset-inline-start: 0; top: calc(100% + 6px);
+  min-width: 240px; display: flex; flex-direction: column; gap: 2px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 8px; box-shadow: 0 14px 34px rgba(16, 24, 40, .18);
+}
+.perm-menu[hidden] { display: none; }
+.perm-opt {
+  display: flex; align-items: center; gap: 10px; padding: 10px 10px;
+  border-radius: 10px; font-size: 14px; cursor: pointer;
+}
+.perm-opt:hover { background: var(--brand-soft); }
+.perm-opt input { width: 18px; height: 18px; accent-color: var(--brand); }
+
 </style>
 </head>
 <body>
@@ -1792,7 +1815,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.5';
+  var BUILD = '2.9.6';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -1864,6 +1887,7 @@ tr.row-detail .rd span {
     users: [],
     bootstrapped: true,
     assistant: { thread: null, messages: [], loaded: false, painted: false },
+    openPermMenu: null,
     signupPerson: null,
     signupSeq: 0,
     filters: { from: '', to: '', team: '', type: '', q: '' },
@@ -5877,6 +5901,16 @@ tr.row-detail .rd span {
     });
   }
 
+  function permSummary(u) {
+    if (u.role === 'administrator') return 'الكل (أدمن عام)';
+    var p = u.perms || {};
+    var parts = [];
+    if (p.attendance !== false) parts.push('تسجيل');
+    if (p.submitted !== false) parts.push('المرسل');
+    if (p.requests !== false) parts.push('الطلبات');
+    return parts.length ? parts.join(' + ') : 'ولا حاجة';
+  }
+
   function renderUsers() {
     if (!state.users.length) {
       return '<section class="card"><div class="empty"><div class="big">👥</div><strong>مفيش مستخدمين</strong>' +
@@ -5900,15 +5934,24 @@ tr.row-detail .rd span {
           '<td data-label="الحالة"><span class="badge ' + (u.status === 'active' ? 'badge-ok' : 'badge-danger') + '">' +
             (u.status === 'active' ? 'شغال' : u.status === 'disabled' ? 'موقوف' : esc(u.status)) + '</span></td>' +
           '<td data-label="آخر دخول">' + esc(C.formatStamp(u.lastLogin) || '—') + '</td>' +
-          '<td data-label="بنود الحضور" colspan="0" class="perm-cell">' +
-            '<div class="perm-chips">' +
-              ['attendance', 'submitted', 'requests'].map(function (k) {
-                var on = u.role === 'administrator' ? true : ((u.perms || {})[k] !== false);
-                var label = k === 'attendance' ? 'تسجيل' : (k === 'submitted' ? 'المرسل' : 'الطلبات');
-                return '<button type="button" class="chip perm-chip' + (on ? ' is-on' : '') + '"' +
-                  (u.role === 'administrator' ? ' disabled' : '') +
-                  ' data-perm-user="' + esc(u.id) + '" data-perm-key="' + k + '">' + label + '</button>';
-              }).join('') +
+          '<td data-label="الصلاحيات" class="perm-cell">' +
+            '<div class="perm-dd">' +
+              '<button type="button" class="perm-btn" data-perm-menu="' + esc(u.id) + '"' +
+                (u.role === 'administrator' ? ' disabled' : '') + '>' +
+                esc(permSummary(u)) + ' <span class="perm-caret">▾</span>' +
+              '</button>' +
+              '<div class="perm-menu" data-perm-panel="' + esc(u.id) + '"' +
+                (state.openPermMenu === u.id ? '' : ' hidden') + '>' +
+                [['attendance', 'تسجيل الحضور والغياب'], ['submitted', 'المرسل سابقًا'], ['requests', 'طلبات التعديل والتسويات والإجازات']].map(function (pair) {
+                  var k = pair[0];
+                  var on = u.role === 'administrator' ? true : ((u.perms || {})[k] !== false);
+                  return '<label class="perm-opt">' +
+                      '<input type="checkbox" data-perm-user="' + esc(u.id) + '" data-perm-key="' + k + '"' +
+                        (on ? ' checked' : '') + (u.role === 'administrator' ? ' disabled' : '') + '>' +
+                      '<span>' + esc(pair[1]) + '</span>' +
+                    '</label>';
+                }).join('') +
+              '</div>' +
             '</div>' +
           '</td>' +
           '<td class="actions-cell" data-label="">' +
@@ -5936,6 +5979,7 @@ tr.row-detail .rd span {
         state.users = state.users.map(function (x) { return x.id === data.user.id ? data.user : x; });
       }
       toast(!cur ? 'اتفتحله البند' : 'اتقفل عليه البند', 'ok');
+      state.openPermMenu = id;
       render();
     }).catch(function (err) { toast(err.message || 'مش قادر أعدّل الصلاحية.', 'err'); });
   }
@@ -6315,10 +6359,25 @@ tr.row-detail .rd span {
       Array.prototype.forEach.call(document.querySelectorAll('[data-toggle-user]'), function (btn) {
         btn.onclick = function () { toggleUser(btn.getAttribute('data-toggle-user')); };
       });
-      Array.prototype.forEach.call(document.querySelectorAll('[data-perm-user]'), function (btn) {
-        btn.onclick = function () {
-          toggleUserPerm(btn.getAttribute('data-perm-user'), btn.getAttribute('data-perm-key'));
+      Array.prototype.forEach.call(document.querySelectorAll('[data-perm-menu]'), function (btn) {
+        btn.onclick = function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          var id = btn.getAttribute('data-perm-menu');
+          state.openPermMenu = state.openPermMenu === id ? null : id;
+          render();
         };
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-perm-user]'), function (box) {
+        box.onchange = function () {
+          toggleUserPerm(box.getAttribute('data-perm-user'), box.getAttribute('data-perm-key'));
+        };
+      });
+      document.addEventListener('click', function (ev) {
+        if (!state.openPermMenu) return;
+        var panel = document.querySelector('[data-perm-panel="' + state.openPermMenu + '"]');
+        if (panel && panel.contains(ev.target)) return;
+        state.openPermMenu = null;
+        render();
       });
       Array.prototype.forEach.call(document.querySelectorAll('[data-reset-user]'), function (btn) {
         btn.onclick = function () { resetPassword(btn.getAttribute('data-reset-user')); };
