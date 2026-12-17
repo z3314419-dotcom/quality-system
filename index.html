@@ -1359,6 +1359,29 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 .emp-table table, table.emp-table { width: max-content; min-width: 100%; }
 table.emp-table th { white-space: nowrap; }
 
+/* ============================================================
+   2.9.32 — قاعدة الموافقة، سبب الطلب، ونتايج البحث المتعددة
+   ============================================================ */
+.att-note {
+  font-size: 12px; line-height: 1.7; color: var(--muted);
+  padding: 0 2px 10px; text-align: start;
+}
+.req-why {
+  font-size: 12px; font-weight: 600; color: var(--warn);
+  background: var(--warn-soft); border: 1px solid var(--warn);
+  border-radius: 10px; padding: 6px 10px; margin-bottom: 8px;
+}
+.emp-picks { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; }
+.emp-pick {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 11px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: inherit; cursor: pointer; text-align: start;
+}
+.emp-pick strong { font-size: 14px; }
+.emp-pick span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.emp-pick.is-on { border-color: var(--brand); background: var(--brand-soft); }
+
 </style>
 </head>
 <body>
@@ -2055,7 +2078,7 @@ table.emp-table th { white-space: nowrap; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.31';
+  var BUILD = '2.9.32';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -3745,6 +3768,7 @@ table.emp-table th { white-space: nowrap; }
         '</div>' +
         '<div class="att-rows">' + cards + '</div>' +
         '<div class="card-actions att-submit">' +
+          '<div class="att-note">التعديل على سجل موجود، أو تكرار في نفس اليوم، أو تاريخ سابق لليوم، أو دفعة فيها أكتر من يوم — كل دول بيتحولوا لطلب مستني موافقة.</div>' +
           '<button type="button" class="btn btn-primary btn-block" id="attSubmit"' + (rows.length ? '' : ' disabled') + '>' +
             'إرسال الدفعة' + (rows.length ? ' (' + rows.length + ')' : '') + '</button>' +
         '</div>' +
@@ -3980,7 +4004,8 @@ table.emp-table th { white-space: nowrap; }
     var dupe = state.att.rows.some(function (r) {
       return String(r.employeeId) === String(person.employeeId) && r.date === date;
     });
-    if (dupe) { showAttError('الموظف ' + person.employeeId + ' متكرر مرتين في نفس اليوم.'); return; }
+    /* التكرار مابقاش ممنوع: الصف المكرر بيتحول لطلب مستني موافقة على السيرفر */
+    if (dupe) showAttError('الموظف ' + person.employeeId + ' متكرر في نفس اليوم — الدفعة دي هتتحول لطلب مستني موافقة.');
 
     state.att.rows.push({
       date: date,
@@ -4062,6 +4087,7 @@ table.emp-table th { white-space: nowrap; }
         saveOldTable();
         showAttError('');
         toast('اتعمل طلب تعديل (' + ((data && data.count) || changes.length) + ') ومستني موافقة الأدمن', 'ok');
+        refreshEmpSearch();
         go('requests');
       }).catch(function (err) { showAttError(err.message); }).then(done);
       return;
@@ -4086,34 +4112,29 @@ table.emp-table th { white-space: nowrap; }
           });
           localStorage.setItem(OLD_HISTORY_KEY, JSON.stringify(history));
         } catch (e) { /* ignore */ }
-        return api('attendanceSendSixAm', { rows: rows, clientId: clientId })
+        /* الصفوف اللي اتحولت لطلب مش بتتكتب في شيت الساعة ٦ قبل الموافقة */
+        var direct = (data && data.appendedRows) || [];
+        if (!direct.length) return { written: 0, none: true };
+        return api('attendanceSendSixAm', { rows: direct, clientId: clientId })
           .then(function (r) { return r || {}; })
           .catch(function () { return { error: true }; });
       })
       .then(function (result) {
-        var added = (result && result.written) || 0;
         var queued = !!(result && result.queued);
-        var madeReqs = (result && result.requests) || [];
-        var dupes = (result && result.duplicates) || [];
+        var sub = state.att.lastSubmit || {};
+        var reqCount = (sub.requests && sub.requests.length) || 0;
         state.att.rows = [];
         state.att.sendClientId = '';
         saveAttDraft();
         saveOldTable();
-        var sub = state.att.lastSubmit || {};
-        var msg = 'تم الحفظ';
-        if (sub.appended) msg = 'تم الإرسال (' + sub.appended + ' صف)';
-        if (sub.updated) msg += (sub.appended ? ' و' : '') + sub.updated + ' تعديل اتنفذ';
-        if (sub.requests && sub.requests.length) msg += (sub.appended || sub.updated ? ' و' : '') + sub.requests.length + ' طلب مستني موافقة';
+        var msg = 'مفيش حاجة اتحفظت';
+        if (sub.appended) msg = 'اتحفظ ' + sub.appended + ' صف';
+        if (reqCount) msg = (sub.appended ? msg + ' و' : '') + reqCount + ' صف اتحول لطلب مستني موافقة';
         if (queued) msg += ' — هيتكتب في شيت الساعة ٦ أول ما يبقى متاح';
-        if (madeReqs.length) msg += ' و' + madeReqs.length + ' طلب تعديل';
         toast(msg, 'ok');
-        if (dupes.length) {
-          showAttError('مرفوض: ' + dupes.map(function (d) {
-            return d.employeeId + ' يوم ' + d.date;
-          }).join('، ') + ' مسجلين بالفعل بنفس الحالة في نفس اليوم.');
-        } else {
-          showAttError('');
-        }
+        showAttError('');
+        /* لو كل الصفوف بقت طلبات، نوديه على شاشة الطلبات يشوفها */
+        if (!sub.appended && reqCount) { go('requests'); return; }
         render();
       })
       .catch(function (err) {
@@ -4723,7 +4744,8 @@ table.emp-table th { white-space: nowrap; }
         '</div>' +
       '</div>' +
       '<div class="req-body">' +
-        '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || '—') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
+        (r.reason ? '<div class="req-why">محتاج موافقة: ' + esc(r.reason) + '</div>' : '') +
+        '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || 'مفيش سجل قبل كده') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
         '<div class="req-line"><span>إلى</span> ' + esc(r.newStatus || '—') + ' <em>' + esc(r.newComment || '') + '</em></div>' +
         '<div class="req-meta">' +
           (withActions ? 'طلب: ' + esc(r.requestedBy) + ' — ' : '') + esc(arStamp(r.requestedAt)) +
@@ -4847,6 +4869,19 @@ table.emp-table th { white-space: nowrap; }
       '</section>';
     }).join('');
 
+    var picks = '';
+    if (r.matches && r.matches.length > 1) {
+      picks = '<section class="card"><div class="card-head"><h2>نتايج البحث</h2>' +
+        '<span class="badge badge-muted">' + r.matches.length + '</span></div>' +
+        '<div class="emp-picks">' + r.matches.map(function (m) {
+          var on = r.employee && String(r.employee.id) === String(m.id);
+          return '<button type="button" class="emp-pick' + (on ? ' is-on' : '') + '" data-emp-pick="' + esc(m.id) + '">' +
+            '<strong>' + esc(m.name || m.id) + '</strong>' +
+            '<span>' + esc(m.id) + ' · ' + (m.count || 0) + ' سطر</span>' +
+          '</button>';
+        }).join('') + '</div></section>';
+    }
+
     var reqs = '';
     if (r.requests && r.requests.length) {
       reqs = '<section class="card log-block emp-cat">' +
@@ -4861,7 +4896,7 @@ table.emp-table th { white-space: nowrap; }
         }).join('') +
         '</tbody></table></div></section>';
     }
-    return '<section class="att-wrap">' + form + head + cats + reqs + '</section>';
+    return '<section class="att-wrap">' + form + picks + head + cats + reqs + '</section>';
   }
 
   function warmEmpSearch() {
@@ -4875,15 +4910,16 @@ table.emp-table th { white-space: nowrap; }
     if (state.view === 'empSearch') render();
   }
 
-  function runEmpSearch() {
+  function runEmpSearch(pickId) {
     var input = el('empSearchQ');
     var q = input ? String(input.value || '').trim() : '';
+    if (!q) q = String(state.empQuery || '').trim();
     if (!q) { toast('اكتب رقم الموظف أو جزء من اسمه.', 'err'); return; }
     state.empQuery = q;
     state.empResult = null;
     state.empBusy = true;
     render();
-    api('attendanceEmployeeSearch', { q: q }).then(function (data) {
+    api('attendanceEmployeeSearch', { q: q, pick: pickId || '' }).then(function (data) {
       state.empBusy = false;
       state.empResult = data || { query: q, employee: null, categories: [], requests: [], total: 0, others: [] };
       if (state.view === 'empSearch') render();
@@ -4896,15 +4932,28 @@ table.emp-table th { white-space: nowrap; }
 
   function bindEmpSearch() {
     var btn = el('empSearchBtn');
-    if (btn) btn.onclick = runEmpSearch;
+    if (btn) btn.onclick = function () { runEmpSearch(''); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-emp-pick]'), function (b) {
+      b.onclick = function () { runEmpSearch(b.getAttribute('data-emp-pick')); };
+    });
     var reset = el('empResetBtn');
     if (reset) reset.onclick = resetEmpSearch;
     var input = el('empSearchQ');
     if (input) {
       input.onkeydown = function (ev) {
-        if (ev.key === 'Enter') { ev.preventDefault(); runEmpSearch(); }
+        if (ev.key === 'Enter') { ev.preventDefault(); runEmpSearch(''); }
       };
     }
+  }
+
+  /* بعد أي تعديل أو قرار: نعيد البحث المفتوح عشان البيانات تفضل ظاهرة ومحدّثة */
+  function refreshEmpSearch() {
+    if (!state.empQuery) return;
+    var pick = (state.empResult && state.empResult.employee && state.empResult.employee.id) || '';
+    api('attendanceEmployeeSearch', { q: state.empQuery, pick: pick }).then(function (data) {
+      if (data) state.empResult = data;
+      if (state.view === 'empSearch') render();
+    }).catch(function () { /* مش حرج */ });
   }
 
   function decideRequest(requestId, decision) {
@@ -4914,6 +4963,7 @@ table.emp-table th { white-space: nowrap; }
     }
     api('attendanceDecideRequest', { requestId: requestId, decision: decision, note: note }).then(function (data) {
       toast((data && data.message) || 'تم تسجيل القرار', 'ok');
+      refreshEmpSearch();
       return loadApprovals();
     }).catch(function (err) { toast(err.message, 'err'); });
   }
