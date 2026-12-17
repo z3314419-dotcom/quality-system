@@ -2099,7 +2099,7 @@ table.emp-table th { white-space: nowrap; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.34';
+  var BUILD = '2.9.35';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -4787,6 +4787,7 @@ table.emp-table th { white-space: nowrap; }
         '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || 'مفيش سجل قبل كده') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
         '<div class="req-line"><span>إلى</span> ' + esc(r.newStatus || '—') + ' <em>' + esc(r.newComment || '') + '</em></div>' +
         '<div class="req-meta">' +
+          (r.id ? 'رقم الطلب ' + esc(r.id) + ' · ' : '') +
           (withActions ? 'طلب: ' + esc(r.requestedBy) + ' — ' : '') + esc(arStamp(r.requestedAt)) +
           (r.decidedBy ? ' · قرار: ' + esc(r.decidedBy) + ' — ' + esc(arStamp(r.decidedAt)) : '') +
           (r.decisionNote ? ' · ' + esc(r.decisionNote) : '') +
