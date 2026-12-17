@@ -1425,6 +1425,41 @@ table.emp-table th { white-space: nowrap; }
 /* التنبيهات لازم تبان فوق نافذة القرار */
 .toasts { z-index: 120; }
 
+/* ============================================================
+   2.9.37 — كارت الشخص من الشات + تكبير الصورة
+   ============================================================ */
+.pf-tap { cursor: pointer; }
+.msg-name.pf-tap { text-decoration: none; }
+.msg-name.pf-tap:active { opacity: .65; }
+.pf-backdrop { align-items: center; justify-content: center; padding: 24px; }
+.pf-card {
+  position: relative; width: 100%; max-width: 320px; background: var(--surface);
+  border-radius: 22px; padding: 26px 22px 24px; text-align: center;
+  box-shadow: 0 18px 50px rgba(0,0,0,.22);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.pf-close {
+  position: absolute; inset-inline-start: 12px; top: 10px; width: 34px; height: 34px;
+  border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer;
+  border-radius: 50%;
+}
+.pf-close:active { background: var(--surface-2); }
+.pf-photo {
+  width: 132px; height: 132px; border-radius: 50%; border: 0; padding: 0; overflow: hidden;
+  background: var(--brand-soft); color: var(--brand); font-size: 44px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none;
+}
+.pf-photo.has-img { cursor: zoom-in; }
+.pf-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-name { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 14px; line-height: 1.4; }
+.pf-pos { font-size: 13px; font-weight: 600; color: var(--muted); }
+.pf-hint { font-size: 11px; color: var(--muted); opacity: .8; margin-top: 8px; }
+.lightbox {
+  position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 130;
+  display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out;
+}
+.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+
 </style>
 </head>
 <body>
@@ -2121,7 +2156,7 @@ table.emp-table th { white-space: nowrap; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.36';
+  var BUILD = '2.9.37';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2233,6 +2268,92 @@ table.emp-table th { white-space: nowrap; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-avatar="' + employeeId + '"]'), function (node) {
       node.innerHTML = '<img src="' + src + '" alt="">';
     });
+  }
+
+  /* ============================================================
+     كارت الشخص: صورة كبيرة + الاسم + الوظيفة، والضغط على الصورة يكبّرها
+     ============================================================ */
+  function personById(employeeId) {
+    var id = String(employeeId || '');
+    if (!id) return null;
+    var i, list = state.hr || [];
+    for (i = 0; i < list.length; i++) if (String(list[i].id) === id) {
+      return { name: list[i].name || '', position: list[i].position || '', team: list[i].team || '' };
+    }
+    list = state.users || [];
+    for (i = 0; i < list.length; i++) if (String(list[i].employeeId) === id) {
+      return { name: list[i].name || '', position: '', team: '' };
+    }
+    list = state.messages || [];
+    for (i = 0; i < list.length; i++) if (String(list[i].employeeId) === id && list[i].name) {
+      return { name: list[i].name, position: '', team: '' };
+    }
+    if (state.user && String(state.user.employeeId) === id) {
+      return { name: state.user.name || '', position: '', team: '' };
+    }
+    return null;
+  }
+
+  function profilePhotoHtml(employeeId, name) {
+    var src = state.avatars[employeeId];
+    var inner = src
+      ? '<img src="' + src + '" alt="">'
+      : esc(C.initials(name || ''));
+    return '<button type="button" class="pf-photo' + (src ? ' has-img' : '') + '"' +
+      ' data-avatar="' + esc(employeeId) + '" data-profile-photo="' + esc(employeeId) + '"' +
+      ' aria-label="تكبير الصورة">' + inner + '</button>';
+  }
+
+  function openProfile(employeeId) {
+    var id = String(employeeId || '');
+    if (!id) return;
+    var person = personById(id);
+    var name = (person && person.name) || id;
+    var position = (person && person.position) || '';
+    var root = el('modalRoot');
+    if (!root) return;
+    var noPhoto = !state.avatars[id];
+    root.innerHTML =
+      '<div class="modal-backdrop pf-backdrop" data-profile-close="1">' +
+        '<div class="pf-card" data-pf-id="' + esc(id) + '" role="dialog" aria-modal="true" aria-label="بيانات الشخص">' +
+          '<button type="button" class="pf-close" data-profile-close="1" aria-label="إغلاق">✕</button>' +
+          profilePhotoHtml(id, name) +
+          '<div class="pf-name">' + esc(name) + '</div>' +
+          (position ? '<div class="pf-pos">' + esc(position) + '</div>' : '') +
+          (noPhoto ? '<div class="pf-hint">مفيش صورة على الحساب</div>' : '') +
+        '</div>' +
+      '</div>';
+    if (!state.avatars[id] && !state.avatarTried[id]) {
+      loadAvatar(id);
+      /* أول ما الصورة توصل بنعيد رسم الكارت */
+      setTimeout(function () {
+        var card = document.querySelector('.pf-card');
+        if (card && card.getAttribute('data-pf-id') === id && state.avatars[id]) openProfile(id);
+      }, 1600);
+    }
+    if (!state.hrLoaded) {
+      loadOldHr().then(function () {
+        var card = document.querySelector('.pf-card');
+        if (card && card.getAttribute('data-pf-id') === id) openProfile(id);
+      }).catch(function () { /* ignore */ });
+    }
+  }
+
+  function openPhotoFull(employeeId) {
+    var src = state.avatars[String(employeeId || '')];
+    if (!src) return;
+    var root = el('modalRoot');
+    if (!root) return;
+    root.innerHTML =
+      '<div class="lightbox" data-profile-close="1">' +
+        '<img src="' + src + '" alt="">' +
+      '</div>';
+  }
+
+  function closeProfile() {
+    var root = el('modalRoot');
+    if (!root) return;
+    if (root.querySelector('.pf-card') || root.querySelector('.lightbox')) root.innerHTML = '';
   }
 
   /* ============================================================
@@ -3030,10 +3151,19 @@ table.emp-table th { white-space: nowrap; }
                 '<span class="voice-wave" aria-hidden="true"></span>') +
           '</div>'
         : '<div class="msg-text">' + esc(m.text) + '</div>';
+      var who = m.isAssistant ? '' : String(m.employeeId || me);
+      var nameText = own ? 'أنت' : (m.name ? C.shortName(m.name) : (m.employeeId || C.ASSISTANT_NAME));
+      var avNode = (own || m.isAssistant)
+        ? ''
+        : (who
+          ? '<span class="pf-tap" data-profile="' + esc(who) + '">' + avatarHtml(m.employeeId, m.name, 'avatar-xs') + '</span>'
+          : avatarHtml(m.employeeId, m.name, 'avatar-xs'));
       return '<div class="msg ' + cls + '" data-msg="' + esc(m.id) + '">' +
         '<div class="msg-meta">' +
-          (own || m.isAssistant ? '' : avatarHtml(m.employeeId, m.name, 'avatar-xs')) +
-          '<span class="msg-name">' + esc(own ? 'أنت' : (m.name ? C.shortName(m.name) : (m.employeeId || C.ASSISTANT_NAME))) + '</span>' +
+          avNode +
+          (who
+            ? '<span class="msg-name pf-tap" data-profile="' + esc(who) + '">' + esc(nameText) + '</span>'
+            : '<span class="msg-name">' + esc(nameText) + '</span>') +
           '<span class="msg-time">' + esc(C.formatStamp(m.createdAt)) + '</span>' +
           (own ? '<span class="tick' + (m.seenAt ? ' is-seen' : '') + '" title="' +
             (m.seenAt ? 'اتشافت' : 'اتبعتت') + '">' + (m.seenAt ? '✓✓' : '✓') + '</span>' : '') +
@@ -7784,6 +7914,15 @@ table.emp-table th { white-space: nowrap; }
       if (!tabBtn) return;
       ev.preventDefault();
       go(tabBtn.getAttribute('data-tab-view'));
+    });
+    document.addEventListener('click', function (ev) {
+      if (!ev.target || !ev.target.closest) return;
+      var photo = ev.target.closest('[data-profile-photo]');
+      if (photo) { ev.preventDefault(); openPhotoFull(photo.getAttribute('data-profile-photo')); return; }
+      var close = ev.target.closest('[data-profile-close]');
+      if (close) { ev.preventDefault(); closeProfile(); return; }
+      var hit = ev.target.closest('[data-profile]');
+      if (hit) { ev.preventDefault(); openProfile(hit.getAttribute('data-profile')); }
     });
     el('logoutBtn').onclick = function () {
       api('logout').catch(function () { /* بنطلع برضه */ }).then(function () {
