@@ -615,6 +615,37 @@ body.chat-mode .chat-send { padding: 10px 14px calc(10px + env(safe-area-inset-b
   table.data.stack .row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; width: 100%; }
   table.data.stack .row-actions .btn { flex: 1 1 auto; }
 
+  /* المستخدمين: كارت بشبكة عمودين — عمود تسميات ثابت وعمود قيم واحد */
+  table.data.stack.users-grid tr {
+    display: block; padding: 8px 14px 12px;
+  }
+  table.data.stack.users-grid td {
+    display: grid; grid-template-columns: 84px minmax(0, 1fr);
+    align-items: center; justify-items: start; gap: 10px;
+    padding: 6px 0; border: none; white-space: normal; text-align: start;
+  }
+  table.data.stack.users-grid td::before {
+    content: attr(data-label); color: var(--muted); font-size: 12px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  table.data.stack.users-grid td > * { min-width: 0; max-width: 100%; }
+  table.data.stack.users-grid td select {
+    width: 100%; max-width: none; padding: 9px 12px;
+    border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 13px;
+  }
+  table.data.stack.users-grid td .u-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  table.data.stack.users-grid td .perm-dd,
+  table.data.stack.users-grid td .perm-btn { width: 100%; }
+  table.data.stack.users-grid td.actions-cell {
+    display: block; padding: 12px 0 0; margin-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  table.data.stack.users-grid .row-actions {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    width: 100%; justify-content: stretch;
+  }
+  table.data.stack.users-grid .row-actions .btn { width: 100%; }
+
   /* طلبات التسجيل: كل طلب كارت */
   .request { flex-direction: column; align-items: stretch; gap: 10px; }
   .request .who { min-width: 0; }
@@ -2024,7 +2055,7 @@ table.emp-table th { white-space: nowrap; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.30';
+  var BUILD = '2.9.31';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -6765,13 +6796,13 @@ table.emp-table th { white-space: nowrap; }
     }
     return '<section class="card">' +
       '<div class="card-head"><h2>المستخدمين</h2><span class="badge badge-muted">' + state.users.length + '</span>' +
-      '<div class="card-body tight"><div class="table-wrap"><table class="data stack"><thead><tr>' +
+      '<div class="card-body tight"><div class="table-wrap"><table class="data stack users-grid"><thead><tr>' +
         '<th>الاسم</th><th>ID</th><th>الصلاحية</th><th>القسم</th><th>الحالة</th><th>آخر دخول</th><th></th>' +
       '</tr></thead><tbody>' +
       state.users.map(function (u) {
         var isSelf = u.id === state.user.id;
         return '<tr>' +
-          '<td data-label="الاسم"><strong>' + esc(C.shortName(u.name)) + '</strong>' + (isSelf ? ' <span class="badge badge-info">انت</span>' : '') + '</td>' +
+          '<td data-label="الاسم"><span class="u-name"><strong>' + esc(C.shortName(u.name)) + '</strong>' + (isSelf ? '<span class="badge badge-info">انت</span>' : '') + '</span></td>' +
           '<td class="num" data-label="ID">' + esc(u.employeeId) + '</td>' +
           '<td data-label="الصلاحية"><select data-role-for="' + esc(u.id) + '"' + (isSelf ? ' disabled' : '') + '>' +
             C.ALL_ROLES.map(function (role) {
