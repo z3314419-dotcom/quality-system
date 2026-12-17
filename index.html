@@ -1082,6 +1082,26 @@ tr.row-detail .rd span {
 /* فقاعة الصوت بشكل واتساب */
 .voice { border-radius: 14px; }
 
+/* ===================== وضع المحرر قبل الإرسال ===================== */
+.pending-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface-2);
+}
+.pending-bar[hidden] { display: none; }
+.pending-item {
+  position: relative; width: 62px; height: 62px; flex: none;
+  border-radius: 12px; overflow: hidden; background: var(--surface);
+  border: 1px solid var(--border); display: grid; place-items: center;
+}
+.pending-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pending-ext { font-size: 11px; font-weight: 700; color: var(--muted); }
+.pending-x {
+  position: absolute; top: 2px; inset-inline-end: 2px; width: 20px; height: 20px;
+  border-radius: 50%; border: 0; background: rgba(16, 24, 40, .72); color: #fff;
+  font-size: 11px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.pending-count { font-size: 12px; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -2464,6 +2484,7 @@ tr.row-detail .rd span {
         notifyBlock() +
         '<div class="chat-body" id="chatBody"></div>' +
         '<button type="button" class="new-pill" id="chatNewPill" hidden>رسائل جديدة</button>' +
+        '<div class="pending-bar" id="pendingBar" hidden></div>' +
         '<div class="chat-send" id="chatComposer">' +
           (MIC_UI
             ? '<button type="button" class="mic-btn" id="micBtn" aria-label="تسجيل رسالة صوتية" title="رسالة صوتية">' +
@@ -2474,8 +2495,8 @@ tr.row-detail .rd span {
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.6 12.6 20.4a5.5 5.5 0 0 1-7.8-7.8l8.4-8.4a3.7 3.7 0 0 1 5.2 5.2l-8.3 8.3a1.85 1.85 0 0 1-2.6-2.6l7.6-7.6"/></svg>' +
           '</button>' +
           '<input type="file" id="camInput" accept="image/*" capture="environment" hidden>' +
-          '<input type="file" id="galInput" accept="image/*" hidden>' +
-          '<input type="file" id="attachInput" hidden>' +
+          '<input type="file" id="galInput" accept="image/*" multiple hidden>' +
+          '<input type="file" id="attachInput" multiple hidden>' +
           '<input id="chatInput" maxlength="500" placeholder="اكتب رسالة لكل الفريق…" autocomplete="off">' +
           '<button type="button" class="send-btn" id="chatSend" aria-label="إرسال">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 11.2 20.6 4l-4.2 16.4-4.6-4.3-3.4 3.1v-4.6z"/></svg>' +
@@ -2841,6 +2862,7 @@ tr.row-detail .rd span {
   }
 
   function sendChat() {
+    if (pendingList().length) { sendPending(); return; }
     var input = el('chatInput');
     if (!input) return;
     var text = input.value.trim();
@@ -4767,7 +4789,7 @@ tr.row-detail .rd span {
     });
   }
 
-  function uploadFile(blob, name, mime) {
+  function uploadFile(blob, name, mime, caption) {
     if (!blob || !blob.size) throw new Error('الملف فاضي.');
     if (blob.size > FILE_MAX_BYTES) throw new Error('الملف كبير. خليه أقل من ١.٣ ميجا.');
     var btn = el('attachBtn');
@@ -4776,7 +4798,7 @@ tr.row-detail .rd span {
     return blobToBase64(blob).then(function (b64) {
       if (b64.length > FILE_MAX_B64) throw new Error('الملف كبير. خليه أقل من ١.٣ ميجا.');
       return api('sendFile', {
-        name: name, mime: mime, size: blob.size, data: b64, clientId: newClientId()
+        name: name, mime: mime, size: blob.size, data: b64, caption: caption || '', clientId: newClientId()
       });
     }).then(function (data) {
       if (data && data.message) {
@@ -4790,27 +4812,117 @@ tr.row-detail .rd span {
       paintChat();
       var body = el('chatBody');
       if (body) body.scrollTop = body.scrollHeight;
-      toast('اتبعت', 'ok');
     }).catch(function (err) {
-      toast('فشل إرسال الملف: ' + (err && err.message ? err.message : 'خطأ'), 'err');
+      toast('فشل إرسال المرفق: ' + (err && err.message ? err.message : 'خطأ'), 'err');
     }).then(function () {
       if (btn) btn.classList.remove('is-busy');
     });
   }
 
-  function onFilePicked(input) {
-    if (!input || !input.files || !input.files[0]) return;
-    var file = input.files[0];
-    var prep;
-    if (isImageMime(file.type)) {
-      prep = shrinkImage(file);
-    } else {
-      prep = Promise.resolve({ blob: file, name: file.name || 'file', mime: file.type || 'application/octet-stream' });
+  /* ============================================================
+     وضع المحرر: المرفقات بتتجمع هنا الأول، ومفيش أي حاجة بتتبعت
+     غير لما المستخدم يدوس إرسال — والتعليق بيتكتب في خانة الرسالة.
+     ============================================================ */
+
+  function pendingList() {
+    if (!state.pending) state.pending = [];
+    return state.pending;
+  }
+
+  function renderPending() {
+    var bar = el('pendingBar');
+    var items = pendingList();
+    if (!bar) return;
+    if (!items.length) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      if (el('chatInput')) el('chatInput').placeholder = 'اكتب رسالة لكل الفريق…';
+      return;
     }
-    prep.then(function (item) {
-      return uploadFile(item.blob, item.name, item.mime);
+    bar.hidden = false;
+    bar.innerHTML = items.map(function (it, i) {
+      var thumb = isImageMime(it.mime)
+        ? '<img src="' + it.url + '" alt="">'
+        : '<span class="pending-ext">' + esc(fileExt(it.name)) + '</span>';
+      return '<div class="pending-item" data-pending="' + i + '">' +
+          thumb +
+          '<button type="button" class="pending-x" data-pending-del="' + i + '" aria-label="شيل المرفق">✕</button>' +
+        '</div>';
+    }).join('') +
+      '<div class="pending-count">' + (items.length === 1 ? 'مرفق واحد' : items.length + ' مرفقات') +
+      ' · اكتب تعليقك تحت وادوس إرسال</div>';
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-pending-del]'), function (b) {
+      b.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        removePending(Number(b.getAttribute('data-pending-del')));
+      };
+    });
+    if (el('chatInput')) el('chatInput').placeholder = 'أضف تعليق…';
+  }
+
+  function removePending(i) {
+    var items = pendingList();
+    if (!items[i]) return;
+    try { URL.revokeObjectURL(items[i].url); } catch (e) { /* ignore */ }
+    items.splice(i, 1);
+    renderPending();
+  }
+
+  function clearPending() {
+    var items = pendingList();
+    for (var i = 0; i < items.length; i++) {
+      try { URL.revokeObjectURL(items[i].url); } catch (e) { /* ignore */ }
+    }
+    state.pending = [];
+    renderPending();
+  }
+
+  function onFilePicked(input) {
+    if (!input || !input.files || !input.files.length) return;
+    var files = Array.prototype.slice.call(input.files);
+    var items = pendingList();
+    var work = files.map(function (file) {
+      if (isImageMime(file.type)) return shrinkImage(file);
+      return Promise.resolve({ blob: file, name: file.name || 'file', mime: file.type || 'application/octet-stream' });
+    });
+    Promise.all(work).then(function (prepared) {
+      for (var i = 0; i < prepared.length; i++) {
+        var it = prepared[i];
+        it.url = URL.createObjectURL(it.blob);
+        items.push(it);
+      }
+      renderPending();
+      var body = el('chatBody');
+      if (body) body.scrollTop = body.scrollHeight;
+      if (el('chatInput')) el('chatInput').focus();
     }).catch(function (err) {
-      toast((err && err.message) || 'مش قادر أجهز الملف.', 'err');
+      toast((err && err.message) || 'مش قادر أجهز المرفق.', 'err');
+    });
+    input.value = '';
+  }
+
+  function sendPending() {
+    var items = pendingList().slice();
+    if (!items.length) return;
+    var caption = String((el('chatInput') || {}).value || '').trim();
+    var btn = el('chatSend');
+    if (btn) btn.classList.add('is-busy');
+    var chain = Promise.resolve();
+    var sent = 0;
+    items.forEach(function (it, idx) {
+      chain = chain.then(function () {
+        return uploadFile(it.blob, it.name, it.mime, idx === 0 ? caption : '');
+      }).then(function () { sent++; });
+    });
+    chain.then(function () {
+      clearPending();
+      if (el('chatInput')) el('chatInput').value = '';
+      saveDraft();
+      toast(sent === 1 ? 'اتبعت' : 'اتبعت ' + sent + ' مرفقات', 'ok');
+    }).catch(function () {
+      /* uploadFile بيظهر الغلط بنفسه، وسايبين الباقي في المحرر */
+    }).then(function () {
+      if (btn) btn.classList.remove('is-busy');
     });
   }
 
@@ -5702,6 +5814,7 @@ tr.row-detail .rd span {
       if (el('recCancel')) el('recCancel').onclick = function () {
         if (REC.blob) rerecord(); else cancelRecording();
       };
+      renderPending();
       if (el('attachBack')) el('attachBack').onclick = hideAttachMenu;
       if (el('imgViewerClose')) el('imgViewerClose').onclick = hideImageViewer;
       if (el('imgViewer')) el('imgViewer').onclick = function (ev) {
