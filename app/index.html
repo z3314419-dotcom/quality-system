@@ -1483,6 +1483,11 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 .send-btn { background: var(--brand); }
 .chat-send .send-btn { width: 44px; height: 44px; }
 
+/* 2.9.48 — الكومبوزر: الأزرار ملزوقة تحت والمايك يختفي مع النص */
+.chat-send { align-items: flex-end; }
+.chat-send .mic-btn[hidden] { display: none; }
+.chat-send textarea { align-self: flex-end; }
+
 </style>
 </head>
 <body>
@@ -2182,7 +2187,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.45-voice';
+  var BUILD = '2.9.50-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -3108,7 +3113,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
         '<div class="pending-bar" id="pendingBar" hidden></div>' +
         '<div class="chat-send" id="chatComposer">' +
           (MIC_UI
-            ? '<button type="button" class="mic-btn" id="micBtn" aria-label="تسجيل رسالة صوتية" title="رسالة صوتية">' +
+            ? '<button type="button" class="mic-btn" id="micBtn" data-mic="1" aria-label="تسجيل رسالة صوتية" title="رسالة صوتية">' +
                 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg>' +
               '</button>'
             : '') +
@@ -3460,6 +3465,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     var before = body.querySelectorAll('.msg').length;
     var keepScroll = body.scrollTop;
     body.innerHTML = renderMessages();
+    autoLoadChatImages(body);
     var after = body.querySelectorAll('.msg').length;
     var counter = el('chatCount');
     if (counter) counter.textContent = state.messages.length ? state.messages.length + ' رسالة' : '…';
@@ -3500,6 +3506,11 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     var h = node.scrollHeight || 0;
     node.style.height = Math.min(h, COMPOSER_MAX_H) + 'px';
     node.style.overflowY = h > COMPOSER_MAX_H ? 'auto' : 'hidden';
+    /* المايك بيختفي طول ما فيه نص، ويرجع لما الحقل يفضى */
+    var bar = node.parentNode;
+    if (!bar) return;
+    var mic = bar.querySelector('.mic-btn[data-mic="1"]') || bar.querySelector('#micBtn');
+    if (mic) mic.hidden = !!String(node.value || '').trim();
   }
   function resetComposer(node) {
     if (!node) return;
@@ -5707,14 +5718,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       var cls = own ? 'own' : (m.isAssistant ? 'assistant' : (m.isAdmin ? 'admin' : 'other'));
       var name = own ? 'أنت' : (m.authorName ? C.shortName(m.authorName) : ((m.isAssistant ? C.ASSISTANT_NAME : '') || m.authorId));
       var shownText = (m.text && m.text.indexOf('ملف:') !== 0) ? m.text : '';
-      var fileCard = m.hasFile
-        ? '<div class="file-card">' +
-            '<span class="file-ico">' + esc(fileExt(m.fileName)) + '</span>' +
-            '<span class="file-meta"><strong>' + esc(m.fileName || 'ملف') + '</strong>' +
-              '<small>' + esc(humanSize(m.fileSize)) + '</small></span>' +
-            '<button type="button" class="btn btn-ghost btn-sm" data-open-file="' + esc(m.id) + '">فتح</button>' +
-          '</div>'
-        : '';
+      var fileCard = attachBubbleHtml(m);
       return '<div class="msg ' + cls + '" data-msg="' + esc(m.id) + '">' +
         '<div class="msg-meta">' +
           '<span class="msg-name">' + esc(name) + '</span>' +
@@ -5776,14 +5780,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       var cls = own ? 'own' : (m.isAssistant ? 'assistant' : 'other');
       var name = own ? 'أنت' : (m.authorName ? C.shortName(m.authorName) : C.ASSISTANT_NAME);
       var shownText = (m.text && m.text.indexOf('ملف:') !== 0) ? m.text : '';
-      var fileCard = m.hasFile
-        ? '<div class="file-card">' +
-            '<span class="file-ico">' + esc(fileExt(m.fileName)) + '</span>' +
-            '<span class="file-meta"><strong>' + esc(m.fileName || 'ملف') + '</strong>' +
-              '<small>' + esc(humanSize(m.fileSize)) + '</small></span>' +
-            '<button type="button" class="btn btn-ghost btn-sm" data-open-file="' + esc(m.id) + '">فتح</button>' +
-          '</div>'
-        : '';
+      var fileCard = attachBubbleHtml(m);
       return '<div class="msg ' + cls + '" data-msg="' + esc(m.id) + '">' +
         '<div class="msg-meta">' +
           '<span class="msg-name">' + esc(name) + '</span>' +
@@ -5833,6 +5830,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     if (body) {
       var nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
       body.innerHTML = assistantMessageList();
+      autoLoadChatImages(body);
       if (nearBottom || !state.assistant.painted) {
         state.assistant.painted = true;
         body.scrollTop = body.scrollHeight;
@@ -5980,6 +5978,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       var before = body.querySelectorAll('.msg').length;
       var keepScroll = body.scrollTop;
       body.innerHTML = (C.isAdminRole(state.user.role) ? '' : supportIntro()) + supportMessageList();
+      autoLoadChatImages(body);
       var after = body.querySelectorAll('.msg').length;
       if (nearBottom || !state.support.painted) {
         state.support.painted = true;
@@ -6205,8 +6204,53 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       '</div>' + extra;
   }
 
+  /* فقاعة مرفق موحّدة للتلات شاشات: الصورة بتتعرض جوه الشات، وأي ملف تاني بيفضل كارت */
+  function attachBubbleHtml(m) {
+    if (!m || !m.hasFile) return '';
+    var id = String(m.id);
+    if (isImageMime(m.fileMime)) {
+      var url = FILE_URLS[id];
+      return '<div class="img-msg" data-img-holder="' + esc(id) + '"' + (url ? ' data-loaded="1"' : '') + '>' +
+        (url
+          ? '<img src="' + url + '" alt="' + esc(m.fileName || 'صورة') + '" data-open-file="' + esc(id) + '">'
+          : '<button type="button" class="img-load" data-load-img="' + esc(id) + '">🖼 ' +
+              esc(m.fileName || 'صورة') + ' · ' + esc(humanSize(m.fileSize)) + '</button>') +
+        '</div>';
+    }
+    return '<div class="file-card">' +
+        '<span class="file-ico">' + esc(fileExt(m.fileName)) + '</span>' +
+        '<span class="file-meta"><strong>' + esc(m.fileName || 'ملف') + '</strong>' +
+          '<small>' + esc(humanSize(m.fileSize)) + '</small></span>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-open-file="' + esc(id) + '">فتح</button>' +
+      '</div>';
+  }
+
+  /* الصور بتحمّل لوحدها بالترتيب، واحدة ورا التانية، عشان الشات ما يتلخمش */
+  var IMG_AUTOLOAD = { busy: false };
+  function autoLoadChatImages(root) {
+    if (!root) return;
+    var nodes = root.querySelectorAll('[data-img-holder]:not([data-loaded])');
+    if (!nodes.length) return;
+    var queue = [];
+    for (var i = 0; i < nodes.length; i++) queue.push(nodes[i].getAttribute('data-img-holder'));
+    if (IMG_AUTOLOAD.busy) return;
+    IMG_AUTOLOAD.busy = true;
+    (function next() {
+      if (!queue.length) { IMG_AUTOLOAD.busy = false; return; }
+      var id = queue.shift();
+      if (FILE_URLS[id]) { paintImage(id, null); next(); return; }
+      blobLoadOrFetch(id).then(function (hit) {
+        if (hit && hit.blob) paintImage(id, hit.blob);
+      }).catch(function () { /* الكارت بيفضل مكانه لو التحميل فشل */ })
+        .then(function () { setTimeout(next, 120); });
+    })();
+  }
+
   function paintImage(id, blob) {
-    if (!FILE_URLS[id]) FILE_URLS[id] = URL.createObjectURL(blob);
+    if (!FILE_URLS[id]) {
+      if (!blob) return;
+      FILE_URLS[id] = URL.createObjectURL(blob);
+    }
     var holder = document.querySelector('[data-img-holder="' + id + '"]');
     if (!holder) return;
     holder.setAttribute('data-loaded', '1');
