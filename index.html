@@ -1488,6 +1488,34 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 .chat-send .mic-btn[hidden] { display: none; }
 .chat-send textarea { align-self: flex-end; }
 
+/* ===== 2.9.52 — الكومبوزر بعرض الشاشة: + | نص | سلوت واحد (مايك/سهم) ===== */
+.chat-send {
+  display: flex; align-items: flex-end; gap: 2px; width: 100%;
+  padding: 6px; background: var(--surface);
+  border-top: 1px solid var(--border); border-radius: 0;
+}
+.chat-send textarea {
+  flex: 1 1 auto; min-width: 0;
+  border: 0; outline: 0; box-shadow: none; background: transparent;
+  border-radius: 0; padding: 9px 4px; min-height: 40px; max-height: 132px;
+  font: inherit; font-size: 14.5px; line-height: 1.5; resize: none; overflow: hidden;
+  align-self: flex-end;
+}
+.chat-send textarea:focus { border: 0; box-shadow: none; }
+.chat-send .plus-btn {
+  flex: 0 0 auto; width: 40px; height: 40px; border: 0; background: transparent;
+  color: var(--brand); display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.chat-send .plus-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chat-send .plus-btn:hover { color: var(--brand-strong); }
+.chat-send .slot { flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; }
+.chat-send .slot .mic-btn { width: 40px; height: 40px; border: 0; background: transparent; }
+.chat-send .slot .send-btn { width: 40px; height: 40px; display: none; }
+.chat-send .slot.has-text .send-btn { display: grid; }
+.chat-send .slot.has-text .mic-btn { display: none; }
+.chat-send .slot .send-btn:only-child { display: grid; }
+
 </style>
 </head>
 <body>
@@ -2187,7 +2215,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.50';
+  var BUILD = '2.9.52';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -3112,21 +3140,23 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
         '<button type="button" class="new-pill" id="chatNewPill" hidden>رسائل جديدة</button>' +
         '<div class="pending-bar" id="pendingBar" hidden></div>' +
         '<div class="chat-send" id="chatComposer">' +
-          (MIC_UI
-            ? '<button type="button" class="mic-btn" id="micBtn" data-mic="1" aria-label="تسجيل رسالة صوتية" title="رسالة صوتية">' +
-                '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg>' +
-              '</button>'
-            : '') +
-          '<button type="button" class="mic-btn" id="attachBtn" aria-label="إرسال صورة أو ملف" title="صورة أو ملف">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.6 12.6 20.4a5.5 5.5 0 0 1-7.8-7.8l8.4-8.4a3.7 3.7 0 0 1 5.2 5.2l-8.3 8.3a1.85 1.85 0 0 1-2.6-2.6l7.6-7.6"/></svg>' +
+          '<button type="button" class="plus-btn" id="attachBtn" aria-label="إرفاق صورة أو ملف" title="إرفاق">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
           '</button>' +
           '<input type="file" id="camInput" accept="image/*" capture="environment" hidden>' +
           '<input type="file" id="galInput" accept="image/*" multiple hidden>' +
           '<input type="file" id="attachInput" multiple hidden>' +
           '<textarea id="chatInput" rows="1" maxlength="500" placeholder="اكتب رسالة لكل الفريق…" autocomplete="off" enterkeyhint="send"></textarea>' +
-          '<button type="button" class="send-btn" id="chatSend" aria-label="إرسال">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg>' +
-          '</button>' +
+          '<span class="slot" id="chatSlot">' +
+            (MIC_UI
+              ? '<button type="button" class="mic-btn" id="micBtn" data-mic="1" aria-label="تسجيل رسالة صوتية" title="رسالة صوتية">' +
+                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 18v3"/></svg>' +
+                '</button>'
+              : '') +
+            '<button type="button" class="send-btn" id="chatSend" aria-label="إرسال">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg>' +
+            '</button>' +
+          '</span>' +
         '</div>' +
         '<div class="rec-bar" id="recBar" hidden>' +
           '<span class="rec-dot" id="recDot"></span>' +
@@ -3506,11 +3536,11 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     var h = node.scrollHeight || 0;
     node.style.height = Math.min(h, COMPOSER_MAX_H) + 'px';
     node.style.overflowY = h > COMPOSER_MAX_H ? 'auto' : 'hidden';
-    /* المايك بيختفي طول ما فيه نص، ويرجع لما الحقل يفضى */
+    /* السلوت الواحد: مايك وهو فاضي، وسهم إرسال أول ما يكتب */
     var bar = node.parentNode;
     if (!bar) return;
-    var mic = bar.querySelector('.mic-btn[data-mic="1"]') || bar.querySelector('#micBtn');
-    if (mic) mic.hidden = !!String(node.value || '').trim();
+    var slot = bar.querySelector('.slot');
+    if (slot) slot.classList.toggle('has-text', !!String(node.value || '').trim());
   }
   function resetComposer(node) {
     if (!node) return;
@@ -5706,6 +5736,22 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       '</div>';
   }
 
+  /* كومبوزر واحد الشكل للتلات شاشات: «+» في طرف، السلوت في الطرف التاني */
+  function supportComposerHtml_(placeholder) {
+    return '<div class="chat-send" id="supportComposer">' +
+        '<button type="button" class="plus-btn" id="supportAttachBtn" aria-label="إرفاق صورة أو ملف" title="إرفاق">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
+        '</button>' +
+        '<input type="file" id="supportCamInput" accept="image/*" capture="environment" hidden>' +
+        '<input type="file" id="supportGalInput" accept="image/*" multiple hidden>' +
+        '<input type="file" id="supportFileInput" multiple hidden>' +
+        '<textarea id="supportInput" rows="1" maxlength="500" placeholder="' + placeholder + '" autocomplete="off" enterkeyhint="send"></textarea>' +
+        '<span class="slot"><button type="button" class="send-btn" id="supportSend" aria-label="إرسال">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg>' +
+        '</button></span>' +
+      '</div>';
+  }
+
   function supportMessageList() {
     if (!state.support.loaded && !state.support.messages.length) return loadingInline('جاري تحميل المحادثة…');
     if (!state.support.messages.length) {
@@ -5758,11 +5804,17 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
         '<input type="date" id="assistantDate">' +
         '<button type="button" class="btn btn-ghost btn-sm" id="assistantDateOk">تم</button>' +
       '</div>' +
-      '<div class="chat-send">' +
-        '<textarea id="assistantInput" rows="1" maxlength="500" placeholder="اكتب اللي محتاجه…" autocomplete="off" enterkeyhint="send"></textarea>' +
-        '<button type="button" class="send-btn" id="assistantSend" aria-label="إرسال">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg>' +
+      '<div class="chat-send" id="assistComposer">' +
+        '<button type="button" class="plus-btn" id="assistAttachBtn" aria-label="إرفاق صورة أو ملف" title="إرفاق">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>' +
         '</button>' +
+        '<input type="file" id="assistCamInput" accept="image/*" capture="environment" hidden>' +
+        '<input type="file" id="assistGalInput" accept="image/*" multiple hidden>' +
+        '<input type="file" id="assistFileInput" multiple hidden>' +
+        '<textarea id="assistantInput" rows="1" maxlength="500" placeholder="اكتب اللي محتاجه…" autocomplete="off" enterkeyhint="send"></textarea>' +
+        '<span class="slot"><button type="button" class="send-btn" id="assistantSend" aria-label="إرسال">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg>' +
+        '</button></span>' +
       '</div>' +
     '</section>';
   }
@@ -5912,10 +5964,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       '</div>' +
       '<div class="chat-body" id="supportBody"></div>' +
       '<button type="button" class="new-pill" id="supportNewPill" hidden>رسائل جديدة</button>' +
-      '<div class="chat-send">' +
-        '<textarea id="supportInput" rows="1" maxlength="500" placeholder="اكتب رسالتك للمساعد الذكي…" autocomplete="off" enterkeyhint="send"></textarea>' +
-        '<button type="button" class="send-btn" id="supportSend" aria-label="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg></button>' +
-      '</div>' +
+      supportComposerHtml_('اكتب رسالتك للمساعد الذكي…') +
     '</section>';
   }
 
@@ -5953,10 +6002,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
           '</div>' +
           '<div class="chat-body" id="supportBody"></div>' +
           '<button type="button" class="new-pill" id="supportNewPill" hidden>رسائل جديدة</button>' +
-          '<div class="chat-send">' +
-            '<textarea id="supportInput" rows="1" maxlength="500" placeholder="اكتب ردك للموظف…" autocomplete="off" enterkeyhint="send"></textarea>' +
-            '<button type="button" class="send-btn" id="supportSend" aria-label="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg></button>' +
-          '</div>' +
+          supportComposerHtml_('اكتب ردك للموظف…') +
         '</section>'
       : '<section class="card support-hint"><div class="empty">' +
           '<strong>اختار محادثة</strong><span>كل موظف له محادثة مع ' + esc(C.ASSISTANT_NAME) + '، وتقدر ترد عليها من هنا.</span>' +
@@ -6054,6 +6100,35 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
     }).catch(function (err) {
       if (!silent) toast(err.message, 'err');
     });
+  }
+
+  /* مرفق في الدعم أو المساعد: نفس مسار الصور المصغّرة */
+  function onSupportFilePicked(input) {
+    if (!input || !input.files || !input.files.length) return;
+    var file = input.files[0];
+    input.value = '';
+    var go = isImageMime(file.type) ? shrinkImage(file) : Promise.resolve({ blob: file, name: file.name || 'file', mime: file.type || 'application/octet-stream' });
+    go.then(function (picked) {
+      if (!picked || !picked.blob || !picked.blob.size) throw new Error('الملف فاضي.');
+      if (picked.blob.size > FILE_MAX_BYTES) throw new Error('الملف كبير. خليه أقل من ١.٣ ميجا.');
+      toast('جاري إرسال الملف…', 'ok');
+      return blobToBase64(picked.blob).then(function (b64) {
+        if (b64.length > FILE_MAX_B64) throw new Error('الملف كبير. خليه أقل من ١.٣ ميجا.');
+        var admin = C.isAdminRole(state.user.role);
+        var payload = { fileName: picked.name, mime: picked.mime, size: picked.blob.size, data: b64, clientId: newClientId() };
+        if (admin && state.support.activeId) payload.threadId = state.support.activeId;
+        return api(admin ? 'supportReply' : 'sendSupport', payload);
+      }).then(function (data) {
+        if (data && data.message) {
+          state.support.messages = state.support.messages.concat([data.message]);
+          if (isImageMime(picked.mime)) FILE_URLS[data.message.id] = URL.createObjectURL(picked.blob);
+          voiceStore(data.message.id, picked.blob, picked.mime, picked.name);
+          voicePersist();
+        }
+        paintSupport();
+        loadSupport(true);
+      });
+    }).catch(function (err) { toast('فشل إرسال المرفق: ' + (err && err.message ? err.message : 'خطأ'), 'err'); });
   }
 
   function sendSupportMsg() {
@@ -6325,9 +6400,12 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
   }
 
   /* تلات مصادر: كاميرا، صور الجهاز، أي ملف — لكل المستخدمين زي بعض */
+  var ATTACH_TARGET = 'chat';
   function openPicker(which) {
     hideAttachMenu();
-    var id = which === 'cam' ? 'camInput' : (which === 'gal' ? 'galInput' : 'attachInput');
+    var pre = ATTACH_TARGET === 'support' ? 'support' : (ATTACH_TARGET === 'assist' ? 'assist' : '');
+    var base = which === 'cam' ? 'CamInput' : (which === 'gal' ? 'GalInput' : (pre ? 'FileInput' : 'attachInput'));
+    var id = pre ? pre + base : (which === 'cam' ? 'camInput' : (which === 'gal' ? 'galInput' : 'attachInput'));
     var input = el(id);
     if (!input) return;
     input.value = '';
@@ -7503,6 +7581,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       };
       if (el('attachBtn')) el('attachBtn').onclick = function (ev) {
         if (ev && ev.stopPropagation) ev.stopPropagation();
+        ATTACH_TARGET = 'chat';
         toggleAttachMenu();
       };
       Array.prototype.forEach.call(document.querySelectorAll('[data-attach]'), function (b) {
@@ -7558,6 +7637,15 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
         if (el('assistantDateWrap')) el('assistantDateWrap').hidden = true;
       };
       if (el('assistantSend')) el('assistantSend').onclick = sendAssistantMsg;
+      if (el('assistAttachBtn')) el('assistAttachBtn').onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        ATTACH_TARGET = 'assist';
+        toggleAttachMenu();
+      };
+      ['assistCamInput', 'assistGalInput', 'assistFileInput'].forEach(function (id) {
+        var input = el(id);
+        if (input) input.onchange = function () { onSupportFilePicked(input); };
+      });
       var aInput = el('assistantInput');
       if (aInput) {
         aInput.onkeydown = function (ev) {
@@ -7571,6 +7659,15 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 
     if (state.view === 'support') {
       if (el('supportSend')) el('supportSend').onclick = sendSupportMsg;
+      if (el('supportAttachBtn')) el('supportAttachBtn').onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        ATTACH_TARGET = 'support';
+        toggleAttachMenu();
+      };
+      ['supportCamInput', 'supportGalInput', 'supportFileInput'].forEach(function (id) {
+        var input = el(id);
+        if (input) input.onchange = function () { onSupportFilePicked(input); };
+      });
       var sInput = el('supportInput');
       if (sInput) {
         sInput.onkeydown = function (ev) {
