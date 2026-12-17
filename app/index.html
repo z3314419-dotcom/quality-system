@@ -1403,6 +1403,28 @@ table.emp-table th { white-space: nowrap; }
 }
 .chat-send textarea::placeholder { color: var(--muted); opacity: .75; }
 
+/* ============================================================
+   2.9.36 — حالة تحميل واحدة لكل الشاشات + تغذية راجعة للقرارات
+   ============================================================ */
+.loading-block {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 48px 20px; color: var(--muted); font-size: 13px; font-weight: 600;
+}
+.loading-block.loading-inline { padding: 40px 16px; }
+.spinner {
+  width: 34px; height: 34px; border-radius: 50%; flex: none;
+  border: 3px solid var(--brand-soft); border-top-color: var(--brand);
+  animation: qspin .8s linear infinite;
+}
+@keyframes qspin { to { transform: rotate(360deg); } }
+.modal-err {
+  color: var(--danger); font-size: 13px; font-weight: 600; line-height: 1.6;
+  background: var(--surface-2); border: 1px solid var(--danger);
+  border-radius: 10px; padding: 8px 12px;
+}
+/* التنبيهات لازم تبان فوق نافذة القرار */
+.toasts { z-index: 120; }
+
 </style>
 </head>
 <body>
@@ -2099,7 +2121,7 @@ table.emp-table th { white-space: nowrap; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.35-voice';
+  var BUILD = '2.9.36-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -2744,12 +2766,33 @@ table.emp-table th { white-space: nowrap; }
     if (view === 'approvals') loadPending();
     if (view === 'users') loadUsers();
     if (view === 'comments') loadComments();
-    if (view === 'attendance') { loadOldHr(); loadAttComments(); loadAttendance(); }
+    if (view === 'attendance') {
+      loadAttendance();
+      Promise.all([loadOldHr(true), loadAttComments()]).then(function () {
+        state.attFormReady = true;
+        if (state.view === 'attendance') render();
+      }).catch(function () { state.attFormReady = true; if (state.view === 'attendance') render(); });
+    }
+    if (view === 'defects') loadAttendance();
     if (view === 'submitted') loadAttendance();
     if (view === 'defectsHistory') loadAttendance();
     if (view === 'requests') loadRequests();
     if (view === 'reqApprovals') loadApprovals();
     if (view === 'empSearch') warmEmpSearch();
+  }
+
+  /* ===== حالة تحميل واحدة لكل الشاشات ===== */
+  function loadingBlock(label) {
+    return '<section class="card"><div class="loading-block">' +
+      '<span class="spinner" aria-hidden="true"></span>' +
+      '<span class="loading-text">' + esc(label || 'جاري التحميل…') + '</span>' +
+    '</div></section>';
+  }
+  function loadingInline(label) {
+    return '<div class="loading-block loading-inline">' +
+      '<span class="spinner" aria-hidden="true"></span>' +
+      '<span class="loading-text">' + esc(label || 'جاري التحميل…') + '</span>' +
+    '</div>';
   }
 
   function render() {
@@ -2965,6 +3008,7 @@ table.emp-table th { white-space: nowrap; }
   }
 
   function renderMessages() {
+    if (!state.messagesLoaded && !state.messages.length) return loadingInline('جاري تحميل الرسائل…');
     if (!state.messages.length) {
       return '<div class="empty"><div class="big">💬</div><strong>مفيش رسائل لسه</strong>' +
         '<span>' + (state.messagesLoaded ? 'ابدأ بأول رسالة.' : 'جاري التحميل…') + '</span></div>';
@@ -3721,6 +3765,7 @@ table.emp-table th { white-space: nowrap; }
   }
 
   function renderAttendance() {
+    if (!state.attFormReady) return loadingBlock('جاري تحميل الفورم…');
     var rows = state.att.rows || [];
     var person = state.att.person;
     var status = state.att.status || 'Unauthorized';
@@ -4237,6 +4282,7 @@ table.emp-table th { white-space: nowrap; }
   }
 
   function renderDefects() {
+    if (!state.att.loaded) return loadingBlock('جاري تحميل الشاشة…');
     var d = defState();
     var secs = C.DEFECT_SECTIONS.map(function (sec) {
       var on = d.open === sec.id;
@@ -4521,6 +4567,7 @@ table.emp-table th { white-space: nowrap; }
   }
 
   function renderDefectsHistory() {
+    if (!state.att.loaded) return loadingBlock('جاري تحميل سجل العيوب…');
     var items = (state.att && state.att.defects) || [];
     if (!items.length) {
       return '<section class="card"><div class="empty"><div class="big">📋</div>' +
@@ -4540,6 +4587,7 @@ table.emp-table th { white-space: nowrap; }
   }
 
   function renderSubmitted() {
+    if (!state.att.loaded) return loadingBlock('جاري تحميل الإرسالات…');
     watchWidth();
     var batches = (state.att.batches || []).slice().sort(function (a, b) {
       return String(b.createdAt) < String(a.createdAt) ? -1 : (String(b.createdAt) > String(a.createdAt) ? 1 : 0);
@@ -4728,6 +4776,7 @@ table.emp-table th { white-space: nowrap; }
   function loadRequests() {
     return api('attendanceRequests').then(function (data) {
       state.requests = (data && data.items) || [];
+      state.requestsLoaded = true;
       if (state.view === 'requests') render();
     }).catch(function (err) { toast(err.message, 'err'); });
   }
@@ -4784,7 +4833,7 @@ table.emp-table th { white-space: nowrap; }
       '</div>' +
       '<div class="req-body">' +
         (r.reason ? '<div class="req-why">محتاج موافقة: ' + esc(r.reason) + '</div>' : '') +
-        '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || 'مفيش سجل قبل كده') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
+        '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || 'مفيش تسجيل سابق') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
         '<div class="req-line"><span>إلى</span> ' + esc(r.newStatus || '—') + ' <em>' + esc(r.newComment || '') + '</em></div>' +
         '<div class="req-meta">' +
           (r.id ? 'رقم الطلب ' + esc(r.id) + ' · ' : '') +
@@ -4799,6 +4848,7 @@ table.emp-table th { white-space: nowrap; }
 
   /* تاب «طلبات التعديل» جوه الحضور: طلبات الحساب نفسه وحالتها بس، مفيش أزرار قرار */
   function renderRequests() {
+    if (!state.requestsLoaded) return loadingBlock('جاري تحميل طلباتك…');
     var items = state.requests || [];
     var head = '<div class="card-head"><h2>طلبات التعديل والتسويات والإجازات</h2>' +
       '<span class="badge badge-muted">' + items.length + '</span>' +
@@ -4817,11 +4867,13 @@ table.emp-table th { white-space: nowrap; }
   function loadApprovals() {
     return api('attendanceApprovals').then(function (data) {
       state.approvals = (data && data.items) || [];
+      state.approvalsLoaded = true;
       if (state.view === 'reqApprovals') render();
     }).catch(function (err) { toast(err.message, 'err'); });
   }
 
   function renderReqApprovals() {
+    if (!state.approvalsLoaded) return loadingBlock('جاري تحميل الطلبات…');
     var items = state.approvals || [];
     var pendingCount = items.filter(function (r) { return requestStateOf(r) === 'pending'; }).length;
     var head = '<div class="card-head"><h2>قبول طلبات التعديل</h2>' +
@@ -4857,8 +4909,7 @@ table.emp-table th { white-space: nowrap; }
     '</section>';
 
     if (state.empBusy) {
-      return '<section class="att-wrap">' + form +
-        '<section class="card"><div class="empty"><strong>جاري البحث…</strong></div></section></section>';
+      return '<section class="att-wrap">' + form + loadingBlock('جاري البحث…') + '</section>';
     }
     if (!r) {
       return '<section class="att-wrap">' + form +
@@ -4997,6 +5048,16 @@ table.emp-table th { white-space: nowrap; }
     }).catch(function () { /* مش حرج */ });
   }
 
+  /* تحديث الطلب في الذاكرة فورًا بعد القرار، عشان الكارت يتغيّر من غير انتظار السيرفر */
+  function patchLocalRequest(id, patch) {
+    [state.approvals, state.requests].forEach(function (list) {
+      (list || []).forEach(function (x) {
+        if (String(x.id) !== String(id)) return;
+        for (var k in patch) { if (Object.prototype.hasOwnProperty.call(patch, k)) x[k] = patch[k]; }
+      });
+    });
+  }
+
   function requestById(id) {
     var all = (state.approvals || []).concat(state.requests || []);
     for (var i = 0; i < all.length; i++) { if (String(all[i].id) === String(id)) return all[i]; }
@@ -5021,37 +5082,63 @@ table.emp-table th { white-space: nowrap; }
         (isApprove
           ? '<label class="field"><span>ملاحظة القرار (اختياري)</span><input id="reqEdNote" type="text" placeholder="سبب الموافقة"></label>'
           : '') +
+        '<div class="modal-err" id="reqEdErr" hidden></div>' +
         '<div class="row">' +
           '<button type="button" class="btn btn-ghost" data-act="cancel">إلغاء</button>' +
           '<button type="button" class="btn btn-primary" data-act="ok">' + (isApprove ? 'موافقة' : 'حفظ') + '</button>' +
         '</div>' +
       '</div></div>';
     var close = function () { root.innerHTML = ''; };
+    var okBtn = root.querySelector('[data-act="ok"]');
     root.querySelector('[data-act="cancel"]').onclick = close;
-    root.querySelector('[data-act="ok"]').onclick = function () {
+    okBtn.onclick = function () {
+      if (okBtn.disabled) return;
       var st = el('reqEdStatus').value;
       var cm = el('reqEdComment').value;
       var dt = el('reqEdDate').value;
       var note = isApprove ? (el('reqEdNote').value || '') : '';
+      var label = okBtn.textContent;
+      var errBox = el('reqEdErr');
+      okBtn.disabled = true;
+      okBtn.textContent = 'جاري التنفيذ…';
+      if (errBox) errBox.hidden = true;
+      var fail = function (err) {
+        okBtn.disabled = false;
+        okBtn.textContent = label;
+        var msg = (err && err.message) || (isApprove ? 'مش قادر أوافق، جرّب تاني.' : 'مش قادر أحفظ التعديل، جرّب تاني.');
+        if (errBox) { errBox.hidden = false; errBox.textContent = msg; }
+        toast(msg, 'err');
+      };
       if (!isApprove) {
         api('attendanceEditRequest', { requestId: id, newStatus: st, newComment: cm, date: dt })
           .then(function (data) {
+            patchLocalRequest(id, {
+              newStatus: st, newComment: cm, date: dt || r.date,
+              editedBy: state.user.employeeId, editedAt: new Date().toISOString()
+            });
             close();
             toast((data && data.message) || 'اتحفظ تعديل الطلب', 'ok');
+            render();                 /* الكارت يتغيّر في مكانه على طول */
             refreshEmpSearch();
             return loadApprovals();
           })
-          .catch(function (err) { toast(err.message || 'مش قادر أعدّل الطلب.', 'err'); });
+          .catch(fail);
         return;
       }
       api('attendanceDecideRequest', { requestId: id, decision: 'approve', status: st, comment: cm, date: dt, note: note })
         .then(function (data) {
+          patchLocalRequest(id, {
+            status: 'موافق', state: 'approved',
+            newStatus: st || r.newStatus, newComment: cm, date: dt || r.date,
+            decidedBy: state.user.employeeId, decidedAt: new Date().toISOString(), decisionNote: note
+          });
           close();
           toast((data && data.message) || 'تمت الموافقة', 'ok');
+          render();                   /* الكارت يبقى «مقبول» والعداد ينقص فورًا */
           refreshEmpSearch();
           return loadApprovals();
         })
-        .catch(function (err) { toast(err.message || 'مش قادر أوافق.', 'err'); });
+        .catch(fail);
     };
   }
 
@@ -5061,10 +5148,15 @@ table.emp-table th { white-space: nowrap; }
       note = window.prompt('سبب الرفض (اختياري):', '') || '';
     }
     api('attendanceDecideRequest', { requestId: requestId, decision: decision, note: note }).then(function (data) {
-      toast((data && data.message) || 'تم تسجيل القرار', 'ok');
+      patchLocalRequest(requestId, {
+        status: 'مرفوض', state: 'rejected',
+        decidedBy: state.user.employeeId, decidedAt: new Date().toISOString(), decisionNote: note
+      });
+      toast((data && data.message) || 'اترفض ومفيش أي تغيير', 'ok');
+      render();
       refreshEmpSearch();
       return loadApprovals();
-    }).catch(function (err) { toast(err.message, 'err'); });
+    }).catch(function (err) { toast((err && err.message) || 'مش قادر أسجل القرار، جرّب تاني.', 'err'); });
   }
 
   /* من «المرسل سابقًا» للطلب نفسه في تاب الطلبات */
@@ -5447,6 +5539,7 @@ table.emp-table th { white-space: nowrap; }
   }
 
   function supportMessageList() {
+    if (!state.support.loaded && !state.support.messages.length) return loadingInline('جاري تحميل المحادثة…');
     if (!state.support.messages.length) {
       return '<div class="empty"><div class="big">💬</div><strong>مفيش رسايل لسه</strong>' +
         '<span>' + (state.support.loaded ? 'اكتب أول رسالة.' : 'جاري التحميل…') + '</span></div>';
@@ -5515,6 +5608,7 @@ table.emp-table th { white-space: nowrap; }
 
   function assistantMessageList() {
     var items = state.assistant.messages || [];
+    if (!state.assistant.loaded && !items.length) return loadingInline('جاري تحميل المحادثة…');
     if (!items.length) {
       return '<div class="empty"><div class="big">🤖</div><strong>المساعد الذكي</strong>' +
         '<span>' + (state.assistant.loaded ? 'اكتب طلبك وهو يتنفذ ويجيلك الرد هنا.' : 'جاري التحميل…') + '</span></div>';
@@ -6830,6 +6924,7 @@ table.emp-table th { white-space: nowrap; }
   function loadPending() {
     return api('pending').then(function (data) {
       state.pending = data.pending || [];
+      state.pendingLoaded = true;
       updatePendingBadge();
       if (state.view === 'approvals') render();
     }).catch(function (err) {
@@ -6845,6 +6940,7 @@ table.emp-table th { white-space: nowrap; }
   }
 
   function renderApprovals() {
+    if (!state.pendingLoaded) return loadingBlock('جاري تحميل الطلبات…');
     var p = C.permissions(state.user.role);
     var grantable = p.grantRoles;
     var body = state.pending.length
@@ -6906,6 +7002,7 @@ table.emp-table th { white-space: nowrap; }
   function loadUsers() {
     return api('users').then(function (data) {
       state.users = data.users || [];
+      state.usersLoaded = true;
       if (state.view === 'users') render();
     }).catch(function (err) {
       if (err.code !== 'FORBIDDEN') toast(err.message, 'err');
@@ -6944,6 +7041,7 @@ table.emp-table th { white-space: nowrap; }
   }
 
   function renderUsers() {
+    if (!state.usersLoaded) return loadingBlock('جاري تحميل المستخدمين…');
     if (!state.users.length) {
       return '<section class="card"><div class="empty"><div class="big">👥</div><strong>مفيش مستخدمين</strong>' +
         '<span>الحسابات المعتمدة بتظهر هنا.</span></div></section>';
@@ -7595,6 +7693,7 @@ table.emp-table th { white-space: nowrap; }
       /* نفس refreshData بتاعة الفورم القديم: HR + التعليقات + الجدول المحلي */
       p = Promise.all([loadOldHr(true), loadAttComments()]).then(function () {
         loadOldTable();
+        state.attFormReady = true;
         if (state.view === 'attendance') render();
       });
     }
