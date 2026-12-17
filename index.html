@@ -1276,6 +1276,7 @@ tr.row-detail .rd span {
     </div>
     <nav id="nav" class="nav"></nav>
     <div class="sidebar-bottom">
+      <button type="button" class="nav-item" id="assistantNav" hidden><span>المساعد الذكي</span></button>
       <button type="button" class="nav-item" id="supportNav"><span>الدعم</span></button>
       <button type="button" class="nav-item" id="accountNav"><span>حسابي</span></button>
       <div class="user-chip" id="userChip"></div>
@@ -1750,7 +1751,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.1';
+  var BUILD = '2.9.2';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -1821,6 +1822,7 @@ tr.row-detail .rd span {
     pending: [],
     users: [],
     bootstrapped: true,
+    assistant: { thread: null, messages: [], loaded: false, painted: false },
     signupPerson: null,
     signupSeq: 0,
     filters: { from: '', to: '', team: '', type: '', q: '' },
@@ -2311,6 +2313,13 @@ tr.row-detail .rd span {
       el('supportNav').onclick = function () { go('support'); };
       el('supportNav').classList.toggle('is-active', state.view === 'support');
     }
+    /* المساعد الذكي للأدمن العام بس — الواجهة بتخفيه، والسيرفر بيرفض أي حد تاني */
+    if (el('assistantNav')) {
+      var generalAdmin = !!state.user && state.user.role === 'administrator';
+      el('assistantNav').hidden = !generalAdmin;
+      el('assistantNav').onclick = function () { go('assistant'); };
+      el('assistantNav').classList.toggle('is-active', state.view === 'assistant');
+    }
     var nav = el('nav');
     nav.innerHTML = C.navItems(user).map(function (item) {
       return '<button type="button" class="nav-item' + (state.view === item.id ? ' is-active' : '') +
@@ -2365,6 +2374,7 @@ tr.row-detail .rd span {
     render();
     if (view === 'home') { loadMessages(true); startChatPoll(); } else { stopChatPoll(); }
     if (view === 'support') { loadSupport(true); startSupportPoll(); } else { stopSupportPoll(); }
+    if (view === 'assistant') loadAssistant(true);
     if (view === 'report') startDraftPanel();
     if (view === 'mine') ensureRows(true);
     if (view === 'approvals') loadPending();
@@ -2379,6 +2389,7 @@ tr.row-detail .rd span {
     var view = el('view');
     if (state.view === 'home') view.innerHTML = renderHome();
     else if (state.view === 'support') view.innerHTML = renderSupport();
+    else if (state.view === 'assistant') view.innerHTML = renderAssistant();
     else if (state.view === 'report') view.innerHTML = renderReport();
     else if (state.view === 'mine') view.innerHTML = renderMine();
     else if (state.view === 'approvals') view.innerHTML = renderApprovals();
@@ -2389,9 +2400,10 @@ tr.row-detail .rd span {
     else if (state.view === 'submitted') view.innerHTML = renderSubmitted();
     else if (state.view === 'requests') view.innerHTML = renderRequests();
     bindView();
-    document.body.classList.toggle('chat-mode', state.view === 'home' || state.view === 'support');
+    document.body.classList.toggle('chat-mode', state.view === 'home' || state.view === 'support' || state.view === 'assistant');
     if (state.view === 'home') paintChat();
     if (state.view === 'support') paintSupport();
+    if (state.view === 'assistant') paintAssistant();
   }
 
   /* ============================================================
@@ -4311,6 +4323,7 @@ tr.row-detail .rd span {
     if (!state.user || document.hidden) return;
     if (state.view === 'home') return loadMessages(true);
     if (state.view === 'support') return loadSupport(true);
+    if (state.view === 'assistant') return loadAssistant(true);
     return pollUnread();
   }
 
@@ -4392,6 +4405,105 @@ tr.row-detail .rd span {
         '<div class="msg-text">' + esc(m.text) + '</div>' +
       '</div>';
     }).join('');
+  }
+
+  /* ============================================================
+     المساعد الذكي — شاشة الأدمن العام
+     ============================================================ */
+
+  function renderAssistant() {
+    return '<section class="card chat-card">' +
+      '<div class="card-head">' +
+        '<h2>المساعد الذكي</h2>' +
+        '<span class="badge badge-muted" id="assistantHeadBadge">' +
+          (state.assistant.messages.length ? state.assistant.messages.length + ' رسالة' : (state.assistant.loaded ? 'لسه مفيش رسايل' : '…')) +
+        '</span>' +
+        '<div class="spacer"></div>' +
+      '</div>' +
+      '<div class="chat-body" id="assistantBody"></div>' +
+      '<div class="chat-send">' +
+        '<input id="assistantInput" maxlength="500" placeholder="اكتب اللي محتاجه…" autocomplete="off">' +
+        '<button type="button" class="send-btn" id="assistantSend" aria-label="إرسال">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 11.2 20.6 4l-4.2 16.4-4.6-4.3-3.4 3.1v-4.6z"/></svg>' +
+        '</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function assistantMessageList() {
+    var items = state.assistant.messages || [];
+    if (!items.length) {
+      return '<div class="empty"><div class="big">🤖</div><strong>المساعد الذكي</strong>' +
+        '<span>' + (state.assistant.loaded ? 'اكتب طلبك وهو يتنفذ ويجيلك الرد هنا.' : 'جاري التحميل…') + '</span></div>';
+    }
+    var me = state.user ? String(state.user.employeeId) : '';
+    return items.map(function (m) {
+      var own = String(m.authorId || '') === me && me !== '';
+      var cls = own ? 'own' : (m.isAssistant ? 'assistant' : 'other');
+      var name = own ? 'أنت' : (m.authorName ? C.shortName(m.authorName) : C.ASSISTANT_NAME);
+      return '<div class="msg ' + cls + '" data-msg="' + esc(m.id) + '">' +
+        '<div class="msg-meta">' +
+          '<span class="msg-name">' + esc(name) + '</span>' +
+          '<span class="msg-time">' + esc(C.formatStamp(m.createdAt)) + '</span>' +
+        '</div>' +
+        '<div class="msg-text">' + esc(m.text) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function paintAssistant() {
+    var body = el('assistantBody');
+    if (body) {
+      var nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
+      body.innerHTML = assistantMessageList();
+      if (nearBottom || !state.assistant.painted) {
+        state.assistant.painted = true;
+        body.scrollTop = body.scrollHeight;
+      }
+    }
+    var badge = el('assistantHeadBadge');
+    if (badge) {
+      badge.textContent = state.assistant.messages.length
+        ? state.assistant.messages.length + ' رسالة'
+        : (state.assistant.loaded ? 'لسه مفيش رسايل' : '…');
+    }
+  }
+
+  function loadAssistant(force) {
+    if (state.assistant.loaded && !force) return Promise.resolve();
+    return api('assistantThread').then(function (data) {
+      state.assistant.thread = data.thread || null;
+      state.assistant.messages = data.messages || [];
+      state.assistant.loaded = true;
+      if (state.view === 'assistant') paintAssistant();
+    }).catch(function (err) {
+      state.assistant.loaded = true;
+      if (state.view === 'assistant') paintAssistant();
+      toast(err.message || 'مش قادر أفتح المساعد الذكي.', 'err');
+    });
+  }
+
+  function sendAssistantMsg() {
+    var input = el('assistantInput');
+    if (!input) return;
+    var text = String(input.value || '').trim();
+    if (!text) return;
+    var btn = el('assistantSend');
+    if (btn) btn.classList.add('is-busy');
+    api('assistantRequest', { text: text, clientId: newClientId() }).then(function (data) {
+      if (data && data.message) {
+        state.assistant.messages.push(data.message);
+        if (data.thread) state.assistant.thread = data.thread;
+      }
+      input.value = '';
+      state.assistant.painted = false;
+      paintAssistant();
+      toast('اتبعت للمساعد', 'ok');
+    }).catch(function (err) {
+      toast(err.message || 'مش قادر أبعت الطلب.', 'err');
+    }).then(function () {
+      if (btn) btn.classList.remove('is-busy');
+    });
   }
 
   function renderSupport() {
@@ -5891,6 +6003,17 @@ tr.row-detail .rd span {
           if (openFile) { openChatFile(openFile.getAttribute('data-open-file')); return; }
           var voiceBtn = t.closest('[data-voice]');
           if (voiceBtn) playVoice(voiceBtn.getAttribute('data-voice'), voiceBtn.closest('.voice'));
+        };
+      }
+      return;
+    }
+
+    if (state.view === 'assistant') {
+      if (el('assistantSend')) el('assistantSend').onclick = sendAssistantMsg;
+      var aInput = el('assistantInput');
+      if (aInput) {
+        aInput.onkeydown = function (ev) {
+          if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendAssistantMsg(); }
         };
       }
       return;
