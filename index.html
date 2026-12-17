@@ -2010,7 +2010,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.24';
+  var BUILD = '2.9.25';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2660,6 +2660,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     if (view === 'defectsHistory') loadAttendance();
     if (view === 'requests') loadRequests();
     if (view === 'reqApprovals') loadApprovals();
+    if (view === 'empSearch') warmEmpSearch();
   }
 
   function render() {
@@ -4746,6 +4747,11 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
         (state.empBusy ? 'بيدور…' : 'بحث') + '</button>' +
     '</section>';
 
+    if (state.empBusy) {
+      return '<section class="att-wrap">' + form +
+        '<section class="card"><div class="empty"><strong>جاري البحث…</strong>' +
+        '<span>بندوّر على «' + esc(state.empQuery || '') + '» في سجلات الحضور والطلبات وشيت الساعة ٦.</span></div></section></section>';
+    }
     if (!r) {
       return '<section class="att-wrap">' + form +
         '<section class="card"><div class="empty"><strong>دوّر على موظف</strong>' +
@@ -4756,11 +4762,17 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
         '<section class="card"><div class="empty"><strong>مفيش نتايج</strong>' +
         '<span>مفيش حاجة مسجلة على «' + esc(r.query || '') + '».</span></div></section></section>';
     }
+    var hr = r.employee.hr || null;
     var head = '<section class="card"><div class="card-head">' +
       '<h2>' + esc(r.employee.name || r.employee.id) + '</h2>' +
       '<span class="badge badge-muted">' + esc(r.employee.id) + '</span>' +
       '<span class="badge badge-info">' + (r.total || 0) + ' سطر</span>' +
       '<div class="spacer"></div></div>' +
+      (hr && (hr.position || hr.team || hr.department)
+        ? '<div class="req-meta">' +
+            [hr.position, hr.team, hr.department].filter(function (x) { return !!x; }).join(' · ') +
+          '</div>'
+        : '') +
       ((r.others && r.others.length)
         ? '<div class="req-meta">فيه نتايج تانية: ' + r.others.map(function (o) {
             return esc(o.id) + (o.name ? ' — ' + esc(o.name) : '');
@@ -4791,11 +4803,17 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     return '<section class="att-wrap">' + form + head + groups + '</section>';
   }
 
+  /* تسخين كاش شيت الساعة ٦ في الخلفية أول ما التاب يتفتح (أول قراءة بتاخد ثواني) */
+  function warmEmpSearch() {
+    api('attendanceSearchWarm').catch(function () { /* مش حرج */ });
+  }
+
   function runEmpSearch() {
     var input = el('empSearchQ');
     var q = input ? String(input.value || '').trim() : '';
     if (!q) { toast('اكتب رقم الموظف أو جزء من اسمه.', 'err'); return; }
     state.empQuery = q;
+    state.empResult = null;
     state.empBusy = true;
     render();
     api('attendanceEmployeeSearch', { q: q }).then(function (data) {
