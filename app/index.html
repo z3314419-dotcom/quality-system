@@ -1381,6 +1381,9 @@ table.emp-table th { white-space: nowrap; }
 .emp-pick strong { font-size: 14px; }
 .emp-pick span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .emp-pick.is-on { border-color: var(--brand); background: var(--brand-soft); }
+.req-ed-head { display: flex; flex-direction: column; gap: 3px; }
+.req-ed-head strong { font-size: 15px; }
+.req-ed-head span { color: var(--muted); font-size: 12.5px; }
 
 </style>
 </head>
@@ -2078,7 +2081,7 @@ table.emp-table th { white-space: nowrap; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.32-voice';
+  var BUILD = '2.9.33-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -4738,7 +4741,8 @@ table.emp-table th { white-space: nowrap; }
         requestChip(st) +
         '<div class="log-actions">' +
           (withActions && pending
-            ? '<button type="button" class="btn btn-sm log-edit" data-req-ok="' + esc(r.id) + '">موافقة</button>' +
+            ? '<button type="button" class="btn btn-sm btn-ghost" data-req-edit="' + esc(r.id) + '">تعديل الطلب</button>' +
+              '<button type="button" class="btn btn-sm log-edit" data-req-ok="' + esc(r.id) + '">موافقة</button>' +
               '<button type="button" class="btn btn-sm log-del" data-req-no="' + esc(r.id) + '">رفض</button>'
             : '') +
         '</div>' +
@@ -4751,6 +4755,7 @@ table.emp-table th { white-space: nowrap; }
           (withActions ? 'طلب: ' + esc(r.requestedBy) + ' — ' : '') + esc(arStamp(r.requestedAt)) +
           (r.decidedBy ? ' · قرار: ' + esc(r.decidedBy) + ' — ' + esc(arStamp(r.decidedAt)) : '') +
           (r.decisionNote ? ' · ' + esc(r.decisionNote) : '') +
+          (r.editedBy ? ' · عدّله ' + esc(r.editedBy) + (r.editedAt ? ' — ' + esc(arStamp(r.editedAt)) : '') : '') +
         '</div>' +
       '</div>' +
     '</section>';
@@ -4956,6 +4961,64 @@ table.emp-table th { white-space: nowrap; }
     }).catch(function () { /* مش حرج */ });
   }
 
+  function requestById(id) {
+    var all = (state.approvals || []).concat(state.requests || []);
+    for (var i = 0; i < all.length; i++) { if (String(all[i].id) === String(id)) return all[i]; }
+    return null;
+  }
+
+  /* مودال واحد للاتنين: تعديل الطلب المعلّق، أو الموافقة بالحالة والتعليق اللي الأدمن يكتبهم */
+  function openRequestEditor(id, mode) {
+    var r = requestById(id);
+    if (!r) { toast('الطلب مش موجود.', 'err'); return; }
+    var isApprove = mode === 'approve';
+    var root = el('modalRoot');
+    root.innerHTML =
+      '<div class="modal-backdrop"><div class="modal" role="dialog" aria-modal="true">' +
+        '<h3>' + (isApprove ? 'موافقة على الطلب' : 'تعديل الطلب') + '</h3>' +
+        '<p class="req-ed-head"><strong>' + esc(r.name || r.employeeId) + '</strong>' +
+          '<span>' + esc(r.employeeId) + ' · ' + esc(ddmmyyyy(r.date)) + '</span></p>' +
+        (r.reason ? '<div class="req-why">محتاج موافقة: ' + esc(r.reason) + '</div>' : '') +
+        '<label class="field"><span>الحالة</span><select id="reqEdStatus">' + attStatusOptions(r.newStatus) + '</select></label>' +
+        '<label class="field"><span>التعليق</span><input id="reqEdComment" type="text" value="' + esc(r.newComment || '') + '"></label>' +
+        '<label class="field"><span>التاريخ</span><input id="reqEdDate" type="date" value="' + esc(r.date || '') + '"></label>' +
+        (isApprove
+          ? '<label class="field"><span>ملاحظة القرار (اختياري)</span><input id="reqEdNote" type="text" placeholder="سبب الموافقة"></label>'
+          : '') +
+        '<div class="row">' +
+          '<button type="button" class="btn btn-ghost" data-act="cancel">إلغاء</button>' +
+          '<button type="button" class="btn btn-primary" data-act="ok">' + (isApprove ? 'موافقة' : 'حفظ') + '</button>' +
+        '</div>' +
+      '</div></div>';
+    var close = function () { root.innerHTML = ''; };
+    root.querySelector('[data-act="cancel"]').onclick = close;
+    root.querySelector('[data-act="ok"]').onclick = function () {
+      var st = el('reqEdStatus').value;
+      var cm = el('reqEdComment').value;
+      var dt = el('reqEdDate').value;
+      var note = isApprove ? (el('reqEdNote').value || '') : '';
+      if (!isApprove) {
+        api('attendanceEditRequest', { requestId: id, newStatus: st, newComment: cm, date: dt })
+          .then(function (data) {
+            close();
+            toast((data && data.message) || 'اتحفظ تعديل الطلب', 'ok');
+            refreshEmpSearch();
+            return loadApprovals();
+          })
+          .catch(function (err) { toast(err.message || 'مش قادر أعدّل الطلب.', 'err'); });
+        return;
+      }
+      api('attendanceDecideRequest', { requestId: id, decision: 'approve', status: st, comment: cm, date: dt, note: note })
+        .then(function (data) {
+          close();
+          toast((data && data.message) || 'تمت الموافقة', 'ok');
+          refreshEmpSearch();
+          return loadApprovals();
+        })
+        .catch(function (err) { toast(err.message || 'مش قادر أوافق.', 'err'); });
+    };
+  }
+
   function decideRequest(requestId, decision) {
     var note = '';
     if (decision === 'reject') {
@@ -4976,7 +5039,10 @@ table.emp-table th { white-space: nowrap; }
 
   function bindRequests() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-req-ok]'), function (btn) {
-      btn.onclick = function () { decideRequest(btn.getAttribute('data-req-ok'), 'approve'); };
+      btn.onclick = function () { openRequestEditor(btn.getAttribute('data-req-ok'), 'approve'); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-req-edit]'), function (btn) {
+      btn.onclick = function () { openRequestEditor(btn.getAttribute('data-req-edit'), 'edit'); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-req-no]'), function (btn) {
       btn.onclick = function () { decideRequest(btn.getAttribute('data-req-no'), 'reject'); };
