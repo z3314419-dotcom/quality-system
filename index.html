@@ -340,6 +340,10 @@ a { color: var(--brand-strong); }
 .badge-danger { background: var(--danger-soft); color: var(--danger); }
 .badge-warn { background: var(--warn-soft); color: var(--warn); }
 .badge-info { background: var(--info-soft); color: var(--info); }
+/* شيب الحالة جوّه الدفعة: زرار بشكل بادج، بيفتح الطلب */
+.badge-btn { font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; line-height: 1.4; }
+.badge-btn:hover { filter: brightness(.96); }
+.log-block.is-focus { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
 
 .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
@@ -1704,6 +1708,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
   var NAV = [
     { id: 'home', label: 'الرئيسية', icon: 'chat', always: true },
     { id: 'attendance', label: 'الحضور والغياب', icon: 'clock', feature: 'attendance', group: 'attendance' },
+    { id: 'reqApprovals', label: 'قبول طلبات التعديل', icon: 'user-check', feature: 'attendance', perm: 'reqApprovals' },
 
     { id: 'defects', label: 'عيوب اللاينات', icon: 'edit', feature: 'attendance', group: 'defects' },
 
@@ -1715,14 +1720,14 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
   ];
 
   /* بنود الحضور التلاتة بقت صلاحية لكل حساب، والأدمن العام معاه الكل */
-  var PERM_BY_VIEW = { attendance: 'attendance', submitted: 'submitted', requests: 'requests', defects: 'defects', defectsHistory: 'defects', assistant: 'assistant' };
+  var PERM_BY_VIEW = { attendance: 'attendance', submitted: 'submitted', requests: 'requests', reqApprovals: 'approvals', defects: 'defects', defectsHistory: 'defects', assistant: 'assistant' };
 
   /* تاب واحد جوه كل مجموعة: نفس شكل زرّين تسجيل الدخول / حساب جديد */
   var TABS = {
     attendance: [
-      { view: 'attendance', label: 'تسجيل الحضور والغياب', perm: 'attendance' },
+      { view: 'attendance', label: 'الغياب والإجازات', perm: 'attendance' },
       { view: 'submitted', label: 'المرسل سابقًا', perm: 'submitted' },
-      { view: 'requests', label: 'طلبات التعديل', perm: 'requests' }
+      { view: 'requests', label: 'حالة طلب التعديل', perm: 'requests' }
     ],
     defects: [
       { view: 'defects', label: 'تسجيل العيوب', perm: 'defects' },
@@ -1760,7 +1765,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
       if (item.feature && !FEATURES[item.feature]) return false;
       if (item.group) return tabsFor(user, item.group).length > 0;
       var need = PERM_BY_VIEW[item.id];
-      if (need === 'defects') return isAdmin || perms.defects === true;
+      if (need === 'defects' || need === 'assistant' || need === 'approvals') return isAdmin || perms[need] === true;
       if (need) return isAdmin || perms[need] !== false;
       if (item.always) return true;
       return !!p[item.perm];
@@ -1772,7 +1777,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     if (!need) return true;
     if (user && user.role === ROLES.ADMIN) return true;
     var perms = normPerms(user && user.perms);
-    if (need === 'defects' || need === 'assistant') return perms[need] === true;
+    if (need === 'defects' || need === 'assistant' || need === 'approvals') return perms[need] === true;
     return perms[need] !== false;
   }
 
@@ -2000,7 +2005,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.22';
+  var BUILD = '2.9.23';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2036,6 +2041,8 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     hr: [],
     hrLoaded: false,
     comments: [],
+    requests: [],
+    approvals: [],
     draft: [],
     messages: [],
     messagesLoaded: false,
@@ -2602,11 +2609,12 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     home: ['الرئيسية', 'الشات العام لكل المستخدمين'],
     support: ['الدعم', 'محادثتك مع المساعد الذكي'],
     account: ['حسابي', 'تغيير كلمة المرور'],
-    attendance: ['تسجيل الحضور والغياب', 'حضور وغياب الفريق — دفعة واحدة'],
+    attendance: ['الغياب والإجازات', 'حضور وغياب الفريق — دفعة واحدة'],
     submitted: ['سجل الإرسالات', 'كل الدفعات اللي اتبعتت، الأحدث الأول'],
     defects: ['Line Defects', 'One row per line per shift'],
     defectsHistory: ['سجل عيوب اللاينات', 'العيوب اللي إرسالها، الأحدث الأول'],
-    requests: ['طلبات التعديل والتسويات والإجازات', 'موافقة أو رفض التعديلات والإجازات'],
+    requests: ['حالة طلب التعديل', 'طلباتك وحالة كل طلب'],
+    reqApprovals: ['قبول طلبات التعديل', 'كل الطلبات: وافق أو ارفض'],
     report: ['تقرير العيوب', 'املأ التقرير وأرسله'],
     mine: ['المرسل سابقًا', 'التقارير اللي إنت أرسلتها'],
     approvals: ['طلبات التسجيل', 'وافق أو ارفض الحسابات الجديدة'],
@@ -2642,6 +2650,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     if (view === 'submitted') loadAttendance();
     if (view === 'defectsHistory') loadAttendance();
     if (view === 'requests') loadRequests();
+    if (view === 'reqApprovals') loadApprovals();
   }
 
   function render() {
@@ -2660,6 +2669,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     else if (state.view === 'defects') view.innerHTML = renderDefects();
     else if (state.view === 'defectsHistory') view.innerHTML = renderDefectsHistory();
     else if (state.view === 'requests') view.innerHTML = renderRequests();
+    else if (state.view === 'reqApprovals') view.innerHTML = renderReqApprovals();
     var grp = C.groupOf(state.view);
     if (grp) {
       var tabs = C.tabsFor(state.user, grp);
@@ -2671,6 +2681,14 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     if (state.view === 'support') paintSupport();
     if (state.view === 'assistant') paintAssistant();
     if (state.view === 'defects') bindDefects();
+    if ((state.view === 'requests' || state.view === 'reqApprovals') && state.focusRequest) {
+      var card = view.querySelector('[data-req-card="' + state.focusRequest + '"]');
+      if (card) {
+        state.focusRequest = '';
+        card.classList.add('is-focus');
+        try { card.scrollIntoView({ block: 'center' }); } catch (e) { /* مش حرج */ }
+      }
+    }
   }
 
   /* ============================================================
@@ -4477,6 +4495,12 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
             '<div class="log-by">اللي بعت: ' + esc(b.name || '') +
               (b.employeeId ? ' · ' + esc(b.employeeId) : '') + '</div>' +
             '<span class="badge badge-muted">' + b.rows + ' صف</span>' +
+            (b.request
+              ? '<button type="button" class="badge ' + (REQ_CHIPS[requestStateOf(b.request)] || REQ_CHIPS.pending).cls +
+                  ' badge-btn" data-batch-req="' + esc(b.request.id) + '" title="افتح الطلب">' +
+                  requestChipLabel(b.request) + (b.request.total > 1 ? ' · ' + b.request.total : '') +
+                '</button>'
+              : '') +
             '<div class="log-actions">' +
               '<button type="button" class="btn btn-sm log-copy" data-batch-copy="' + esc(b.id) + '">نسخ</button>' +
               '<button type="button" class="btn btn-sm log-edit" data-batch-edit="' + esc(b.id) + '">تعديل</button>' +
@@ -4589,19 +4613,72 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
   function loadRequests() {
     return api('attendanceRequests').then(function (data) {
       state.requests = (data && data.items) || [];
-      state.canDecide = !!(data && data.canDecide);
       if (state.view === 'requests') render();
     }).catch(function (err) { toast(err.message, 'err'); });
   }
 
   var LEAVE_STATUSES = ['Sick', 'Unauthorized', 'Authorized', 'Line Stopagge'];
 
-  function requestStatusLabel(v) {
-    if (v === 'موافق' || v === 'Approved') return 'اتوافق';
-    if (v === 'مرفوض' || v === 'Rejected') return 'اترفض';
-    return 'مستني';
+  /* حالة الطلب من القرار المخزن، مش تخمين من الواجهة */
+  function requestStateOf(r) {
+    if (r && r.state) return r.state;
+    var s = (r && r.status) || '';
+    if (s === 'موافق' || s === 'Approved') return 'approved';
+    if (s === 'مرفوض' || s === 'Rejected') return 'rejected';
+    return 'pending';
   }
 
+  var REQ_CHIPS = {
+    pending: { label: 'معلّق', cls: 'badge-muted' },
+    approved: { label: 'مقبول', cls: 'badge-ok' },
+    rejected: { label: 'مرفوض', cls: 'badge-danger' }
+  };
+
+  function requestChip(stateName) {
+    var c = REQ_CHIPS[stateName] || REQ_CHIPS.pending;
+    return '<span class="badge ' + c.cls + '">' + c.label + '</span>';
+  }
+
+  function requestChipLabel(r) {
+    var c = REQ_CHIPS[requestStateOf(r)] || REQ_CHIPS.pending;
+    return c.label;
+  }
+
+  function requestTypeOf(r) {
+    return LEAVE_STATUSES.indexOf(r.newStatus) >= 0 ? 'إجازة' : 'تعديل';
+  }
+
+  /* كارت الطلب — بيستخدمه تاب الطلبات (قراءة) وشاشة القبول (بقرارات) */
+  function requestCard(r, withActions) {
+    var isLeave = LEAVE_STATUSES.indexOf(r.newStatus) >= 0;
+    var st = requestStateOf(r);
+    var pending = st === 'pending';
+    return '<section class="card log-block" data-req-card="' + esc(r.id) + '">' +
+      '<div class="log-head">' +
+        '<div class="log-when">' + esc(r.employeeId) + ' — ' + esc(r.name || '') + '</div>' +
+        '<span class="badge badge-muted">' + esc(ddmmyyyy(r.date)) + '</span>' +
+        '<span class="badge badge-info">' + (isLeave ? 'إجازة' : 'تعديل') + '</span>' +
+        requestChip(st) +
+        '<div class="log-actions">' +
+          (withActions && pending
+            ? '<button type="button" class="btn btn-sm log-edit" data-req-ok="' + esc(r.id) + '">موافقة</button>' +
+              '<button type="button" class="btn btn-sm log-del" data-req-no="' + esc(r.id) + '">رفض</button>'
+            : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="req-body">' +
+        '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || '—') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
+        '<div class="req-line"><span>إلى</span> ' + esc(r.newStatus || '—') + ' <em>' + esc(r.newComment || '') + '</em></div>' +
+        '<div class="req-meta">' +
+          (withActions ? 'طلب: ' + esc(r.requestedBy) + ' — ' : '') + esc(arStamp(r.requestedAt)) +
+          (r.decidedBy ? ' · قرار: ' + esc(r.decidedBy) + ' — ' + esc(arStamp(r.decidedAt)) : '') +
+          (r.decisionNote ? ' · ' + esc(r.decisionNote) : '') +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  }
+
+  /* تاب «طلبات التعديل» جوه الحضور: طلبات الحساب نفسه وحالتها بس، مفيش أزرار قرار */
   function renderRequests() {
     var items = state.requests || [];
     var head = '<div class="card-head"><h2>طلبات التعديل والتسويات والإجازات</h2>' +
@@ -4610,36 +4687,35 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     '</div>';
     if (!items.length) {
       return '<section class="card">' + head +
-        '<div class="empty"><strong>مفيش طلبات</strong><span>أي تعديل على دفعة اتبعتت هيظهر هنا كمطلب.</span></div>' +
+        '<div class="empty"><strong>مفيش طلبات</strong><span>أي تعديل تطلبه على دفعة اتبعتت هيظهر هنا بحالته.</span></div>' +
       '</section>';
     }
-    var cards = items.map(function (r) {
-      var isLeave = LEAVE_STATUSES.indexOf(r.newStatus) >= 0;
-      var pending = (r.status === 'منتظر' || r.status === 'Pending');
-      return '<section class="card log-block">' +
-        '<div class="log-head">' +
-          '<div class="log-when">' + esc(r.employeeId) + ' — ' + esc(r.name || '') + '</div>' +
-          '<span class="badge badge-muted">' + esc(r.date) + '</span>' +
-          (isLeave ? '<span class="badge badge-warn">إجازة</span>' : '') +
-          '<span class="badge ' + (pending ? 'badge-warn' : ((r.status === 'موافق' || r.status === 'Approved') ? 'badge-ok' : 'badge-muted')) + '">' +
-            esc(requestStatusLabel(r.status)) + '</span>' +
-          '<div class="log-actions">' +
-            (state.canDecide && pending
-              ? '<button type="button" class="btn btn-sm log-edit" data-req-ok="' + esc(r.id) + '">موافقة</button>' +
-                '<button type="button" class="btn btn-sm log-del" data-req-no="' + esc(r.id) + '">رفض</button>'
-              : '') +
-          '</div>' +
-        '</div>' +
-        '<div class="req-body">' +
-          '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || '—') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
-          '<div class="req-line"><span>إلى</span> ' + esc(r.newStatus || '—') + ' <em>' + esc(r.newComment || '') + '</em></div>' +
-          '<div class="req-meta">طلب: ' + esc(r.requestedBy) + ' — ' + esc(arStamp(r.requestedAt)) +
-            (r.decidedBy ? ' · قرار: ' + esc(r.decidedBy) + ' — ' + esc(arStamp(r.decidedAt)) : '') +
-            (r.decisionNote ? ' · ' + esc(r.decisionNote) : '') +
-          '</div>' +
-        '</div>' +
+    var cards = items.map(function (r) { return requestCard(r, false); }).join('');
+    return '<section class="att-wrap"><section class="card">' + head + '</section>' + cards + '</section>';
+  }
+
+  /* شاشة «قبول طلبات التعديل» — للموافقة بس */
+  function loadApprovals() {
+    return api('attendanceApprovals').then(function (data) {
+      state.approvals = (data && data.items) || [];
+      if (state.view === 'reqApprovals') render();
+    }).catch(function (err) { toast(err.message, 'err'); });
+  }
+
+  function renderReqApprovals() {
+    var items = state.approvals || [];
+    var pendingCount = items.filter(function (r) { return requestStateOf(r) === 'pending'; }).length;
+    var head = '<div class="card-head"><h2>قبول طلبات التعديل</h2>' +
+      '<span class="badge badge-muted">' + items.length + '</span>' +
+      (pendingCount ? '<span class="badge badge-info">' + pendingCount + ' معلّق</span>' : '') +
+      '<div class="spacer"></div>' +
+    '</div>';
+    if (!items.length) {
+      return '<section class="card">' + head +
+        '<div class="empty"><strong>مفيش طلبات</strong><span>أي تعديل على دفعة اتبعتت هيظهر هنا للموافقة أو الرفض.</span></div>' +
       '</section>';
-    }).join('');
+    }
+    var cards = items.map(function (r) { return requestCard(r, true); }).join('');
     return '<section class="att-wrap"><section class="card">' + head + '</section>' + cards + '</section>';
   }
 
@@ -4650,8 +4726,14 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     }
     api('attendanceDecideRequest', { requestId: requestId, decision: decision, note: note }).then(function (data) {
       toast((data && data.message) || 'تم تسجيل القرار', 'ok');
-      return loadRequests();
+      return loadApprovals();
     }).catch(function (err) { toast(err.message, 'err'); });
+  }
+
+  /* من «المرسل سابقًا» للطلب نفسه في تاب الطلبات */
+  function openRequest(requestId) {
+    state.focusRequest = requestId || '';
+    go(C.canView(state.user, 'reqApprovals') ? 'reqApprovals' : 'requests');
   }
 
   function bindRequests() {
@@ -4702,6 +4784,9 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-batch-edit]'), function (btn) {
       btn.onclick = function () { editBatch(btn.getAttribute('data-batch-edit')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-batch-req]'), function (btn) {
+      btn.onclick = function () { openRequest(btn.getAttribute('data-batch-req')); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-def-copy]'), function (btn) {
       btn.onclick = function () { copyDefectRow(btn.getAttribute('data-def-copy')); };
@@ -6712,6 +6797,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   function bindView() {
     if (state.view === 'requests') bindRequests();
+    if (state.view === 'reqApprovals') bindRequests();
     if (state.view === 'home') {
       if (el('chatSearchBtn')) el('chatSearchBtn').onclick = function () {
         var st = chatSearchState();
