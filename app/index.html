@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f9d76">
-<title>Quality System</title>
+<title>Quality Platform</title>
 <style>
 /* ============================================================
    Quality System — التنسيق
@@ -1149,8 +1149,8 @@ tr.row-detail .rd span {
 <div id="boot" class="boot">
   <div class="boot-card">
     <div class="boot-logo">QS</div>
-    <div class="boot-name">Quality System</div>
-    <div class="boot-text" id="bootText">جاري فتح نظام الجودة…</div>
+    <div class="boot-name">Quality Platform</div>
+    <div class="boot-text" id="bootText">جاري فتح Quality Platform…</div>
     <div class="boot-bar"><span></span></div>
   </div>
 </div>
@@ -1250,7 +1250,7 @@ tr.row-detail .rd span {
     <div class="auth-brand">
       <span class="auth-mark">QS</span>
       <div>
-        <strong>Quality System</strong>
+        <strong>Quality Platform</strong>
         <small>Quality Management</small>
       </div>
     </div>
@@ -1267,7 +1267,7 @@ tr.row-detail .rd span {
     <div class="sidebar-head">
       <span class="brand-mark small">QS</span>
       <div class="sidebar-title">
-        <strong>Quality System</strong>
+        <strong>Quality Platform</strong>
         <small id="sidebarDept">—</small>
       </div>
       <button type="button" class="icon-btn drawer-close" id="drawerClose" aria-label="إغلاق القائمة">
@@ -1750,7 +1750,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.0-voice';
+  var BUILD = '2.9.1-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -4203,7 +4203,7 @@ tr.row-detail .rd span {
     var cardBadge = el('chatUnread');
     if (cardBadge) { cardBadge.hidden = !chat; cardBadge.textContent = chat + ' جديد'; }
     var total = chat + support;
-    document.title = (total ? '(' + total + ') ' : '') + 'Quality System';
+    document.title = (total ? '(' + total + ') ' : '') + 'Quality Platform';
   }
 
   function beep() {
