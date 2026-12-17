@@ -1470,6 +1470,13 @@ table.emp-table th { white-space: nowrap; }
 .chat-send textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 .chat-send .mic-btn, .chat-send .send-btn { width: 44px; height: 44px; }
 
+/* 2.9.43 — هيدر واحد قصير لشاشات الشات (بدون شيب عدد الرسايل) */
+body.chat-view .topbar { padding-top: 6px; padding-bottom: 6px; }
+body.chat-view #pageSub { display: none; }
+body.chat-view .topbar-title h1 { font-size: 17px; }
+body.chat-view .chat-card > .card-head { display: none; }
+body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 0; }
+
 </style>
 </head>
 <body>
@@ -1636,6 +1643,9 @@ table.emp-table th { white-space: nowrap; }
       </div>
       <div class="topbar-actions">
         <span class="today" id="todayChip"></span>
+        <button type="button" class="icon-btn chat-search-btn" id="chatSearchBtn" aria-label="بحث في الشات" title="بحث" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
         <button type="button" class="icon-btn" id="themeBtn" aria-label="الوضع الليلي">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
         </button>
@@ -2166,7 +2176,7 @@ table.emp-table th { white-space: nowrap; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.42-voice';
+  var BUILD = '2.9.43-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -2873,11 +2883,15 @@ table.emp-table th { white-space: nowrap; }
     comments: ['التعليقات', 'قايمة التعليقات المستخدمة في الفورم']
   };
 
+  var CHAT_VIEWS = { home: 'الشات العام', support: 'الدعم', assistant: 'المساعد الذكي' };
   function go(view) {
     state.view = view;
     buildSidebar();
     var meta = TITLES[view] || ['', ''];
-    el('pageTitle').textContent = meta[0];
+    var isChat = !!CHAT_VIEWS[view];
+    document.body.classList.toggle('chat-view', isChat);
+    if (el('chatSearchBtn')) el('chatSearchBtn').hidden = view !== 'home';
+    el('pageTitle').textContent = isChat ? CHAT_VIEWS[view] : meta[0];
     el('pageSub').textContent = view === 'support' && C.isAdminRole(state.user.role)
       ? 'كل محادثات الموظفين مع المساعد الذكي'
       : meta[1];
@@ -3073,9 +3087,6 @@ table.emp-table th { white-space: nowrap; }
           '<span class="badge badge-muted" id="chatCount">' + (count ? count + ' رسالة' : '…') + '</span>' +
           '<span class="badge badge-warn" id="chatUnread" hidden>0</span>' +
           '<div class="spacer"></div>' +
-          '<button type="button" class="icon-btn chat-search-btn" id="chatSearchBtn" aria-label="بحث في الشات" title="بحث">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
-          '</button>' +
         '</div>' +
         '<div class="chat-search" id="chatSearchBar" hidden>' +
           '<div class="chat-search-row">' +
