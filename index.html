@@ -1294,6 +1294,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 .dhist-cmt > span { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
 .dhist-cmt p { margin: 0; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .dhist-acts { display: flex; gap: 8px; margin-top: 10px; }
+.dhist-note { margin: 0; font-size: 11.5px; }
 .dhist-acts .btn { margin: 0; }
 
 /* شريط تابات جوه الشاشة (زي زرّين الدخول / حساب جديد) */
@@ -1989,7 +1990,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.18';
+  var BUILD = '2.9.19';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -4065,21 +4066,31 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
   }
 
   /* النوته اللي هتتبعت: بس الخانات اللي فيها رقم */
-  function defNote() {
-    var d = defState();
+  /* نفس الرندرر للاتنين: نوته المراجعة قبل الحفظ وصف «المرسل سابقًا» */
+  function defectsNoteText(row) {
+    var d = row || {};
+    var counts = d.counts || {};
     var lines = [];
-    lines.push(d.date.split('-').reverse().join('/') + ' · Team ' + (d.team || '—') + ' · ' + d.shift);
+    var day = String(d.date || '');
+    lines.push((day.indexOf('-') > 0 ? day.split('-').reverse().join('/') : day) +
+      ' · Team ' + (d.team || '—') + ' · ' + (d.shift || '—'));
     lines.push(d.line || '—');
+    var sum = 0;
     C.DEFECT_SECTIONS.forEach(function (sec) {
       sec.fields.forEach(function (f) {
-        var v = Number(d.counts[f[0]] || 0) || 0;
+        var v = Number(counts[f[0]] || 0) || 0;
+        sum += v;
         if (v > 0) lines.push(sec.label + ' · ' + f[1] + ': ' + v);
       });
     });
     if (d.comment) lines.push('Comment: ' + d.comment);
     lines.push('');
-    lines.push('Total defects: ' + defTotal());
+    lines.push('Total defects: ' + (Number(d.total) || sum));
     return lines.join('\n');
+  }
+
+  function defNote() {
+    return defectsNoteText(defState());
   }
 
   function renderDefects() {
@@ -4241,19 +4252,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
   /* بلوكات العيوب جوه «المرسل سابقًا» */
   /* نص منظم لصف عيوب — نفس شكل نوته المراجعة قبل الحفظ */
   function defectRowText(it) {
-    var lines = [];
-    lines.push(ddmmyyyy(it.date) + ' · Team ' + (it.team || '—') + ' · ' + (it.shift || '—'));
-    lines.push(it.line || '—');
-    C.DEFECT_SECTIONS.forEach(function (sec) {
-      sec.fields.forEach(function (f) {
-        var v = Number((it.counts || {})[f[0]] || 0) || 0;
-        if (v > 0) lines.push(sec.label + ' · ' + f[1] + ': ' + v);
-      });
-    });
-    if (it.comment) lines.push('Comment: ' + it.comment);
-    lines.push('');
-    lines.push('Total defects: ' + (Number(it.total) || 0));
-    return lines.join('\n');
+    return defectsNoteText(it);
   }
 
   function defectHay(it) {
@@ -4294,7 +4293,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     });
   }
 
-  /* كل صف: اللاينة والوردية والتوتال، وبعدها الأقسام كل واحد بسطوره، والتعليق لوحده */
+  /* كل صف زي نوته المراجعة بالحرف: سطر لكل بند، والتعليق والتوتال في الآخر */
   function defectsHistoryHtml() {
     var items = (state.att && state.att.defects) || [];
     if (!items.length) return '';
@@ -4307,23 +4306,8 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     });
     return groups.map(function (g) {
       var rows = g.items.map(function (it) {
-        var secs = C.DEFECT_SECTIONS.map(function (sec) {
-          var got = sec.fields.map(function (f) {
-            var v = Number((it.counts || {})[f[0]] || 0) || 0;
-            if (!v) return '';
-            return '<div class="dhist-item"><span>' + esc(f[1]) + '</span><b>' + v + '</b></div>';
-          }).join('');
-          if (!got) return '';
-          return '<div class="dhist-sec"><h5>' + esc(sec.label) + '</h5>' + got + '</div>';
-        }).join('');
         return '<article class="dhist-row" data-hay="' + esc(defectHay(it)) + '">' +
-          '<div class="dhist-top">' +
-            '<div class="dhist-line">' + esc(it.line || '—') + '</div>' +
-            '<div class="dhist-meta">' + esc(it.shift || '—') + (it.team ? ' · Team ' + esc(it.team) : '') + '</div>' +
-            '<div class="dhist-total"><b>' + (Number(it.total) || 0) + '</b><span>Total</span></div>' +
-          '</div>' +
-          (secs || '<div class="dhist-none">مفيش أرقام مسجلة.</div>') +
-          (it.comment ? '<div class="dhist-cmt"><span>Comment</span><p>' + esc(it.comment) + '</p></div>' : '') +
+          '<pre class="def-note dhist-note">' + esc(defectRowText(it)) + '</pre>' +
           '<div class="dhist-acts">' +
             '<button type="button" class="btn btn-sm" data-def-copy="' + esc(it.id || '') + '">نسخ</button>' +
           '</div>' +
