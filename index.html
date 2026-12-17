@@ -1734,9 +1734,18 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   function groupOf(view) { return GROUP_OF[view] || ''; }
 
+  /* بند واحد لكل عنصر في الشريط: «الحضور والغياب» بيغطي تاباته التلاتة،
+     و«عيوب اللاينات» بيغطي تاباته الاتنين. أي منح قديم بيفتح المجموعة كلها. */
+  function normPerms(perms) {
+    var p = perms || {};
+    var att = p.attendance !== false || p.submitted !== false || p.requests !== false;
+    var def = p.defects === true;
+    return { attendance: att, submitted: att, requests: att, defects: def };
+  }
+
   function tabsFor(user, group) {
     var isAdmin = !!user && user.role === ROLES.ADMIN;
-    var perms = (user && user.perms) || {};
+    var perms = normPerms(user && user.perms);
     return (TABS[group] || []).filter(function (t) {
       if (isAdmin) return true;
       return t.perm === 'defects' ? perms.defects === true : perms[t.perm] !== false;
@@ -1745,7 +1754,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   function navItems(user) {
     var p = permissions(user && user.role);
-    var perms = (user && user.perms) || {};
+    var perms = normPerms(user && user.perms);
     var isAdmin = !!user && user.role === ROLES.ADMIN;
     return NAV.filter(function (item) {
       if (item.feature && !FEATURES[item.feature]) return false;
@@ -1762,7 +1771,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     var need = PERM_BY_VIEW[view];
     if (!need) return true;
     if (user && user.role === ROLES.ADMIN) return true;
-    var perms = (user && user.perms) || {};
+    var perms = normPerms(user && user.perms);
     if (need === 'defects') return perms.defects === true;
     return perms[need] !== false;
   }
@@ -1955,6 +1964,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     permissions: permissions,
     navItems: navItems,
     canView: canView,
+    normPerms: normPerms,
     isIsoDate: isIsoDate,
     findDuplicate: findDuplicate,
     filterRows: filterRows,
@@ -1990,7 +2000,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.20';
+  var BUILD = '2.9.21';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -6475,14 +6485,22 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
     });
   }
 
+  /* بند واحد لكل عنصر في الشريط الجانبي */
+  function attGroupOn(u) {
+    var p = (u && u.perms) || {};
+    return p.attendance !== false || p.submitted !== false || p.requests !== false;
+  }
+
+  function defectsGroupOn(u) {
+    var p = (u && u.perms) || {};
+    return p.defects === true;
+  }
+
   function permSummary(u) {
     if (u.role === 'administrator') return 'الكل (أدمن عام)';
-    var p = u.perms || {};
     var parts = [];
-    if (p.attendance !== false) parts.push('تسجيل');
-    if (p.submitted !== false) parts.push('المرسل');
-    if (p.requests !== false) parts.push('الطلبات');
-    if (p.defects === true) parts.push('عيوب');
+    if (attGroupOn(u)) parts.push('الحضور والغياب');
+    if (defectsGroupOn(u)) parts.push('عيوب اللاينات');
     return parts.length ? parts.join(' + ') : 'ولا حاجة';
   }
 
@@ -6517,9 +6535,9 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
               '</button>' +
               '<div class="perm-menu" data-perm-panel="' + esc(u.id) + '"' +
                 (state.openPermMenu === u.id ? '' : ' hidden') + '>' +
-                [['attendance', 'تسجيل الحضور والغياب'], ['submitted', 'المرسل سابقًا'], ['requests', 'طلبات التعديل والتسويات والإجازات'], ['defects', 'عيوب اللاينات']].map(function (pair) {
+                [['attendanceGroup', 'الحضور والغياب'], ['defects', 'عيوب اللاينات']].map(function (pair) {
                   var k = pair[0];
-                  var on = u.role === 'administrator' ? true : ((u.perms || {})[k] !== false);
+                  var on = u.role === 'administrator' ? true : (k === 'defects' ? defectsGroupOn(u) : attGroupOn(u));
                   return '<label class="perm-opt">' +
                       '<input type="checkbox" data-perm-user="' + esc(u.id) + '" data-perm-key="' + k + '"' +
                         (on ? ' checked' : '') + (u.role === 'administrator' ? ' disabled' : '') + '>' +
@@ -6546,14 +6564,24 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
   function toggleUserPerm(id, key) {
     var u = (state.users || []).filter(function (x) { return x.id === id; })[0];
     if (!u) return;
-    var cur = (u.perms || {})[key] !== false;
     var payload = { id: id };
-    payload[key] = !cur;
+    var cur, next;
+    if (key === 'attendanceGroup') {
+      cur = attGroupOn(u);
+      next = !cur;
+      payload.attendance = next;
+      payload.submitted = next;
+      payload.requests = next;
+    } else {
+      cur = defectsGroupOn(u);
+      next = !cur;
+      payload.defects = next;
+    }
     api('setUserPerms', payload).then(function (data) {
       if (data && data.user) {
         state.users = state.users.map(function (x) { return x.id === data.user.id ? data.user : x; });
       }
-      toast(!cur ? 'اتفتحله البند' : 'اتقفل عليه البند', 'ok');
+      toast(next ? 'اتفتحله البند' : 'اتقفل عليه البند', 'ok');
       state.openPermMenu = id;
       render();
     }).catch(function (err) { toast(err.message || 'مش قادر أعدّل الصلاحية.', 'err'); });
