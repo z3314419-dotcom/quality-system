@@ -81,9 +81,32 @@ a { color: var(--brand-strong); }
 /* ===================== شاشة التحميل ===================== */
 
 .boot {
-  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
-  gap: 14px; background: var(--bg); z-index: 100;
+  position: fixed; inset: 0; display: grid; place-items: center; z-index: 100;
+  background: radial-gradient(120% 90% at 50% 0%, #12886a 0%, #0f9d76 45%, #0b7f60 100%);
+  padding: 24px;
 }
+.boot[hidden] { display: none; }
+.boot-card {
+  display: grid; justify-items: center; gap: 10px; text-align: center;
+  background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 22px; padding: 28px 34px 22px; backdrop-filter: blur(6px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .18);
+}
+.boot-name { color: #fff; font-size: 17px; font-weight: 700; letter-spacing: .3px; }
+.boot .boot-logo {
+  width: 74px; height: 74px; border-radius: 22px; font-size: 26px;
+  background: #ffffff; color: var(--brand-strong); box-shadow: 0 10px 26px rgba(0, 0, 0, .18);
+}
+.boot .boot-text { color: rgba(255, 255, 255, .88); font-size: 13px; }
+.boot-bar {
+  width: 132px; height: 4px; border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, .25); margin-top: 6px;
+}
+.boot-bar span {
+  display: block; width: 40%; height: 100%; border-radius: 999px; background: #fff;
+  animation: bootSlide 1.15s ease-in-out infinite;
+}
+@keyframes bootSlide { 0% { transform: translateX(-110%) } 100% { transform: translateX(260%) } }
 .boot-logo {
   width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center;
   background: var(--brand); color: #fff; font-size: 20px; font-weight: 700; letter-spacing: .5px;
@@ -1102,6 +1125,13 @@ tr.row-detail .rd span {
 }
 .pending-count { font-size: 12px; color: var(--muted); }
 
+/* كارت الخطأ بتاع شاشة البداية */
+.boot-err { color: rgba(255, 255, 255, .92); font-size: 13px; max-width: 260px; line-height: 1.6; margin: 0; }
+.boot-retry {
+  margin-top: 6px; padding: 10px 24px; border-radius: 999px; border: 0;
+  background: #fff; color: var(--brand-strong); font: inherit; font-weight: 700; cursor: pointer;
+}
+
 </style>
 </head>
 <body>
@@ -1117,8 +1147,12 @@ tr.row-detail .rd span {
 
 <!-- ===================== أول تحميل ===================== -->
 <div id="boot" class="boot">
-  <div class="boot-logo">QS</div>
-  <div class="boot-text">جاري التحميل…</div>
+  <div class="boot-card">
+    <div class="boot-logo">QS</div>
+    <div class="boot-name">Quality System</div>
+    <div class="boot-text" id="bootText">جاري فتح نظام الجودة…</div>
+    <div class="boot-bar"><span></span></div>
+  </div>
 </div>
 
 <!-- ===================== الدخول والتسجيل ===================== -->
@@ -2249,7 +2283,6 @@ tr.row-detail .rd span {
   function enterApp() {
     el('authScreen').hidden = true;
     el('appShell').hidden = false;
-    el('boot').hidden = true;
     loadDraft();
     buildSidebar();
     go('home');       /* بعد الدخول على طول على الرئيسية */
@@ -6278,19 +6311,71 @@ tr.row-detail .rd span {
     }
   }
 
+  /* ============================================================
+     شاشة البداية: بتفضل ظاهرة لحد ما أول شاشة تترسم فعلًا.
+     أي غلط قبل كده بيطلع كارت خطأ عربي بدل شاشة بيضا.
+     ============================================================ */
+
+  var BOOT = { ready: false, timer: null, failed: false };
+
+  function bootReady() {
+    if (BOOT.ready) return;
+    BOOT.ready = true;
+    if (BOOT.timer) { clearTimeout(BOOT.timer); BOOT.timer = null; }
+    var boot = el('boot');
+    if (boot) boot.hidden = true;
+    /* إشارة للتطبيق إن الصفحة جاهزة، مش مجرد إن الـ HTML وصل */
+    try {
+      if (window.QSBridge && typeof window.QSBridge.pageReady === 'function') window.QSBridge.pageReady();
+    } catch (e) { /* ignore */ }
+  }
+
+  function bootFail(message) {
+    if (BOOT.ready) return;          /* بعد ما التطبيق قام، مانكسرش الشاشة */
+    if (BOOT.failed) return;
+    BOOT.failed = true;
+    if (BOOT.timer) { clearTimeout(BOOT.timer); BOOT.timer = null; }
+    var boot = el('boot');
+    if (!boot) return;
+    boot.hidden = false;
+    boot.innerHTML = '<div class="boot-card">' +
+        '<div class="boot-logo">QS</div>' +
+        '<div class="boot-name">تعذّر فتح النظام</div>' +
+        '<p class="boot-err">' + esc(String(message || 'خطأ غير معروف')) + '</p>' +
+        '<button type="button" class="boot-retry" id="bootRetry">حاول تاني</button>' +
+      '</div>';
+    var btn = el('bootRetry');
+    if (btn) btn.onclick = function () { location.reload(); };
+  }
+
+  function bootGuard() {
+    BOOT.timer = setTimeout(function () {
+      if (!BOOT.ready) bootFail('الصفحة خدت وقت طويل في التحميل. اتأكد من الإنترنت وجرب تاني.');
+    }, 12000);
+    window.addEventListener('error', function (ev) {
+      var msg = ev && (ev.message || (ev.error && ev.error.message));
+      bootFail(msg || 'حصل خطأ في تحميل الصفحة.');
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      var r = ev && ev.reason;
+      bootFail((r && (r.message || String(r))) || 'حصل خطأ في تحميل الصفحة.');
+    });
+  }
+
   function boot() {
     applyTheme((function () {
       try { return localStorage.getItem(STORE.theme) || 'light'; } catch (e) { return 'light'; }
     })());
+    bootGuard();
     wireAuth();
     wireShell();
     ptrInit();
 
     var hadSession = loadSession();
-    el('boot').hidden = true;
 
     if (!hadSession) {
       el('authScreen').hidden = false;
+      bootReady();
       refreshPing();
       return;
     }
@@ -6299,10 +6384,12 @@ tr.row-detail .rd span {
       state.user = data.user;
       saveSession();
       enterApp();
+      bootReady();
       loadPending();
     }).catch(function () {
       clearSession();
       el('authScreen').hidden = false;
+      bootReady();
       refreshPing();
     });
   }
