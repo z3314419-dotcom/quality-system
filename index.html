@@ -1477,6 +1477,12 @@ body.chat-view .topbar-title h1 { font-size: 17px; }
 body.chat-view .chat-card > .card-head { display: none; }
 body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 0; }
 
+/* 2.9.44 — أيقونة الإرسال سهم لفوق (نفس وزن باقي الأيقونات) */
+.send-btn svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round; transform: none; }
+.send-btn { background: var(--brand); }
+.chat-send .send-btn { width: 44px; height: 44px; }
+
 </style>
 </head>
 <body>
@@ -2176,7 +2182,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.43';
+  var BUILD = '2.9.45';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -3114,7 +3120,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
           '<input type="file" id="attachInput" multiple hidden>' +
           '<textarea id="chatInput" rows="1" maxlength="500" placeholder="اكتب رسالة لكل الفريق…" autocomplete="off" enterkeyhint="send"></textarea>' +
           '<button type="button" class="send-btn" id="chatSend" aria-label="إرسال">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 11.2 20.6 4l-4.2 16.4-4.6-4.3-3.4 3.1v-4.6z"/></svg>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg>' +
           '</button>' +
         '</div>' +
         '<div class="rec-bar" id="recBar" hidden>' +
@@ -5751,7 +5757,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       '<div class="chat-send">' +
         '<textarea id="assistantInput" rows="1" maxlength="500" placeholder="اكتب اللي محتاجه…" autocomplete="off" enterkeyhint="send"></textarea>' +
         '<button type="button" class="send-btn" id="assistantSend" aria-label="إرسال">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 11.2 20.6 4l-4.2 16.4-4.6-4.3-3.4 3.1v-4.6z"/></svg>' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg>' +
         '</button>' +
       '</div>' +
     '</section>';
@@ -5910,7 +5916,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
       '<button type="button" class="new-pill" id="supportNewPill" hidden>رسائل جديدة</button>' +
       '<div class="chat-send">' +
         '<textarea id="supportInput" rows="1" maxlength="500" placeholder="اكتب رسالتك للمساعد الذكي…" autocomplete="off" enterkeyhint="send"></textarea>' +
-        '<button type="button" class="btn btn-primary" id="supportSend">إرسال</button>' +
+        '<button type="button" class="send-btn" id="supportSend" aria-label="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg></button>' +
       '</div>' +
     '</section>';
   }
@@ -5951,7 +5957,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
           '<button type="button" class="new-pill" id="supportNewPill" hidden>رسائل جديدة</button>' +
           '<div class="chat-send">' +
             '<textarea id="supportInput" rows="1" maxlength="500" placeholder="اكتب ردك للموظف…" autocomplete="off" enterkeyhint="send"></textarea>' +
-            '<button type="button" class="btn btn-primary" id="supportSend">إرسال</button>' +
+            '<button type="button" class="send-btn" id="supportSend" aria-label="إرسال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5.5"/><path d="M5.8 11.7 12 5.5l6.2 6.2"/></svg></button>' +
           '</div>' +
         '</section>'
       : '<section class="card support-hint"><div class="empty">' +
