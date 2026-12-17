@@ -1559,6 +1559,95 @@ body.share-public { background:#F2F6F4; }
 .share-public-block h2 { font-size:13.5px; color:#17343b; margin:20px 0 8px; }
 .share-public-foot { margin:22px 0 0; font-size:11.5px; line-height:1.7; color:#8b999e; border-top:1px solid #EDF1EF; padding-top:14px; }
 
+/* ===================== الشير: صفحة الإرسال ===================== */
+
+.send-wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 16px; }
+.send-lead { color: var(--muted); font-size: 13.5px; margin: 0; }
+.send-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); padding: 16px 18px 18px;
+}
+.send-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.send-num {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-strong);
+  display: grid; place-items: center; font-size: 12.5px; font-weight: 700; flex: none;
+}
+.send-head h2 { font-size: 15px; }
+.send-head small { color: var(--muted); font-size: 12px; font-weight: 500; display: block; margin-top: 2px; }
+.send-picks { display: grid; gap: 10px; }
+.pick {
+  display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 14px; background: var(--surface); cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.pick:hover { border-color: var(--brand); }
+.pick.is-on { border-color: var(--brand); background: var(--brand-soft); }
+.pick-box {
+  width: 21px; height: 21px; border-radius: 6px; border: 1.5px solid #c6ccd6; background: #fff;
+  display: grid; place-items: center; flex: none; margin-top: 1px;
+}
+.pick.is-on .pick-box { background: var(--brand); border-color: var(--brand); }
+.pick-box svg { width: 13px; height: 13px; stroke: #fff; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pick-t { flex: 1; min-width: 0; }
+.pick-t strong { display: block; font-size: 13.5px; }
+.pick-t small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; line-height: 1.5; }
+.pick-tag {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+  padding: 3px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--muted); white-space: nowrap; flex: none;
+}
+.pick-tag.x { color: #107c41; border-color: #bfe3ce; background: #eefaf2; }
+.pick-tag.p { color: #c14317; border-color: #f6cdbd; background: #fff3ee; }
+.pick-tag.d { color: #b42318; border-color: #f5c2be; background: #fef3f2; }
+.send-note {
+  margin-top: 12px; font-size: 12.5px; color: var(--muted); background: var(--surface-2);
+  border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+}
+.send-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.send-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.echip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand-strong); font-size: 12.5px; font-weight: 600; direction: ltr;
+}
+.echip-x {
+  width: 18px; height: 18px; border-radius: 50%; background: #fff; color: var(--muted); border: none;
+  display: grid; place-items: center; font-size: 11px; cursor: pointer; line-height: 1;
+}
+.echip-x:hover { background: var(--danger-soft); color: var(--danger); }
+.send-add { display: flex; gap: 8px; }
+.send-add input {
+  flex: 1; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px;
+  background: var(--surface); font-size: 13px; direction: ltr; text-align: left;
+}
+.send-add input::placeholder { color: #9aa4b2; }
+.send-hint { color: var(--muted); font-size: 12px; margin-top: 8px; direction: ltr; text-align: left; }
+.send-time {
+  display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); flex-wrap: wrap;
+}
+.send-time label { font-size: 13px; font-weight: 600; }
+.send-time input {
+  width: 100px; border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px;
+  font-size: 13.5px; font-weight: 700; background: #fff; text-align: center;
+}
+.send-time small { color: var(--muted); font-size: 12px; }
+.send-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.send-actions .btn-primary { padding: 11px 22px; font-size: 14px; }
+.send-spacer { flex: 1; }
+.send-flag {
+  font-size: 11.5px; font-weight: 700; color: var(--brand-strong); background: var(--brand-soft);
+  border-radius: 999px; padding: 4px 10px; opacity: 0; transition: opacity .2s;
+}
+.send-flag.is-on { opacity: 1; }
+.send-last {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+  font-size: 12.5px; color: var(--muted); direction: ltr; text-align: left;
+}
+.send-empty { color: var(--muted); font-size: 13px; }
+[data-theme="dark"] .pick-box { background: #20252d; border-color: #3a4149; }
+[data-theme="dark"] .echip-x { background: #20252d; }
+[data-theme="dark"] .send-time input { background: #20252d; }
+
 </style>
 </head>
 <body>
@@ -2261,7 +2350,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.63-voice';
+  var BUILD = '2.9.64-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -2286,6 +2375,7 @@ body.share-public { background:#F2F6F4; }
     addComment: 1, deleteComment: 1, sendMessage: 1, sendVoice: 1,
     submitReports: 1, deleteReport: 1,
     sendSupport: 1, supportReply: 1, attendanceSubmit: 1, shareCreate: 1, shareRevoke: 1,
+    sendRecipients: 1, sendSettings: 1, sendNow: 1,
     approve: 1, reject: 1, setRole: 1, setUserStatus: 1,
     resetPassword: 1, deleteUser: 1
   };
@@ -2299,6 +2389,11 @@ body.share-public { background:#F2F6F4; }
     comments: [],
     share: null,
     shareBusy: false,
+    send: null,
+    sendBusy: false,
+    sendSaved: false,
+    sendDay: 'today',
+    sendPicks: { xlsx: true, pptx: true, pdf: true },
     requests: [],
     approvals: [],
     empQuery: '',
@@ -2969,7 +3064,7 @@ body.share-public { background:#F2F6F4; }
     approvals: ['طلبات التسجيل', 'وافق أو ارفض الحسابات الجديدة'],
     users: ['المستخدمين', 'الصلاحيات وحالة الحسابات'],
     comments: ['التعليقات', 'قايمة التعليقات المستخدمة في الفورم'],
-    share: ['الشير', 'لينكات قراءة فقط لداتا مختارة']
+    share: ['Share', 'Prepare the report and send it, or create a read-only link']
   };
 
   var CHAT_VIEWS = { home: 'الشات العام', support: 'الدعم', assistant: 'المساعد الذكي' };
@@ -8064,51 +8159,273 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  function renderShare() {
-    var s = state.share;
-    if (!s) return '<div class="share-wrap"><p class="share-empty">جاري التحميل…</p></div>';
+  function loadSend() {
+    return api('sendState').then(function (data) {
+      state.send = data;
+      if (data && data.picks) state.sendPicks = data.picks;
+      if (state.view === 'share') render();
+    });
+  }
+
+  var SHARE_DESC_EN = {
+    'attendance-summary': 'Attendance totals: counts per status, per team and per position. No names and no employee IDs.',
+    'defects-summary': 'Line defect totals: counts per day, per line and per shift. No names and no employee IDs.'
+  };
+  var SHARE_LABEL_EN = {
+    'attendance-summary': 'Attendance summary',
+    'defects-summary': 'Defects summary'
+  };
+
+  function sendShortDate(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso || '');
+  }
+
+  function sendStamp(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return String(iso || '');
+    var pad = function (n) { return ('0' + n).slice(-2); };
+    return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function sendPickList() {
+    var p = state.sendPicks || {};
+    var out = { xlsx: !!p.xlsx, pptx: !!p.pptx, pdf: !!p.pdf };
+    if (!out.xlsx && !out.pptx && !out.pdf) out = { xlsx: true, pptx: true, pdf: true };
+    return out;
+  }
+
+  function sendPickCards() {
+    var defs = [
+      { key: 'xlsx', tag: '.xlsx', cls: 'x', title: 'Attendance sheet', hint: 'Excel file with the same numbers as the report: attendance, absence, leave and delay.' },
+      { key: 'pptx', tag: '.pptx', cls: 'p', title: 'Presentation', hint: 'PowerPoint with one slide per pack page: same titles, same numbers, same wording.' },
+      { key: 'pdf', tag: '.pdf', cls: 'd', title: 'PDF', hint: 'The same 13-page pack as a PDF, ready to print and forward like the automated one.' }
+    ];
+    var picks = sendPickList();
+    return defs.map(function (d) {
+      var on = picks[d.key];
+      return '<label class="pick' + (on ? ' is-on' : '') + '" data-send-pick="' + d.key + '">' +
+        '<span class="pick-box">' + (on ? '<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>' : '') + '</span>' +
+        '<span class="pick-t"><strong>' + d.title + '</strong><small>' + d.hint + '</small></span>' +
+        '<span class="pick-tag ' + d.cls + '">' + d.tag + '</span>' +
+        '</label>';
+    }).join('');
+  }
+
+  function sendChips(list) {
+    if (!list || !list.length) return '<p class="send-empty">No addresses saved yet.</p>';
+    return list.map(function (e) {
+      return '<span class="echip">' + esc(e) + '<button type="button" class="echip-x" data-send-del="' + esc(e) + '" aria-label="Remove">✕</button></span>';
+    }).join('');
+  }
+
+  function renderSendCard(s) {
+    if (!s) return '<section class="send-card"><p class="send-empty">Loading…</p></section>';
+    var day = state.sendDay || 'today';
+    var busy = state.sendBusy ? ' disabled' : '';
+    var last = s.lastSend
+      ? 'Last send: ' + esc(sendStamp(s.lastSend.at)) + (s.lastSend.info ? ' — ' + esc(s.lastSend.info) : '')
+      : 'No email has been sent from this page yet.';
+    return '<section class="send-card">' +
+        '<div class="send-head"><span class="send-num">1</span><div><h2>What to prepare</h2><small>Tick one, two, or all three</small></div></div>' +
+        '<div class="send-picks">' + sendPickCards() + '</div>' +
+        '<p class="send-note">Everything ticked goes out in one email with all files attached, like the 6am mail. No links in the email.</p>' +
+      '</section>' +
+
+      '<section class="send-card">' +
+        '<div class="send-head"><span class="send-num">2</span><div><h2>Which day\'s data</h2><small>This decides the data inside every file</small></div></div>' +
+        '<div class="send-row"><div class="segmented">' +
+          '<button type="button" data-send-day="today" class="' + (day === 'today' ? 'is-active' : '') + '">Today</button>' +
+          '<button type="button" data-send-day="prev" class="' + (day === 'prev' ? 'is-active' : '') + '">Previous day</button>' +
+        '</div><span class="badge badge-ok">Today ' + esc(sendShortDate(s.today)) + ' · Previous ' + esc(sendShortDate(s.prev)) + '</span></div>' +
+      '</section>' +
+
+      '<section class="send-card">' +
+        '<div class="send-head"><span class="send-num">3</span><div><h2>Recipients</h2><small>Saved with your account and kept until you delete them</small></div></div>' +
+        '<div class="send-chips">' + sendChips(s.recipients) + '</div>' +
+        '<div class="send-add"><input id="sendEmail" type="email" autocomplete="off" spellcheck="false" placeholder="Type an email and press Enter">' +
+        '<button type="button" class="btn btn-ghost" data-send-add>Add</button></div>' +
+        '<p class="send-hint">Sends from ' + esc(s.sender || '—') + ' · up to ' + esc(String(s.maxRecipients || 20)) + ' addresses</p>' +
+      '</section>' +
+
+      '<section class="send-card">' +
+        '<div class="send-head"><span class="send-num">4</span><div><h2>When to send</h2><small>Pick a mode, then Send now when you want it right away</small></div></div>' +
+        '<div class="send-row"><div class="segmented">' +
+          '<button type="button" data-send-mode="daily" class="' + (s.mode === 'daily' ? 'is-active' : '') + '">Daily</button>' +
+          '<button type="button" data-send-mode="once" class="' + (s.mode === 'once' ? 'is-active' : '') + '">Once</button>' +
+        '</div></div>' +
+        '<div class="send-time"><label for="sendTime">Time</label>' +
+          '<input id="sendTime" type="time" value="' + esc(s.dailyTime || '06:00') + '">' +
+          '<small>Daily sends at ' + esc(s.dailyTime || '06:00') + ' (Cairo). Change it and press Save settings.</small></div>' +
+        '<div class="send-actions">' +
+          '<button type="button" class="btn btn-primary" data-send-now' + busy + '>' + (state.sendBusy ? 'Sending…' : 'Send now') + '</button>' +
+          '<button type="button" class="btn btn-ghost" data-send-save' + busy + '>Save settings</button>' +
+          '<span class="send-spacer"></span>' +
+          '<span class="send-flag' + (state.sendSaved ? ' is-on' : '') + '">Saved</span>' +
+        '</div>' +
+        '<div class="send-last">' + last + '</div>' +
+      '</section>';
+  }
+
+  function renderShareLinkCard(s) {
+    var head = '<div class="send-head"><span class="send-num">5</span><div><h2>Read-only link</h2><small>Separate from sending. Create it whenever you want; it expires by itself after 30 days</small></div></div>';
+    if (!s) return '<section class="send-card">' + head + '<p class="send-empty">Loading…</p></section>';
     var links = (s.links || []).filter(function (l) { return l.live; });
     var dead = (s.links || []).filter(function (l) { return !l.live; });
     var cards = (s.datasets || []).map(function (d) {
       return '<div class="share-card">' +
-        '<div class="share-card-head"><h3>' + esc(d.label) + '</h3><span class="share-tag">قراءة فقط</span></div>' +
-        '<p class="share-desc">' + esc(SHARE_DESC[d.key] || '') + '</p>' +
-        '<button type="button" class="btn btn-primary" data-share-new="' + esc(d.key) + '"' + (state.shareBusy ? ' disabled' : '') + '>إنشاء لينك</button>' +
+        '<div class="share-card-head"><h3>' + esc(SHARE_LABEL_EN[d.key] || d.label) + '</h3><span class="share-tag">Read only</span></div>' +
+        '<p class="share-desc">' + esc(SHARE_DESC_EN[d.key] || '') + '</p>' +
+        '<button type="button" class="btn btn-primary" data-share-new="' + esc(d.key) + '"' + (state.shareBusy ? ' disabled' : '') + '>Create link</button>' +
         '</div>';
     }).join('');
     var rows = links.map(function (l) {
       return '<tr>' +
-        '<td><strong>' + esc(l.label) + '</strong><br><small class="share-token">' + esc(l.token.slice(0, 12)) + '…</small></td>' +
+        '<td><strong>' + esc(SHARE_LABEL_EN[l.dataset] || l.label) + '</strong><br><small class="share-token">' + esc(String(l.token).slice(0, 12)) + '…</small></td>' +
         '<td>' + esc(shareDate(l.createdAt)) + '</td>' +
         '<td>' + esc(shareDate(l.expiresAt)) + '</td>' +
         '<td>' + esc(String(l.views || 0)) + '</td>' +
         '<td class="share-actions">' +
-          '<button type="button" class="btn btn-ghost" data-share-copy="' + esc(l.token) + '">نسخ اللينك</button>' +
-          '<button type="button" class="btn btn-ghost danger" data-share-revoke="' + esc(l.token) + '">إلغاء</button>' +
+          '<button type="button" class="btn btn-ghost" data-share-copy="' + esc(l.token) + '">Copy link</button>' +
+          '<button type="button" class="btn btn-ghost danger" data-share-revoke="' + esc(l.token) + '">Revoke</button>' +
         '</td></tr>';
     }).join('');
-    var deadRows = dead.length ? '<h2 class="share-h2">لينكات مقفولة</h2><div class="share-table-wrap"><table class="share-table"><thead><tr><th>الداتا</th><th>اتعمل</th><th>كان بينتهي</th><th>مشاهدات</th><th>الحالة</th></tr></thead><tbody>' +
-      dead.map(function (l) {
-        return '<tr class="is-dead"><td>' + esc(l.label) + '</td><td>' + esc(shareDate(l.createdAt)) + '</td><td>' + esc(shareDate(l.expiresAt)) +
-          '</td><td>' + esc(String(l.views || 0)) + '</td><td>' + (l.revoked ? 'ملغي' : 'منتهي') + '</td></tr>';
-      }).join('') + '</tbody></table></div>' : '';
-    return '<div class="share-wrap">' +
-      '<p class="share-lead">اللينك بيفتح صفحة قراءة فقط بالداتا اللي تختارها، من غير تسجيل دخول ومن غير أي صفحة تانية. اللينك بيقف لوحده بعد ٣٠ يوم، وتقدر تلغيه في أي وقت.</p>' +
+    var deadRows = dead.length
+      ? '<h2 class="share-h2">Closed links</h2><div class="share-table-wrap"><table class="share-table"><thead><tr><th>Data</th><th>Created</th><th>Expired</th><th>Views</th><th>Status</th></tr></thead><tbody>' +
+        dead.map(function (l) {
+          return '<tr class="is-dead"><td>' + esc(SHARE_LABEL_EN[l.dataset] || l.label) + '</td><td>' + esc(shareDate(l.createdAt)) +
+            '</td><td>' + esc(shareDate(l.expiresAt)) + '</td><td>' + esc(String(l.views || 0)) +
+            '</td><td>' + (l.revoked ? 'Revoked' : 'Expired') + '</td></tr>';
+        }).join('') + '</tbody></table></div>'
+      : '';
+    return '<section class="send-card">' + head +
       '<div class="share-cards">' + cards + '</div>' +
-      '<h2 class="share-h2">لينكات شغالة</h2>' +
+      '<h2 class="share-h2">Live links</h2>' +
       (links.length
-        ? '<div class="share-table-wrap"><table class="share-table"><thead><tr><th>الداتا</th><th>اتعمل</th><th>بينتهي</th><th>مشاهدات</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-        : '<p class="share-empty">مفيش لينكات شغالة.</p>') +
+        ? '<div class="share-table-wrap"><table class="share-table"><thead><tr><th>Data</th><th>Created</th><th>Expires</th><th>Views</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="send-empty">No live links.</p>') +
       deadRows +
+      '</section>';
+  }
+
+  function renderShare() {
+    return '<div class="send-wrap">' +
+      '<p class="send-lead">Prepare the report and send it by email, or create a read-only link.</p>' +
+      renderSendCard(state.send) +
+      renderShareLinkCard(state.share) +
       '</div>';
   }
+
 
   function bindShare() {
     var view = el('view');
     if (!view) return;
+
+    var input = el('sendEmail');
+    if (input) {
+      input.onkeydown = function (ev) {
+        if (ev.key === 'Enter' || ev.keyCode === 13) {
+          ev.preventDefault();
+          sendAddEmail();
+        }
+      };
+    }
+    var time = el('sendTime');
+    if (time) {
+      time.onchange = function () { saveSendSettings(); };
+    }
+
     view.onclick = function (ev) {
-      var t = ev.target.closest ? ev.target.closest('button') : null;
+      var tgt = ev.target;
+      if (!tgt || !tgt.closest) return;
+
+      var pick = tgt.closest('[data-send-pick]');
+      if (pick) {
+        ev.preventDefault();
+        var key = pick.getAttribute('data-send-pick');
+        var picks = sendPickList();
+        picks[key] = !picks[key];
+        if (!picks.xlsx && !picks.pptx && !picks.pdf) { toast('Keep at least one file ticked', 'err'); return; }
+        state.sendPicks = picks;
+        state.sendSaved = false;
+        render();
+        api('sendSettings', { picks: picks }).then(function (data) {
+          state.send = data;
+          if (data && data.picks) state.sendPicks = data.picks;
+        }).catch(function (err) { toast(err.message || 'Could not save the choice', 'err'); });
+        return;
+      }
+
+      var dayBtn = tgt.closest('[data-send-day]');
+      if (dayBtn) {
+        state.sendDay = dayBtn.getAttribute('data-send-day') === 'prev' ? 'prev' : 'today';
+        render();
+        return;
+      }
+
+      var delBtn = tgt.closest('[data-send-del]');
+      if (delBtn) {
+        var addr = delBtn.getAttribute('data-send-del');
+        var list = ((state.send && state.send.recipients) || []).filter(function (e) { return e !== addr; });
+        saveSendRecipients(list);
+        return;
+      }
+
+      var t = tgt.closest('button');
       if (!t) return;
+
+      if (t.hasAttribute('data-send-add')) { sendAddEmail(); return; }
+
+      var mode = t.getAttribute('data-send-mode');
+      if (mode) {
+        api('sendSettings', { mode: mode }).then(function (data) {
+          state.send = data;
+          state.sendSaved = true;
+          render();
+          toast('Saved', 'ok');
+        }).catch(function (err) { toast(err.message || 'Could not save', 'err'); });
+        return;
+      }
+
+      if (t.hasAttribute('data-send-save')) {
+        var box = el('sendTime');
+        var payload = { mode: (state.send && state.send.mode) || 'daily', picks: sendPickList() };
+        if (box) payload.time = box.value || '06:00';
+        t.disabled = true;
+        api('sendSettings', payload).then(function (data) {
+          state.send = data;
+          if (data && data.picks) state.sendPicks = data.picks;
+          state.sendSaved = true;
+          render();
+          toast('Settings saved', 'ok');
+        }).catch(function (err) {
+          t.disabled = false;
+          toast(err.message || 'Could not save settings', 'err');
+        });
+        return;
+      }
+
+      if (t.hasAttribute('data-send-now')) {
+        if (state.sendBusy) return;
+        var day = state.sendDay === 'prev' ? 'prev' : 'today';
+        state.sendBusy = true;
+        state.sendSaved = false;
+        render();
+        toast('Building the files and sending…', 'ok');
+        api('sendNow', { picks: sendPickList(), day: day }).then(function (data) {
+          state.sendBusy = false;
+          state.send = null;
+          var files = (data.sent || []).map(function (f) { return f.name; }).join(', ');
+          toast('Sent to ' + ((data.to || []).join(', ')) + (files ? ' — ' + files : ''), 'ok');
+          return loadSend();
+        }).catch(function (err) {
+          state.sendBusy = false;
+          toast(err.message || 'Could not send', 'err');
+          render();
+        });
+        return;
+      }
+
       var mk = t.getAttribute('data-share-new');
       if (mk) {
         if (state.shareBusy) return;
@@ -8117,37 +8434,77 @@ body.share-public { background:#F2F6F4; }
         api('shareCreate', { dataset: mk }).then(function (data) {
           state.shareBusy = false;
           var url = shareUrl(data.link.token);
-          copyText(url).then(function () { toast('اللينك اتنسخ', 'ok'); }, function () {});
+          copyText(url).then(function () { toast('Link copied', 'ok'); }, function () {});
           return loadShare().then(function () {
             var box = el('shareJustMade');
             if (box) box.textContent = url;
           });
         }).catch(function (err) {
           state.shareBusy = false;
-          toast(err.message || 'مش قادر أعمل لينك', 'err');
+          toast(err.message || 'Could not create the link', 'err');
           render();
         });
         return;
       }
+
       var cp = t.getAttribute('data-share-copy');
       if (cp) {
-        copyText(shareUrl(cp)).then(function () { toast('اللينك اتنسخ', 'ok'); }, function () { toast('النسخ مش متاح', 'err'); });
+        copyText(shareUrl(cp)).then(function () { toast('Link copied', 'ok'); }, function () { toast('Copy is not available here', 'err'); });
         return;
       }
+
       var rv = t.getAttribute('data-share-revoke');
       if (rv) {
-        if (!window.confirm('اللينك ده هيقف حالًا ومش هيفتح تاني. تأكد؟')) return;
+        if (!window.confirm('This link stops working right away and cannot be opened again. Revoke it?')) return;
         t.disabled = true;
         api('shareRevoke', { share: rv }).then(function () {
-          toast('اللينك اتلغى', 'ok');
+          toast('Link revoked', 'ok');
           return loadShare();
         }).catch(function (err) {
           t.disabled = false;
-          toast(err.message || 'مش قادر ألغي اللينك', 'err');
+          toast(err.message || 'Could not revoke the link', 'err');
         });
       }
     };
   }
+
+  function sendAddEmail() {
+    var input = el('sendEmail');
+    if (!input) return;
+    var value = String(input.value || '').trim().toLowerCase();
+    if (!value) return;
+    if (!/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(value)) { toast('That email does not look right', 'err'); return; }
+    var list = ((state.send && state.send.recipients) || []).slice();
+    if (list.indexOf(value) >= 0) { input.value = ''; return; }
+    list.push(value);
+    input.value = '';
+    saveSendRecipients(list);
+  }
+
+  function saveSendRecipients(list) {
+    return api('sendRecipients', { recipients: list }).then(function (data) {
+      state.send = data;
+      if (data && data.picks) state.sendPicks = data.picks;
+      render();
+      toast('Saved', 'ok');
+    }).catch(function (err) {
+      toast(err.message || 'Could not save the address', 'err');
+    });
+  }
+
+  function saveSendSettings() {
+    var box = el('sendTime');
+    if (!box) return;
+    api('sendSettings', { time: box.value || '06:00', mode: (state.send && state.send.mode) || 'daily', picks: sendPickList() })
+      .then(function (data) {
+        state.send = data;
+        state.sendSaved = true;
+        render();
+        toast('Settings saved', 'ok');
+      })
+      .catch(function (err) { toast(err.message || 'Could not save settings', 'err'); });
+  }
+
 
   function publicTable(title, obj, keyLabel) {
     var keys = Object.keys(obj || {});
@@ -8223,7 +8580,7 @@ body.share-public { background:#F2F6F4; }
     else if (state.view === 'approvals') p = loadPending();
     else if (state.view === 'users') p = loadUsers();
     else if (state.view === 'comments') p = loadComments();
-    else if (state.view === 'share') p = loadShare();
+    else if (state.view === 'share') p = Promise.all([loadSend(), loadShare()]);
     else if (state.view === 'account') p = api('me').then(function (data) {
       if (data && data.user) { state.user = data.user; saveSession(); }
       if (state.view === 'account') render();
