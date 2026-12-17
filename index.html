@@ -1231,7 +1231,9 @@ tr.row-detail .rd span {
 .def-val.hot { border-color: #f9c2bd; background: #fef3f2; color: #b42318; }
 .def-comment { display: grid; gap: 4px; margin-top: 10px; }
 .def-comment > span { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-.def-comment input { width: 100%; padding: 10px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-family: inherit; font-size: 12.5px; }
+.def-comment input, .def-comment textarea { width: 100%; box-sizing: border-box; padding: 10px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-family: inherit; font-size: 12.5px; }
+.def-comment textarea { min-height: 68px; max-height: 220px; line-height: 1.6; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; background: transparent; color: inherit; }
+.def-comment textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 .def-savebar {
   position: fixed; inset-inline: 0; bottom: 0; background: rgba(255,255,255,.97);
   border-top: 1px solid var(--border); padding: 10px 14px 12px; display: flex; align-items: center; gap: 10px; z-index: 40;
@@ -1262,7 +1264,37 @@ tr.row-detail .rd span {
   font-weight: 700; font-size: 12.5px; border-radius: 11px; padding: 11px 14px;
 }
 .def-confirm { flex: 1; border: 0; border-radius: 11px; background: var(--brand); color: #fff; font-family: inherit; font-weight: 700; font-size: 13.5px; padding: 11px; }
-.def-hist-comment { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.def-hist-comment { font-size: 11.5px; color: var(--muted); margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* بحث «المرسل سابقًا» — فلترة بس */
+.hist-search { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.hist-search svg { width: 16px; height: 16px; flex: none; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; }
+.hist-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px; padding: 3px 0; color: inherit; }
+.hist-search input:focus { outline: none; }
+.hist-clear { border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 0 2px; cursor: pointer; }
+.hist-empty { margin-top: 12px; }
+
+/* صف عيوب منظم في «المرسل سابقًا» */
+.dhist-day { margin-top: 12px; }
+.dhist-row { border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; margin-top: 10px; background: var(--surface); }
+.dhist-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.dhist-line { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.dhist-meta { font-size: 11.5px; color: var(--muted); }
+.dhist-total { margin-inline-start: auto; text-align: center; line-height: 1.1; }
+.dhist-total b { display: block; font-size: 16px; color: var(--brand-strong); font-variant-numeric: tabular-nums; }
+.dhist-total span { font-size: 9px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.dhist-sec { margin-top: 9px; }
+.dhist-sec h5 { margin: 0 0 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--brand-strong); }
+.dhist-item { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+.dhist-item:last-child { border-bottom: 0; }
+.dhist-item b { font-variant-numeric: tabular-nums; }
+.dhist-none { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.dhist-cmt { margin-top: 10px; padding: 9px 10px; border-radius: 10px; background: var(--surface-2); }
+.dhist-cmt > span { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+.dhist-cmt p { margin: 0; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dhist-acts { display: flex; gap: 8px; margin-top: 10px; }
+.dhist-acts .btn { margin: 0; }
 
 /* شريط تابات جوه الشاشة (زي زرّين الدخول / حساب جديد) */
 .screen-tabs { display: flex; gap: 22px; margin: 0 0 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
@@ -1957,7 +1989,7 @@ tr.row-detail .rd span {
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.15';
+  var BUILD = '2.9.18';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2000,7 +2032,7 @@ tr.row-detail .rd span {
     chatBusy: false,
     chatPainted: false,
     unread: { chat: 0, support: 0 },
-    att: { rows: [], person: null, batches: [], loaded: false, busy: false, team: 'A', status: 'Unauthorized', comment: '', results: [], date: '', comments: [], picked: [], commentSource: '', scope: 'mine', editBatchId: '', searchQuery: '', searchCount: 0, searchNote: '' },
+    att: { rows: [], person: null, batches: [], loaded: false, busy: false, team: 'A', status: 'Unauthorized', comment: '', results: [], date: '', comments: [], picked: [], commentSource: '', scope: 'mine', editBatchId: '', searchQuery: '', searchCount: 0, searchNote: '', histQuery: '' },
     avatars: {},
     avatarTried: {},
     profileBusy: false,
@@ -4072,7 +4104,7 @@ tr.row-detail .rd span {
     }).join('');
     var comment = (open && open.comment)
       ? '<label class="def-comment"><span>Comment — reason (optional)</span>' +
-          '<input id="defComment" maxlength="500" value="' + esc(d.comment) + '" placeholder="Write the reason…"></label>'
+          '<textarea id="defComment" rows="3" maxlength="500" placeholder="Write the reason…">' + esc(d.comment) + '</textarea></label>'
       : '';
 
     var lineOpts = '<option value="">Select line…</option>' + C.DEFECT_LINES.map(function (l) {
@@ -4150,7 +4182,15 @@ tr.row-detail .rd span {
     var dt = el('defDate'); if (dt) dt.onchange = function () { d.date = dt.value; render(); };
     var tm = el('defTeam'); if (tm) tm.onchange = function () { d.team = tm.value; render(); };
     var ln = el('defLine'); if (ln) ln.onchange = function () { d.line = ln.value; render(); };
-    var cm = el('defComment'); if (cm) cm.oninput = function () { d.comment = cm.value; };
+    var cm = el('defComment');
+    if (cm) {
+      var defGrow = function () {
+        cm.style.height = 'auto';
+        cm.style.height = Math.min(Math.max(cm.scrollHeight + 2, 68), 220) + 'px';
+      };
+      cm.oninput = function () { d.comment = cm.value; defGrow(); };
+      defGrow();
+    }
     var rv = el('defReview'); if (rv) rv.onclick = function () { d.review = true; render(); };
     var sc = el('defScrim'); if (sc) sc.onclick = function () { d.review = false; render(); };
     var cp = el('defCopy'); if (cp) cp.onclick = function () { defCopy(); };
@@ -4199,6 +4239,62 @@ tr.row-detail .rd span {
   }
 
   /* بلوكات العيوب جوه «المرسل سابقًا» */
+  /* نص منظم لصف عيوب — نفس شكل نوته المراجعة قبل الحفظ */
+  function defectRowText(it) {
+    var lines = [];
+    lines.push(ddmmyyyy(it.date) + ' · Team ' + (it.team || '—') + ' · ' + (it.shift || '—'));
+    lines.push(it.line || '—');
+    C.DEFECT_SECTIONS.forEach(function (sec) {
+      sec.fields.forEach(function (f) {
+        var v = Number((it.counts || {})[f[0]] || 0) || 0;
+        if (v > 0) lines.push(sec.label + ' · ' + f[1] + ': ' + v);
+      });
+    });
+    if (it.comment) lines.push('Comment: ' + it.comment);
+    lines.push('');
+    lines.push('Total defects: ' + (Number(it.total) || 0));
+    return lines.join('\n');
+  }
+
+  function defectHay(it) {
+    var parts = [it.date || '', ddmmyyyy(it.date || ''), it.shift || '', it.line || '', it.team || '', it.comment || ''];
+    C.DEFECT_SECTIONS.forEach(function (sec) {
+      sec.fields.forEach(function (f) {
+        var v = Number((it.counts || {})[f[0]] || 0) || 0;
+        if (v > 0) parts.push(sec.label + ' ' + f[1] + ' ' + v);
+      });
+    });
+    return parts.join(' ').toLowerCase();
+  }
+
+  function defectDayText(key) {
+    return (state.att.defects || []).filter(function (it) {
+      return String(it.date || '') === String(key);
+    }).map(defectRowText).join('\n\n');
+  }
+
+  function copyDefectRow(id) {
+    var found = null;
+    (state.att.defects || []).forEach(function (it) { if (String(it.id) === String(id)) found = it; });
+    if (!found) { toast('مش لاقي الصف، حدّث الصفحة.', 'err'); return; }
+    copyText(defectRowText(found)).then(function () {
+      toast('تم النسخ', 'ok');
+    }).catch(function () {
+      toast('مش قادر أنسخ، جرّب تاني.', 'err');
+    });
+  }
+
+  function copyDefectDay(key) {
+    var text = defectDayText(key);
+    if (!text) return;
+    copyText(text).then(function () {
+      toast('تم نسخ اليوم', 'ok');
+    }).catch(function () {
+      toast('مش قادر أنسخ، جرّب تاني.', 'err');
+    });
+  }
+
+  /* كل صف: اللاينة والوردية والتوتال، وبعدها الأقسام كل واحد بسطوره، والتعليق لوحده */
   function defectsHistoryHtml() {
     var items = (state.att && state.att.defects) || [];
     if (!items.length) return '';
@@ -4211,24 +4307,78 @@ tr.row-detail .rd span {
     });
     return groups.map(function (g) {
       var rows = g.items.map(function (it) {
-        var parts = [];
-        C.DEFECT_SECTIONS.forEach(function (sec) {
-          sec.fields.forEach(function (f) {
+        var secs = C.DEFECT_SECTIONS.map(function (sec) {
+          var got = sec.fields.map(function (f) {
             var v = Number((it.counts || {})[f[0]] || 0) || 0;
-            if (v > 0) parts.push(f[1] + ': ' + v);
-          });
-        });
-        return '<tr><td data-label="Shift">' + esc(it.shift) + '</td>' +
-          '<td data-label="Line"><strong>' + esc(it.line) + '</strong></td>' +
-          '<td class="num" data-label="Total">' + (it.total || 0) + '</td>' +
-          '<td data-label="Detail">' + esc(parts.join(' · ') || '—') +
-            (it.comment ? '<div class="def-hist-comment">' + esc(it.comment) + '</div>' : '') + '</td></tr>';
+            if (!v) return '';
+            return '<div class="dhist-item"><span>' + esc(f[1]) + '</span><b>' + v + '</b></div>';
+          }).join('');
+          if (!got) return '';
+          return '<div class="dhist-sec"><h5>' + esc(sec.label) + '</h5>' + got + '</div>';
+        }).join('');
+        return '<article class="dhist-row" data-hay="' + esc(defectHay(it)) + '">' +
+          '<div class="dhist-top">' +
+            '<div class="dhist-line">' + esc(it.line || '—') + '</div>' +
+            '<div class="dhist-meta">' + esc(it.shift || '—') + (it.team ? ' · Team ' + esc(it.team) : '') + '</div>' +
+            '<div class="dhist-total"><b>' + (Number(it.total) || 0) + '</b><span>Total</span></div>' +
+          '</div>' +
+          (secs || '<div class="dhist-none">مفيش أرقام مسجلة.</div>') +
+          (it.comment ? '<div class="dhist-cmt"><span>Comment</span><p>' + esc(it.comment) + '</p></div>' : '') +
+          '<div class="dhist-acts">' +
+            '<button type="button" class="btn btn-sm" data-def-copy="' + esc(it.id || '') + '">نسخ</button>' +
+          '</div>' +
+        '</article>';
       }).join('');
-      return '<div class="card-head" style="padding:14px 18px 6px"><h2>عيوب اللاينات — ' + esc(ddmmyyyy(g.date)) + '</h2>' +
-          '<span class="badge badge-muted">' + g.items.length + '</span></div>' +
-        '<div class="card-body tight"><div class="table-wrap"><table class="data stack"><thead><tr>' +
-          '<th>Shift</th><th>Line</th><th>Total</th><th>Detail</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+      var dayTotal = g.items.reduce(function (n, it) { return n + (Number(it.total) || 0); }, 0);
+      return '<div class="dhist-day">' +
+        '<div class="day-head">' +
+          '<strong>' + esc(ddmmyyyy(g.date)) + '</strong>' +
+          '<span class="badge badge-muted">' + g.items.length + ' صف · ' + dayTotal + '</span>' +
+          '<div class="log-actions">' +
+            '<button type="button" class="btn btn-sm log-copy" data-def-day-copy="' + esc(g.date) + '">نسخ كل اليوم</button>' +
+          '</div>' +
+        '</div>' + rows +
+      '</div>';
     }).join('');
+  }
+
+  /* بحث «المرسل سابقًا»: فلترة بس، مفيش أي كتابة */
+  function histSearchBar(placeholder) {
+    var q = state.att.histQuery || '';
+    return '<div class="hist-search">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>' +
+        '<input id="histSearch" type="search" autocomplete="off" value="' + esc(q) + '" placeholder="' + esc(placeholder) + '">' +
+        '<button type="button" class="hist-clear" id="histClear" aria-label="مسح البحث"' + (q ? '' : ' hidden') + '>✕</button>' +
+      '</div>' +
+      '<div class="empty hist-empty" id="histEmpty" hidden><strong>مفيش نتايج</strong><span>جرّب كلمة تانية أو امسح البحث.</span></div>';
+  }
+
+  function applyHistFilter() {
+    var q = String(state.att.histQuery || '').trim().toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hay]'), function (n) {
+      if (!n.hasAttribute('data-hay-base')) n.setAttribute('data-hay-base', n.hidden ? '1' : '0');
+      var base = n.getAttribute('data-hay-base') === '1';
+      var hay = n.getAttribute('data-hay') || '';
+      n.hidden = base || (!!q && hay.indexOf(q) < 0);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.day-group, .log-block, .dhist-day'), function (g) {
+      g.hidden = !g.querySelector('[data-hay]:not([hidden])');
+    });
+    var empty = el('histEmpty');
+    if (empty) empty.hidden = !!document.querySelector('[data-hay]:not([hidden])');
+  }
+
+  function bindHistSearch() {
+    var inp = el('histSearch');
+    if (inp) inp.oninput = function () {
+      state.att.histQuery = inp.value;
+      var c = el('histClear');
+      if (c) c.hidden = !inp.value;
+      applyHistFilter();
+    };
+    var clr = el('histClear');
+    if (clr) clr.onclick = function () { state.att.histQuery = ''; render(); };
+    applyHistFilter();
   }
 
   /* شريط التابات جوه الشاشة: نفس شكل زرّين تسجيل الدخول / حساب جديد */
@@ -4247,7 +4397,16 @@ tr.row-detail .rd span {
         '<strong>مفيش عيوب مرسلة لسه</strong>' +
         '<span>أول ما تحفظ وردية من شاشة العيوب هتظهر هنا.</span></div></section>';
     }
-    return '<section class="card">' + defectsHistoryHtml() + '</section>';
+    return '<section class="card">' +
+      histSearchBar('ابحث بالتاريخ أو اللاينة أو الوردية أو التعليق') +
+      defectsHistoryHtml() + '</section>';
+  }
+
+  function attHay(it, b) {
+    var status = it.status || '';
+    return [it.date || '', ddmmyyyy(it.date || ''), it.name || '', it.employeeId || '', it.team || '',
+      status, (C.attStatusLabel ? C.attStatusLabel(status) : ''), it.position || '', it.comment || '',
+      (b && b.createdAt ? arStamp(b.createdAt) : '')].join(' ').toLowerCase();
   }
 
   function renderSubmitted() {
@@ -4288,30 +4447,31 @@ tr.row-detail .rd span {
       var login = '';
       var rows = (b.items || []).map(function (it, idx) {
         var loginId = it.submittedById || b.employeeId || '';
+        var hay = attHay(it, b);
         if (!narrow) {
-          return '<tr>' +
+          return '<tr data-hay="' + esc(hay) + '">' +
             '<td>' + esc(ddmmyyyy(it.date)) + '</td>' +
             '<td>' + esc(it.team) + '</td>' +
             '<td class="wrap">' + esc(it.name) + '</td>' +
             '<td>' + esc(it.employeeId) + '</td>' +
             '<td class="wrap">' + esc(it.position || '') + '</td>' +
             '<td>' + esc(it.status) + '</td>' +
-            '<td class="wrap">' + esc(it.comment || '') + '</td>' +
+            '<td class="wrap pre">' + esc(it.comment || '') + '</td>' +
           '</tr>';
         }
         var key = esc(b.id) + '-' + idx;
-        return '<tr class="row-main">' +
+        return '<tr class="row-main" data-hay="' + esc(hay) + '">' +
             '<td class="c-x"><button type="button" class="row-toggle" data-row-toggle="' + key + '" ' +
               'aria-expanded="false" aria-label="تفاصيل الصف">▾</button></td>' +
             '<td class="c-date">' + esc(ddmmyyyy(it.date)) + '</td>' +
             '<td class="c-name"><div class="nm">' + esc(it.name) + '</div>' +
               '<div class="nm-meta">' + esc(it.team) + '</div></td>' +
           '</tr>' +
-          '<tr class="row-detail" id="rowd-' + key + '" hidden><td colspan="3">' +
+          '<tr class="row-detail" id="rowd-' + key + '" data-hay="' + esc(hay) + '" hidden><td colspan="3">' +
             '<div class="rd"><span>ID</span> ' + esc(it.employeeId) + '</div>' +
             '<div class="rd"><span>Position</span> ' + esc(it.position || '—') + '</div>' +
             '<div class="rd"><span>Status</span> ' + esc(it.status || '—') + '</div>' +
-            '<div class="rd"><span>Comment</span> ' + esc(it.comment || '—') + '</div>' +
+            '<div class="rd pre"><span>Comment</span> ' + esc(it.comment || '—') + '</div>' +
           '</td></tr>';
       }).join('');
         return '<section class="card log-block">' +
@@ -4343,7 +4503,8 @@ tr.row-detail .rd span {
       '</div>';
     }).join('');
 
-    return '<section class="att-wrap">' + '<section class="card">' + head + '</section>' + blocks + '</section>';
+    var searchCard = '<section class="card">' + histSearchBar('ابحث بالتاريخ أو الاسم أو الحالة أو التعليق') + '</section>';
+    return '<section class="att-wrap">' + '<section class="card">' + head + '</section>' + searchCard + blocks + '</section>';
   }
 
   /* نص النسخ بالظبط زي الفورم القديم: سطر الوقت، وبعدين لكل صف
@@ -4545,6 +4706,13 @@ tr.row-detail .rd span {
     Array.prototype.forEach.call(document.querySelectorAll('[data-batch-edit]'), function (btn) {
       btn.onclick = function () { editBatch(btn.getAttribute('data-batch-edit')); };
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-def-copy]'), function (btn) {
+      btn.onclick = function () { copyDefectRow(btn.getAttribute('data-def-copy')); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-def-day-copy]'), function (btn) {
+      btn.onclick = function () { copyDefectDay(btn.getAttribute('data-def-day-copy')); };
+    });
+    bindHistSearch();
   }
 
   function findBatch(batchId) {
@@ -4641,7 +4809,7 @@ tr.row-detail .rd span {
       state.att.defects = (data && data.defects) || [];
       state.att.scope = (data && data.scope) || 'mine';
       state.att.loaded = true;
-      if (state.view === 'attendance' || state.view === 'submitted') render();
+      if (state.view === 'attendance' || state.view === 'submitted' || state.view === 'defectsHistory') render();
     }).catch(function (err) {
       if (err.code !== 'FORBIDDEN') toast(err.message, 'err');
     });
@@ -6662,7 +6830,7 @@ tr.row-detail .rd span {
       return;
     }
 
-    if (state.view === 'submitted') {
+    if (state.view === 'submitted' || state.view === 'defectsHistory') {
       bindHistory();
       return;
     }
