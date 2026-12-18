@@ -1648,6 +1648,29 @@ body.share-public { background:#F2F6F4; }
 [data-theme="dark"] .echip-x { background: #20252d; }
 [data-theme="dark"] .send-time input { background: #20252d; }
 
+/* شريط آخر تحديث (كاش المتصفح) */
+.stamp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.04);
+  font-size: 12px;
+  color: #55606b;
+}
+.stamp-bar .stamp-btn {
+  padding: 2px 10px;
+  font-size: 12px;
+  min-height: 0;
+}
+[data-theme="dark"] .stamp-bar {
+  background: rgba(255, 255, 255, 0.06);
+  color: #b8c2cc;
+}
+
 </style>
 </head>
 <body>
@@ -2350,7 +2373,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.64';
+  var BUILD = '2.9.67';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2369,6 +2392,86 @@ body.share-public { background:#F2F6F4; }
     att: 'qs.attendanceDraft.v1',
     notify: 'qs.notify.v1'
   };
+
+  /* ============================================================
+     كاش المتصفح: الصفحة تفتح من الكاش فورًا وبعدين تجيب الجديد
+     المفتاح فيه رقم النسخة، فأي Deploy جديد بيلغي الكاش القديم
+     ============================================================ */
+
+  var CACHE_PREFIX = 'qs.cache.' + BUILD + '.';
+
+  function cacheKey(name) {
+    return CACHE_PREFIX + (state.user ? state.user.employeeId : 'anon') + '.' + name;
+  }
+
+  function cacheGet(name) {
+    try {
+      var raw = localStorage.getItem(cacheKey(name));
+      if (!raw) return null;
+      var box = JSON.parse(raw);
+      if (!box || !box.at || box.data === undefined) return null;
+      return box;
+    } catch (e) { return null; }
+  }
+
+  function cacheSet(name, data) {
+    if (data === undefined) return;
+    var payload = JSON.stringify({ at: Date.now(), data: data });
+    try {
+      localStorage.setItem(cacheKey(name), payload);
+    } catch (e) {
+      /* المساحة اتملت: نفضّي الكاش كله ونجرب مرة واحدة بس */
+      cacheClearAll();
+      try { localStorage.setItem(cacheKey(name), payload); } catch (e2) { /* ignore */ }
+    }
+  }
+
+  function cacheClearAll() {
+    try {
+      var kill = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('qs.cache.') === 0) kill.push(k);
+      }
+      for (var j = 0; j < kill.length; j++) localStorage.removeItem(kill[j]);
+    } catch (e) { /* ignore */ }
+  }
+
+  /* بيمسح كاش أي نسخة قديمة من البرنامج */
+  function cacheCleanOld() {
+    try {
+      var kill = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('qs.cache.') === 0 && k.indexOf(CACHE_PREFIX) !== 0) kill.push(k);
+      }
+      for (var j = 0; j < kill.length; j++) localStorage.removeItem(kill[j]);
+    } catch (e) { /* ignore */ }
+  }
+
+  /* بينت من الكاش فورًا، وبعدين بيجيب الجديد ويحدّث الكاش */
+  function cached(action, payload, name, apply) {
+    var hit = cacheGet(name);
+    if (hit) {
+      try { apply(hit.data); state.dataAt = hit.at; } catch (e) { /* كاش مش متوافق */ }
+    }
+    return api(action, payload).then(function (data) {
+      apply(data);
+      state.dataAt = Date.now();
+      cacheSet(name, data);
+      return data;
+    });
+  }
+
+  var STAMP_VIEWS = { requests: 1, reqApprovals: 1, approvals: 1, users: 1, share: 1, attendance: 1, submitted: 1, defectsHistory: 1 };
+
+  function stampBar() {
+    if (!state.dataAt) return '';
+    var d = new Date(state.dataAt);
+    var pad = function (n) { return ('0' + n).slice(-2); };
+    return '<div class="stamp-bar"><span>آخر تحديث ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</span>' +
+      '<button type="button" class="btn btn-ghost stamp-btn" data-stamp-refresh>تحديث</button></div>';
+  }
 
   var POST_ACTIONS = {
     bootstrap: 1, signup: 1, login: 1, logout: 1, changePassword: 1,
@@ -2389,8 +2492,13 @@ body.share-public { background:#F2F6F4; }
     comments: [],
     share: null,
     shareBusy: false,
+    shareError: '',
+    shareRetried: false,
+    dataAt: 0,
     send: null,
     sendBusy: false,
+    sendError: '',
+    sendRetried: false,
     sendSaved: false,
     sendDay: 'today',
     sendPicks: { xlsx: true, pptx: true, pdf: true },
@@ -2709,6 +2817,19 @@ body.share-public { background:#F2F6F4; }
       url += (url.indexOf('?') >= 0 ? '&' : '?') + qs.join('&');
     }
 
+    /* مهلة: أي طلب بيقف من غير رد بيطلع خطأ بدل ما الشاشة تفضل على Loading */
+    var ms = options.timeout || (action === 'sendNow' ? 180000 : 25000);
+    var ctrl = null;
+    var timer = null;
+    if (typeof AbortController !== 'undefined') {
+      ctrl = new AbortController();
+      init.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { /* ignore */ } }, ms);
+    }
+    var clearTimer = function () {
+      if (timer) { clearTimeout(timer); timer = null; }
+    };
+
     return fetch(url, init).then(function (res) {
       return res.text().then(function (text) {
         var json;
@@ -2723,12 +2844,15 @@ body.share-public { background:#F2F6F4; }
         }
         return json.data;
       });
-    }, function () {
+    }, function (e) {
+      if (e && (e.name === 'AbortError' || e.code === 20)) {
+        throw new ApiError('TIMEOUT', 'السيرفر اتأخر في الرد.');
+      }
       throw new ApiError('NETWORK', 'مش قادر أوصل للسيرفر. اتأكد من النت ومن رابط الـ Web App.');
     }).catch(function (err) {
       if (err instanceof ApiError && err.code === 'UNAUTHORIZED') signOut(true);
       throw err;
-    });
+    }).then(function (v) { clearTimer(); return v; }, function (e) { clearTimer(); throw e; });
   }
 
   /* ============================================================
@@ -2744,6 +2868,7 @@ body.share-public { background:#F2F6F4; }
   function clearSession() {
     state.token = '';
     state.user = null;
+    cacheClearAll();
     try { localStorage.removeItem(STORE.session); } catch (e) { /* ignore */ }
   }
 
@@ -3149,6 +3274,14 @@ body.share-public { background:#F2F6F4; }
       if (tabs.length > 1) view.innerHTML = tabsStrip(tabs) + view.innerHTML;
     }
     bindView();
+    if (STAMP_VIEWS[state.view]) {
+      var bar = stampBar();
+      if (bar) {
+        view.insertAdjacentHTML('afterbegin', bar);
+        var stampBtn = view.querySelector('[data-stamp-refresh]');
+        if (stampBtn) stampBtn.onclick = function () { refreshViewData(); };
+      }
+    }
     document.body.classList.toggle('chat-mode', state.view === 'home' || state.view === 'support' || state.view === 'assistant');
     if (state.view === 'home') paintChat();
     if (state.view === 'support') paintSupport();
@@ -3188,7 +3321,7 @@ body.share-public { background:#F2F6F4; }
   }
 
   function loadComments() {
-    return api('comments').then(function (data) {
+    return cached('comments', null, 'comments', function (data) {
       state.comments = data.comments || [];
       var select = el('entryComment');
       if (select) {
@@ -3244,6 +3377,7 @@ body.share-public { background:#F2F6F4; }
       mergeMessages(data.messages || []);
       if ((data.deleted || []).length) saveChatCache(state.messages);
       state.messagesLoaded = true;
+      state.dataAt = Date.now();
       afterMessages();
       if (state.view === 'home') paintChat();
     }).catch(function (err) {
@@ -5118,7 +5252,7 @@ body.share-public { background:#F2F6F4; }
      الطلبات: طلبات التعديل، معلقة الأول
      ============================================================ */
   function loadRequests() {
-    return api('attendanceRequests').then(function (data) {
+    return cached('attendanceRequests', null, 'requests', function (data) {
       state.requests = (data && data.items) || [];
       state.requestsLoaded = true;
       if (state.view === 'requests') render();
@@ -5209,7 +5343,7 @@ body.share-public { background:#F2F6F4; }
 
   /* شاشة «قبول طلبات التعديل» — للموافقة بس */
   function loadApprovals() {
-    return api('attendanceApprovals').then(function (data) {
+    return cached('attendanceApprovals', null, 'approvals', function (data) {
       state.approvals = (data && data.items) || [];
       state.approvalsLoaded = true;
       if (state.view === 'reqApprovals') render();
@@ -5662,7 +5796,7 @@ body.share-public { background:#F2F6F4; }
   function loadAttendance() {
     loadAttDraft();
     if (!(state.att.rows || []).length) loadOldTable();
-    return api('attendanceMine').then(function (data) {
+    return cached('attendanceMine', null, 'attendanceMine', function (data) {
       state.att.batches = (data && data.batches) || [];
       state.att.defects = (data && data.defects) || [];
       state.att.scope = (data && data.scope) || 'mine';
@@ -6212,7 +6346,7 @@ body.share-public { background:#F2F6F4; }
 
   function loadSupport(silent) {
     if (C.isAdminRole(state.user.role)) return loadSupportAdmin(silent);
-    return api('mySupport').then(function (data) {
+    return cached('mySupport', null, 'mySupport', function (data) {
       state.support.thread = data.thread || null;
       state.support.messages = data.messages || [];
       state.support.loaded = true;
@@ -6224,7 +6358,7 @@ body.share-public { background:#F2F6F4; }
   }
 
   function loadSupportAdmin(silent) {
-    return api('supportThreads').then(function (data) {
+    return cached('supportThreads', null, 'supportThreads', function (data) {
       state.support.threads = data.threads || [];
       state.support.loaded = true;
       updateSupportBadge(data.unread || 0);
@@ -7347,7 +7481,7 @@ body.share-public { background:#F2F6F4; }
      ============================================================ */
 
   function loadPending() {
-    return api('pending').then(function (data) {
+    return cached('pending', null, 'pending', function (data) {
       state.pending = data.pending || [];
       state.pendingLoaded = true;
       updatePendingBadge();
@@ -7425,7 +7559,7 @@ body.share-public { background:#F2F6F4; }
      ============================================================ */
 
   function loadUsers() {
-    return api('users').then(function (data) {
+    return cached('users', null, 'users', function (data) {
       state.users = data.users || [];
       state.usersLoaded = true;
       if (state.view === 'users') render();
@@ -8152,19 +8286,62 @@ body.share-public { background:#F2F6F4; }
       ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   }
 
+  /* لو التحميل فشل: الشاشة بتقول الخطأ بالإنجليزي وبتدي زرار Retry،
+     ومحاولة تانية لوحدها بعد شوية لو المشكلة كانت نت بطيء. */
+  function shareRetryLater(which) {
+    var flag = which === 'send' ? 'sendRetried' : 'shareRetried';
+    if (state[flag]) return;
+    state[flag] = true;
+    setTimeout(function () {
+      if (state.view !== 'share') return;
+      if (which === 'send') loadSend().catch(function () {});
+      else loadShare().catch(function () {});
+    }, 3000);
+  }
+
+  function shareErrText(err) {
+    var code = err && err.code ? err.code : '';
+    if (code === 'NETWORK') return 'Could not reach the server. Check your connection.';
+    if (code === 'TIMEOUT') return 'The server took too long to answer.';
+    if (code === 'BAD_RESPONSE') return 'The server sent something unexpected. Try again.';
+    return (err && err.message) ? String(err.message) : 'Could not load this part.';
+  }
+
   function loadShare() {
-    return api('shareList').then(function (data) {
+    return cached('shareList', null, 'share', function (data) {
       state.share = data;
+      state.shareError = '';
+      state.shareRetried = false;
       if (state.view === 'share') render();
+    }).catch(function (err) {
+      state.shareError = shareErrText(err);
+      if (state.view === 'share') render();
+      shareRetryLater('share');
+      throw err;
     });
   }
 
   function loadSend() {
-    return api('sendState').then(function (data) {
+    return cached('sendState', null, 'send', function (data) {
       state.send = data;
+      state.sendError = '';
+      state.sendRetried = false;
       if (data && data.picks) state.sendPicks = data.picks;
       if (state.view === 'share') render();
+    }).catch(function (err) {
+      state.sendError = shareErrText(err);
+      if (state.view === 'share') render();
+      shareRetryLater('send');
+      throw err;
     });
+  }
+
+  function shareRetryCard(num, title, msg, which) {
+    return '<section class="send-card">' +
+      '<div class="send-head"><span class="send-num">' + num + '</span><div><h2>' + esc(title) + '</h2></div></div>' +
+      '<p class="send-empty">' + esc(msg) + '</p>' +
+      '<div class="send-actions"><button type="button" class="btn btn-primary" data-share-retry="' + which + '">Retry</button></div>' +
+      '</section>';
   }
 
   var SHARE_DESC_EN = {
@@ -8220,7 +8397,10 @@ body.share-public { background:#F2F6F4; }
   }
 
   function renderSendCard(s) {
-    if (!s) return '<section class="send-card"><p class="send-empty">Loading…</p></section>';
+    if (!s) {
+      if (state.sendError) return shareRetryCard('1', 'What to prepare', state.sendError, 'send');
+      return '<section class="send-card"><p class="send-empty">Loading…</p></section>';
+    }
     var day = state.sendDay || 'today';
     var busy = state.sendBusy ? ' disabled' : '';
     var last = s.lastSend
@@ -8269,7 +8449,10 @@ body.share-public { background:#F2F6F4; }
 
   function renderShareLinkCard(s) {
     var head = '<div class="send-head"><span class="send-num">5</span><div><h2>Read-only link</h2><small>Separate from sending. Create it whenever you want; it expires by itself after 30 days</small></div></div>';
-    if (!s) return '<section class="send-card">' + head + '<p class="send-empty">Loading…</p></section>';
+    if (!s) {
+      if (state.shareError) return shareRetryCard('5', 'Read-only link', state.shareError, 'share');
+      return '<section class="send-card">' + head + '<p class="send-empty">Loading…</p></section>';
+    }
     var links = (s.links || []).filter(function (l) { return l.live; });
     var dead = (s.links || []).filter(function (l) { return !l.live; });
     var cards = (s.datasets || []).map(function (d) {
@@ -8338,6 +8521,18 @@ body.share-public { background:#F2F6F4; }
     view.onclick = function (ev) {
       var tgt = ev.target;
       if (!tgt || !tgt.closest) return;
+
+      var retryBtn = tgt.closest('[data-share-retry]');
+      if (retryBtn) {
+        ev.preventDefault();
+        var which = retryBtn.getAttribute('data-share-retry');
+        state.sendRetried = false;
+        state.shareRetried = false;
+        if (which === 'send') { state.sendError = ''; loadSend().catch(function () {}); }
+        else { state.shareError = ''; loadShare().catch(function () {}); }
+        render();
+        return;
+      }
 
       var pick = tgt.closest('[data-send-pick]');
       if (pick) {
@@ -8580,7 +8775,7 @@ body.share-public { background:#F2F6F4; }
     else if (state.view === 'approvals') p = loadPending();
     else if (state.view === 'users') p = loadUsers();
     else if (state.view === 'comments') p = loadComments();
-    else if (state.view === 'share') p = Promise.all([loadSend(), loadShare()]);
+    else if (state.view === 'share') p = Promise.all([loadSend().catch(function () {}), loadShare().catch(function () {})]);
     else if (state.view === 'account') p = api('me').then(function (data) {
       if (data && data.user) { state.user = data.user; saveSession(); }
       if (state.view === 'account') render();
@@ -8777,6 +8972,7 @@ body.share-public { background:#F2F6F4; }
     ptrInit();
 
     var hadSession = loadSession();
+    cacheCleanOld();
 
     if (!hadSession) {
       el('authScreen').hidden = false;
