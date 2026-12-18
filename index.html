@@ -2418,7 +2418,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.75';
+  var BUILD = '2.9.76';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -5722,6 +5722,14 @@ body.share-public { background:#F2F6F4; }
   }
 
   function bindRequests() {
+    /* تابات الشاشة: قبول الطلبات / العمليات السابقة */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-req-tab]'), function (btn) {
+      btn.onclick = function (ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        state.reqTab = btn.getAttribute('data-req-tab') === 'history' ? 'history' : 'pending';
+        render();
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-req-ok]'), function (btn) {
       btn.onclick = function () { openRequestEditor(btn.getAttribute('data-req-ok'), 'approve'); };
     });
@@ -8616,14 +8624,6 @@ body.share-public { background:#F2F6F4; }
     view.onclick = function (ev) {
       var tgt = ev.target;
       if (!tgt || !tgt.closest) return;
-
-      var reqTab = tgt.closest('[data-req-tab]');
-      if (reqTab) {
-        ev.preventDefault();
-        state.reqTab = reqTab.getAttribute('data-req-tab') === 'history' ? 'history' : 'pending';
-        render();
-        return;
-      }
 
       var retryBtn = tgt.closest('[data-share-retry]');
       if (retryBtn) {
