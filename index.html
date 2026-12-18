@@ -1698,6 +1698,24 @@ body.share-public { background:#F2F6F4; }
 .send-sync .stamp-btn { margin-inline-start: 6px; padding: 2px 10px; font-size: 12px; min-height: 0; }
 [data-theme="dark"] .send-sync { color: #b8c2cc; }
 
+/* تابات صفحة القبول + سطر العملية اللي حصلت */
+.req-tabs { margin: 0 0 10px; }
+.req-done {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #e8f6ee;
+  border: 1px solid #a8d8b9;
+  color: #14532d;
+  font-size: 13px;
+  font-weight: 600;
+}
+[data-theme="dark"] .req-done {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: #a7f3d0;
+}
+
 </style>
 </head>
 <body>
@@ -2400,7 +2418,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.74';
+  var BUILD = '2.9.75';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2490,7 +2508,7 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  var STAMP_VIEWS = { requests: 1, reqApprovals: 1, reqHistory: 1, approvals: 1, users: 1, share: 1, attendance: 1, submitted: 1, defectsHistory: 1 };
+  var STAMP_VIEWS = { requests: 1, reqApprovals: 1, approvals: 1, users: 1, share: 1, attendance: 1, submitted: 1, defectsHistory: 1 };
 
   function stampBar() {
     if (!state.dataAt) return '';
@@ -2532,6 +2550,7 @@ body.share-public { background:#F2F6F4; }
     sendPicks: { xlsx: true, pptx: true, pdf: true },
     requests: [],
     approvals: [],
+    reqTab: 'pending',
     empQuery: '',
     empResult: null,
     empBusy: false,
@@ -3211,7 +3230,6 @@ body.share-public { background:#F2F6F4; }
     defectsHistory: ['سجل عيوب اللاينات', 'العيوب اللي إرسالها، الأحدث الأول'],
     requests: ['حالة طلب التعديل', 'طلباتك وحالة كل طلب'],
     reqApprovals: ['قبول طلبات التعديل', 'كل الطلبات: وافق أو ارفض'],
-    reqHistory: ['العمليات السابقة', 'الطلبات اللي اتحسمت: مين وافق وامتى'],
     empSearch: ['بحث عن موظف', 'كل اللي اتسجل على الموظف — قراءة بس'],
     report: ['تقرير العيوب', 'املأ التقرير وأرسله'],
     mine: ['المرسل سابقًا', 'التقارير اللي إنت أرسلتها'],
@@ -3261,7 +3279,6 @@ body.share-public { background:#F2F6F4; }
     if (view === 'defectsHistory') loadAttendance();
     if (view === 'requests') loadRequests();
     if (view === 'reqApprovals') loadApprovals();
-    if (view === 'reqHistory') loadApprovals();
     if (view === 'empSearch') warmEmpSearch();
   }
 
@@ -3297,7 +3314,6 @@ body.share-public { background:#F2F6F4; }
     else if (state.view === 'defectsHistory') view.innerHTML = renderDefectsHistory();
     else if (state.view === 'requests') view.innerHTML = renderRequests();
     else if (state.view === 'reqApprovals') view.innerHTML = renderReqApprovals();
-    else if (state.view === 'reqHistory') view.innerHTML = renderReqHistory();
     else if (state.view === 'empSearch') view.innerHTML = renderEmpSearch();
     var grp = C.groupOf(state.view);
     if (grp) {
@@ -5322,7 +5338,21 @@ body.share-public { background:#F2F6F4; }
   }
 
   /* كارت الطلب — بيستخدمه تاب الطلبات (قراءة) وشاشة القبول (بقرارات) */
-  function requestCard(r, withActions) {
+  /* نص العملية اللي حصلت فعلاً: قبول / رفض / تعديل من حالة لحالة */
+  function decidedOpText(r) {
+    var st = requestStateOf(r);
+    if (st === 'rejected') return 'تم الرفض';
+    if (st !== 'approved') return '';
+    var before = r.oldStatus || '';
+    var after = r.newStatus || '';
+    if (!before) return 'تم القبول — إضافة سجل جديد' + (after ? ' (' + C.attStatusLabel(after) + ')' : '');
+    if (before !== after) {
+      return 'تم التعديل من ' + C.attStatusLabel(before) + ' إلى ' + C.attStatusLabel(after);
+    }
+    return 'تم القبول';
+  }
+
+  function requestCard(r, withActions, opText) {
     var isLeave = LEAVE_STATUSES.indexOf(r.newStatus) >= 0;
     var st = requestStateOf(r);
     var pending = st === 'pending';
@@ -5341,7 +5371,8 @@ body.share-public { background:#F2F6F4; }
         '</div>' +
       '</div>' +
       '<div class="req-body">' +
-        (r.reason && requestStateOf(r) === 'pending' ? '<div class="req-why">محتاج موافقة: ' + esc(r.reason) + '</div>' : '') +
+        (opText ? '<div class="req-done">' + esc(opText) + '</div>' : '') +
+        (!opText && r.reason && requestStateOf(r) === 'pending' ? '<div class="req-why">محتاج موافقة: ' + esc(r.reason) + '</div>' : '') +
         '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || 'مفيش تسجيل سابق') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
         '<div class="req-line"><span>إلى</span> ' + esc(r.newStatus || '—') + ' <em>' + esc(r.newComment || '') + '</em></div>' +
         '<div class="req-meta">' +
@@ -5382,50 +5413,37 @@ body.share-public { background:#F2F6F4; }
   }
 
 
-  /* العمليات السابقة: الطلبات اللي اتحسمت — مين قرر وامتى */
-  function renderReqHistory() {
-    if (!state.approvalsLoaded) return loadingBlock('جاري تحميل العمليات السابقة…');
-    var items = (state.approvals || []).filter(function (r) {
-      var st = requestStateOf(r);
-      return st === 'approved' || st === 'rejected';
-    });
-    items.sort(function (a, b) {
+  function renderReqApprovals() {
+    if (!state.approvalsLoaded) return loadingBlock('جاري تحميل الطلبات…');
+    var items = state.approvals || [];
+    var tab = state.reqTab === 'history' ? 'history' : 'pending';
+    var pending = items.filter(function (r) { return requestStateOf(r) === 'pending'; });
+    var decided = items.filter(function (r) { return requestStateOf(r) !== 'pending'; });
+    decided.sort(function (a, b) {
       var x = String(a.decidedAt || a.requestedAt || '');
       var y = String(b.decidedAt || b.requestedAt || '');
       if (x === y) return 0;
       return x < y ? 1 : -1;
     });
-    var head = '<div class="card-head"><h2>العمليات السابقة</h2>' +
-      '<span class="badge badge-muted">' + items.length + '</span>' +
-      '<div class="spacer"></div>' +
-      '<button type="button" class="btn btn-sm btn-ghost" data-req-history-back>رجوع للطلبات</button>' +
+    var tabs = '<div class="segmented req-tabs">' +
+      '<button type="button" data-req-tab="pending" class="' + (tab === 'pending' ? 'is-active' : '') + '">قبول الطلبات (' + pending.length + ')</button>' +
+      '<button type="button" data-req-tab="history" class="' + (tab === 'history' ? 'is-active' : '') + '">العمليات السابقة (' + decided.length + ')</button>' +
     '</div>';
-    if (!items.length) {
-      return '<section class="att-wrap"><section class="card">' + head +
-        '<div class="empty"><strong>مفيش عمليات سابقة</strong><span>أي طلب يتحسم هيظهر هنا بمن قرره وامتى.</span></div>' +
-      '</section></section>';
-    }
-    var cards = items.map(function (r) { return requestCard(r, false); }).join('');
-    return '<section class="att-wrap"><section class="card">' + head + '</section>' + cards + '</section>';
-  }
-
-  function renderReqApprovals() {
-    if (!state.approvalsLoaded) return loadingBlock('جاري تحميل الطلبات…');
-    var items = state.approvals || [];
-    var pendingCount = items.filter(function (r) { return requestStateOf(r) === 'pending'; }).length;
-    var head = '<div class="card-head"><h2>قبول طلبات التعديل</h2>' +
-      '<span class="badge badge-muted">' + items.length + '</span>' +
-      (pendingCount ? '<span class="badge badge-info">' + pendingCount + ' معلّق</span>' : '') +
+    var head = '<div class="card-head"><h2>' + (tab === 'pending' ? 'قبول الطلبات' : 'العمليات السابقة') + '</h2>' +
+      '<span class="badge badge-muted">' + (tab === 'pending' ? pending.length : decided.length) + '</span>' +
       '<div class="spacer"></div>' +
-      '<button type="button" class="btn btn-sm btn-ghost" data-req-history>العمليات السابقة</button>' +
     '</div>';
-    if (!items.length) {
-      return '<section class="card">' + head +
-        '<div class="empty"><strong>مفيش طلبات</strong><span>أي تعديل على دفعة اتبعتت هيظهر هنا للموافقة أو الرفض.</span></div>' +
-      '</section>';
+    var body;
+    if (tab === 'pending') {
+      body = pending.length
+        ? pending.map(function (r) { return requestCard(r, true); }).join('')
+        : '<section class="card"><div class="empty"><strong>مفيش طلبات مستنية قرار</strong><span>أي تعديل على دفعة اتبعتت هيظهر هنا للموافقة أو الرفض.</span></div></section>';
+    } else {
+      body = decided.length
+        ? decided.map(function (r) { return requestCard(r, false, decidedOpText(r)); }).join('')
+        : '<section class="card"><div class="empty"><strong>مفيش عمليات سابقة</strong><span>أي طلب يتحسم هيظهر هنا بمن قرره وامتى.</span></div></section>';
     }
-    var cards = items.map(function (r) { return requestCard(r, true); }).join('');
-    return '<section class="att-wrap"><section class="card">' + head + '</section>' + cards + '</section>';
+    return '<section class="att-wrap">' + tabs + '<section class="card">' + head + '</section>' + body + '</section>';
   }
 
   /* ============================================================
@@ -8599,8 +8617,13 @@ body.share-public { background:#F2F6F4; }
       var tgt = ev.target;
       if (!tgt || !tgt.closest) return;
 
-      if (tgt.closest('[data-req-history]')) { ev.preventDefault(); go('reqHistory'); return; }
-      if (tgt.closest('[data-req-history-back]')) { ev.preventDefault(); go('reqApprovals'); return; }
+      var reqTab = tgt.closest('[data-req-tab]');
+      if (reqTab) {
+        ev.preventDefault();
+        state.reqTab = reqTab.getAttribute('data-req-tab') === 'history' ? 'history' : 'pending';
+        render();
+        return;
+      }
 
       var retryBtn = tgt.closest('[data-share-retry]');
       if (retryBtn) {
