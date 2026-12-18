@@ -2391,7 +2391,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.70';
+  var BUILD = '2.9.71';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -8393,7 +8393,7 @@ body.share-public { background:#F2F6F4; }
 
   function sendPickCards() {
     var defs = [
-      { key: 'xlsx', tag: '.xlsx', cls: 'x', title: 'Attendance sheet', hint: 'Excel file with the same numbers as the report: attendance, absence, leave and delay.' },
+      { key: 'xlsx', tag: '.xlsx', cls: 'x', title: 'Attendance sheet', hint: 'The full data sheet: every attendance record from the 6am sheet, all dates, one sheet.' },
       { key: 'pptx', tag: '.pptx', cls: 'p', title: 'Presentation', hint: 'PowerPoint with one slide per pack page: same titles, same numbers, same wording.' },
       { key: 'pdf', tag: '.pdf', cls: 'd', title: 'PDF', hint: 'The same 13-page pack as a PDF, ready to print and forward like the automated one.' }
     ];
