@@ -1740,6 +1740,8 @@ body.share-public { background:#F2F6F4; }
 .att-warn strong { font-size: 13px; color: #b45309; }
 .att-warn .btn { justify-self: start; }
 
+.stamp-off { font-size: 11px; color: #b45309; margin: 0 8px; }
+
 </style>
 </head>
 <body>
@@ -2456,7 +2458,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.78';
+  var BUILD = '2.9.79';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2532,17 +2534,54 @@ body.share-public { background:#F2F6F4; }
     } catch (e) { /* ignore */ }
   }
 
-  /* بينت من الكاش فورًا، وبعدين بيجيب الجديد ويحدّث الكاش */
-  function cached(action, payload, name, apply) {
+  /* دمج قوايم بالـ id: الجديد بيتضاف، الموجود بيتحدّث، ومفيش حاجة بتتمسح */
+  function mergeByIdList(prev, next) {
+    var out = (prev || []).slice();
+    var idx = {};
+    for (var i = 0; i < out.length; i++) if (out[i] && out[i].id !== undefined) idx[String(out[i].id)] = i;
+    (next || []).forEach(function (it) {
+      if (!it || it.id === undefined || it.id === null) { out.push(it); return; }
+      var k = String(it.id);
+      if (idx[k] === undefined) { idx[k] = out.length; out.push(it); }
+      else out[idx[k]] = it;
+    });
+    return out;
+  }
+
+  function sameData(a, b) {
+    try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; }
+  }
+
+  /* بينت من الكاش فورًا، وبعدين بيجيب الجديد ويحدّث الكاش.
+     لو الجديد مفيش فيه أي تغيير: مفيش إعادة رسم (يعني مفيش رعشة).
+     لو النت وقع: بنفضل على الكاش وبنقول إننا أوفلاين. */
+  function cached(action, payload, name, apply, opts) {
+    opts = opts || {};
     var hit = cacheGet(name);
     if (hit) {
-      try { apply(hit.data); state.dataAt = hit.at; } catch (e) { /* كاش مش متوافق */ }
+      try { apply(hit.data); state.dataAt = hit.at; state.fromCache = true; } catch (e) { /* كاش مش متوافق */ }
     }
     return api(action, payload).then(function (data) {
-      apply(data);
-      state.dataAt = Date.now();
-      cacheSet(name, data);
-      return data;
+      var merged = opts.merge ? opts.merge(hit ? hit.data : null, data) : data;
+      state.offline = false;
+      state.fromCache = false;
+      if (!hit || !sameData(merged, hit.data)) {
+        apply(merged);
+        state.dataAt = Date.now();
+        cacheSet(name, merged);
+      } else if (opts.afterSame) {
+        opts.afterSame();
+      }
+      return merged;
+    }).catch(function (err) {
+      if (hit) {
+        /* عندنا نسخة محفوظة: نعرضها ونقول أوفلاين بدل ما نفضل ندور */
+        state.offline = true;
+        if (opts.offlineRender) opts.offlineRender();
+        return hit.data;
+      }
+      state.offline = true;
+      throw err;
     });
   }
 
@@ -2553,6 +2592,7 @@ body.share-public { background:#F2F6F4; }
     var d = new Date(state.dataAt);
     var pad = function (n) { return ('0' + n).slice(-2); };
     return '<div class="stamp-bar"><span>آخر تحديث ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</span>' +
+      (state.offline ? '<span class="stamp-off">أوفلاين — آخر نسخة محفوظة</span>' : '') +
       '<button type="button" class="btn btn-ghost stamp-btn" data-stamp-refresh>تحديث</button></div>';
   }
 
@@ -2631,6 +2671,8 @@ body.share-public { background:#F2F6F4; }
     openPermMenu: null,
     signupPerson: null,
     signupPhoto: null,
+    offline: false,
+    fromCache: false,
     signupSeq: 0,
     filters: { from: '', to: '', team: '', type: '', q: '' },
     busy: false
@@ -2930,6 +2972,7 @@ body.share-public { background:#F2F6F4; }
         } catch (err) {
           throw new ApiError('BAD_RESPONSE', 'رد غير متوقع من السيرفر. تأكد إن الـ Deploy اتعمل من جديد (New version).');
         }
+        if (json && json.ok === true) state.offline = false;
         if (!json || json.ok !== true) {
           var e = json && json.error ? json.error : { code: 'ERROR', message: 'حصل خطأ.' };
           throw new ApiError(e.code, e.message);
@@ -3132,6 +3175,27 @@ body.share-public { background:#F2F6F4; }
       if (seq !== state.signupSeq) return;
       setSignupHint(err.message, true);
     });
+  }
+
+  /* نسخة الصفحات: تخزين الصفحة نفسها في المتصفح عشان تفتح حتى لو النت واقع */
+  function registerShell() {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:') return;
+      if (location.hostname.indexOf('github.io') < 0) return;
+      navigator.serviceWorker.register('sw.js').catch(function () { /* مش حرج */ });
+    } catch (e) { /* مش حرج */ }
+  }
+
+  function watchNetwork() {
+    try {
+      window.addEventListener('offline', function () { state.offline = true; if (state.user) render(); });
+      window.addEventListener('online', function () {
+        state.offline = false;
+        if (state.user && state.view === 'attendance') startAttendanceView(true);
+        else if (state.user) render();
+      });
+    } catch (e) { /* مش حرج */ }
   }
 
   function refreshPing() {
@@ -5418,6 +5482,11 @@ body.share-public { background:#F2F6F4; }
       state.requests = (data && data.items) || [];
       state.requestsLoaded = true;
       if (state.view === 'requests') render();
+    }, {
+      merge: function (prev, next) {
+        return { items: mergeByIdList(prev && prev.items, next && next.items) };
+      },
+      offlineRender: function () { if (state.view === 'requests') render(); }
     }).catch(function (err) { toast(err.message, 'err'); });
   }
 
@@ -5531,6 +5600,11 @@ body.share-public { background:#F2F6F4; }
       state.approvals = (data && data.items) || [];
       state.approvalsLoaded = true;
       if (state.view === 'reqApprovals') render();
+    }, {
+      merge: function (prev, next) {
+        return { items: mergeByIdList(prev && prev.items, next && next.items) };
+      },
+      offlineRender: function () { if (state.view === 'reqApprovals') render(); }
     }).catch(function (err) { toast(err.message, 'err'); });
   }
 
@@ -5940,14 +6014,19 @@ body.share-public { background:#F2F6F4; }
 
   /* التعليقات من تاب Comments بتاعنا (نسخة من شيت الساعة ٦) */
   function loadAttComments(silent) {
+    var hit = cacheGet('attComments');
+    if (hit && hit.data && hit.data.length) state.att.comments = hit.data.slice();
     return api('attendanceComments').then(function (data) {
       var list = (data && data.items) || [];
-      state.att.comments = list.map(function (it) {
+      var mapped = list.map(function (it) {
         if (typeof it === 'string') return { text: it, source: 'app' };
         return { text: String(it.text || ''), source: it.source || 'app' };
       });
+      var changed = !sameData(mapped, state.att.comments);
+      state.att.comments = mapped;
       state.att.commentSource = '';
-      if (silent) return;
+      if (mapped.length) cacheSet('attComments', mapped);
+      if (silent || !changed) return;
       if (state.view === 'attendance') render();
     }).catch(function () { /* القايمة مش حرجة */ });
   }
@@ -5963,7 +6042,9 @@ body.share-public { background:#F2F6F4; }
       return Promise.resolve(cached);
     }
     return api('hr').then(function (data) {
-      var list = (data && data.employees) || [];
+      var fresh = (data && data.employees) || [];
+      /* دمج: مفيش موظف بيختفي لو الرد جه ناقص */
+      var list = mergeByIdList(cached instanceof Array ? cached : [], fresh);
       state.hr = list;
       state.hrLoaded = true;
       try { localStorage.setItem(OLD_HR_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
@@ -6037,6 +6118,19 @@ body.share-public { background:#F2F6F4; }
       state.att.loaded = true;
       state.attLoadError = '';
       if (state.view === 'attendance' || state.view === 'submitted' || state.view === 'defectsHistory') render();
+    }, {
+      merge: function (prev, next) {
+        return {
+          batches: mergeByIdList(prev && prev.batches, next && next.batches),
+          defects: mergeByIdList(prev && prev.defects, next && next.defects),
+          scope: (next && next.scope) || (prev && prev.scope) || 'mine'
+        };
+      },
+      offlineRender: function () {
+        state.att.loaded = true;
+        state.attLoadError = 'النت واقع — بتشوف آخر نسخة محفوظة على الموبايل.';
+        if (state.view === 'attendance') render();
+      }
     }).catch(function (err) {
       state.attLoadError = (err && err.message) || 'مش قادر أجيب بيانات الحضور.';
       if (state.view === 'attendance') render();
@@ -9264,6 +9358,8 @@ body.share-public { background:#F2F6F4; }
     wireAuth();
     wireShell();
     ptrInit();
+    registerShell();
+    watchNetwork();
 
     var hadSession = loadSession();
     cacheCleanOld();
