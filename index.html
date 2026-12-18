@@ -1716,6 +1716,21 @@ body.share-public { background:#F2F6F4; }
   color: #a7f3d0;
 }
 
+/* ===================== صورة التسجيل + سطر من قرر الطلب ===================== */
+.su-photo { display: flex; align-items: center; gap: 12px; padding: 12px 0 4px; }
+.su-photo-btn {
+  width: 64px; height: 64px; border-radius: 50%; flex: none; padding: 0; overflow: hidden;
+  border: 1px dashed var(--border); background: var(--brand-soft); color: var(--brand-strong);
+  display: grid; place-items: center; cursor: pointer; font: inherit;
+}
+.su-photo-btn.has-img { border-style: solid; }
+.su-photo-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.su-photo-face { font-size: 26px; font-weight: 700; line-height: 1; }
+.su-photo-side { display: grid; gap: 4px; min-width: 0; }
+.su-photo-title { font-size: 13px; font-weight: 600; }
+.su-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.req-approver { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted, #6b7280); }
+
 </style>
 </head>
 <body>
@@ -1778,6 +1793,20 @@ body.share-public { background:#F2F6F4; }
           <input id="suName" readonly required>
         </label>
         <p class="form-hint" id="suHint" hidden></p>
+        <div class="su-photo">
+          <button type="button" class="su-photo-btn" id="suPhotoBtn" aria-label="اختار صورة شخصية">
+            <span class="su-photo-face">+</span>
+          </button>
+          <div class="su-photo-side">
+            <span class="su-photo-title">صورة شخصية (اختياري)</span>
+            <span class="form-hint" id="suPhotoHint">من الكاميرا أو من الصور، وبتتصغّر لوحدها قبل الإرسال.</span>
+            <div class="su-photo-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="suPhotoPick">اختار صورة</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="suPhotoClear" hidden>امسحها</button>
+            </div>
+          </div>
+          <input type="file" id="suPhotoInput" accept="image/*" hidden>
+        </div>
         <div class="field-row">
           <label class="field">
             <span>كلمة المرور</span>
@@ -2418,7 +2447,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.76';
+  var BUILD = '2.9.77';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2592,6 +2621,7 @@ body.share-public { background:#F2F6F4; }
     assistant: { thread: null, messages: [], loaded: false, painted: false },
     openPermMenu: null,
     signupPerson: null,
+    signupPhoto: null,
     signupSeq: 0,
     filters: { from: '', to: '', team: '', type: '', q: '' },
     busy: false
@@ -2649,6 +2679,12 @@ body.share-public { background:#F2F6F4; }
       return { name: state.user.name || '', position: '', team: '' };
     }
     return null;
+  }
+
+  /* اسم صاحب الصورة: من HR أو المستخدمين أو الشات، وإلا الـ ID زي ما هو */
+  function personName(employeeId) {
+    var p = personById(employeeId);
+    return (p && p.name) || String(employeeId || '');
   }
 
   function profilePhotoHtml(employeeId, name) {
@@ -3006,8 +3042,52 @@ body.share-public { background:#F2F6F4; }
     if (el('suName')) el('suName').value = '';
     if (el('suPass')) el('suPass').value = '';
     if (el('suPass2')) el('suPass2').value = '';
+    setSignupPhoto(null);
     setSignupHint('');
     if (el('signupBtn')) el('signupBtn').disabled = true;
+  }
+
+  /* ---------- صورة التسجيل: اختيار من الكاميرا أو الصور + معاينة ---------- */
+  var SU_PHOTO_HINT = 'من الكاميرا أو من الصور، وبتتصغّر لوحدها قبل الإرسال.';
+
+  function setSignupPhoto(shot) {
+    state.signupPhoto = shot || null;
+    var btn = el('suPhotoBtn');
+    var clear = el('suPhotoClear');
+    var hint = el('suPhotoHint');
+    if (!btn) return;
+    if (shot && shot.preview) {
+      btn.innerHTML = '<img src="' + shot.preview + '" alt="">';
+      btn.classList.add('has-img');
+      if (clear) clear.hidden = false;
+      if (hint) hint.textContent = 'الصورة هتظهر جنب اسمك في الشات والطلبات.';
+    } else {
+      btn.innerHTML = '<span class="su-photo-face">+</span>';
+      btn.classList.remove('has-img');
+      if (clear) clear.hidden = true;
+      if (hint) hint.textContent = SU_PHOTO_HINT;
+    }
+  }
+
+  function pickSignupPhoto() {
+    var input = el('suPhotoInput');
+    if (input) input.click();
+  }
+
+  function onSignupPhotoChosen(ev) {
+    var input = (ev && ev.target) || el('suPhotoInput');
+    var file = input && input.files && input.files[0];
+    if (!file) return;
+    var hint = el('suPhotoHint');
+    if (hint) hint.textContent = 'جاري تجهيز الصورة…';
+    squarePhoto(file, 256).then(function (shot) {
+      setSignupPhoto({ data: shot.data, mime: shot.mime, preview: 'data:' + shot.mime + ';base64,' + shot.data });
+    }).catch(function (err) {
+      setSignupPhoto(null);
+      if (hint) hint.textContent = (err && err.message) || 'مش قادر أقرا الصورة.';
+    }).then(function () {
+      if (input) input.value = '';
+    });
   }
 
   function setSignupHint(text, bad) {
@@ -3107,7 +3187,11 @@ body.share-public { background:#F2F6F4; }
     var btn = el('signupBtn');
     btn.disabled = true;
     btn.textContent = 'جاري الإرسال…';
-    api('signup', { employeeId: employeeId, password: password }, { publicCall: true })
+    var payload = { employeeId: employeeId, password: password };
+    if (state.signupPhoto && state.signupPhoto.data) {
+      payload.photo = { data: state.signupPhoto.data, mime: state.signupPhoto.mime || 'image/jpeg' };
+    }
+    api('signup', payload, { publicCall: true })
       .then(function () {
         el('loginForm').hidden = true;
         el('signupForm').hidden = true;
@@ -3965,10 +4049,10 @@ body.share-public { background:#F2F6F4; }
   }
 
   /* قص مربع في النص + تصغير، وبعدين base64 */
-  function squarePhoto(file) {
+  function squarePhoto(file, maxSide) {
     return new Promise(function (resolve, reject) {
       if (!file) { reject(new Error('مفيش صورة.')); return; }
-      if (file.size > 2 * 1024 * 1024) { reject(new Error('الصورة كبيرة. خليها أقل من ٢ ميجا.')); return; }
+      if (file.size > 8 * 1024 * 1024) { reject(new Error('الصورة كبيرة. خليها أقل من ٨ ميجا.')); return; }
       if (!/^image\//.test(file.type)) { reject(new Error('الملف مش صورة.')); return; }
       var reader = new FileReader();
       reader.onerror = function () { reject(new Error('مش قادر أقرا الصورة.')); };
@@ -3977,7 +4061,7 @@ body.share-public { background:#F2F6F4; }
         img.onerror = function () { reject(new Error('الصورة مش مقروءة.')); };
         img.onload = function () {
           var side = Math.min(img.width, img.height);
-          var size = Math.min(side, 512);
+          var size = Math.min(side, maxSide || 512);
           var canvas = document.createElement('canvas');
           canvas.width = size;
           canvas.height = size;
@@ -5378,10 +5462,17 @@ body.share-public { background:#F2F6F4; }
         '<div class="req-meta">' +
           (r.id ? 'رقم الطلب ' + esc(r.id) + ' · ' : '') +
           (withActions ? 'طلب: ' + esc(r.requestedBy) + ' — ' : '') + esc(arStamp(r.requestedAt)) +
-          (r.decidedBy ? ' · قرار: ' + esc(r.decidedBy) + ' — ' + esc(arStamp(r.decidedAt)) : '') +
           (r.decisionNote ? ' · ' + esc(r.decisionNote) : '') +
           (r.editedBy ? ' · عدّله ' + esc(r.editedBy) + (r.editedAt ? ' — ' + esc(arStamp(r.editedAt)) : '') : '') +
         '</div>' +
+        (r.decidedBy
+          ? '<div class="req-approver">' +
+              '<span class="pf-tap" data-profile="' + esc(r.decidedBy) + '">' +
+                avatarHtml(r.decidedBy, personName(r.decidedBy), 'avatar-xs') +
+              '</span>' +
+              '<span>قرار: ' + esc(personName(r.decidedBy)) + ' — ' + esc(arStamp(r.decidedAt)) + '</span>' +
+            '</div>'
+          : '') +
       '</div>' +
     '</section>';
   }
@@ -9033,6 +9124,10 @@ body.share-public { background:#F2F6F4; }
     });
     el('loginForm').addEventListener('submit', doLogin);
     el('signupForm').addEventListener('submit', doSignup);
+    if (el('suPhotoBtn')) el('suPhotoBtn').addEventListener('click', pickSignupPhoto);
+    if (el('suPhotoPick')) el('suPhotoPick').addEventListener('click', pickSignupPhoto);
+    if (el('suPhotoClear')) el('suPhotoClear').addEventListener('click', function () { setSignupPhoto(null); });
+    if (el('suPhotoInput')) el('suPhotoInput').addEventListener('change', onSignupPhotoChosen);
     el('bootstrapBtn').onclick = doBootstrap;
     el('backToLogin').onclick = function () { setAuthTab('login'); };
     var suId = el('suId');
