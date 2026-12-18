@@ -1778,6 +1778,9 @@ body.share-public { background:#F2F6F4; }
   .u-head { padding: 8px 10px; }
 }
 
+/* اقتراحات بحث الموظف: بتتفلتر على الجهاز */
+#empSuggest { margin-top: 6px; }
+
 </style>
 </head>
 <body>
@@ -2494,7 +2497,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.85-voice';
+  var BUILD = '2.9.86-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -2666,6 +2669,9 @@ body.share-public { background:#F2F6F4; }
     approvals: [],
     reqTab: 'pending',
     empQuery: '',
+    empIndex: null,
+    empIndexBusy: false,
+    empMs: 0,
     empResult: null,
     empBusy: false,
     draft: [],
@@ -5700,6 +5706,7 @@ body.share-public { background:#F2F6F4; }
       '<label class="field"><span>ابحث برقم الموظف</span>' +
         '<input id="empSearchQ" type="search" inputmode="search" autocomplete="off" dir="ltr" ' +
           'placeholder="Employee ID" value="' + esc(state.empQuery || '') + '"></label>' +
+      '<div class="att-results" id="empSuggest" hidden></div>' +
       '<div class="emp-actions">' +
         '<button type="button" class="btn btn-primary" id="empSearchBtn"' + (state.empBusy ? ' disabled' : '') + '>' +
           (state.empBusy ? '<span class="btn-spin"></span>' : '') + 'بحث</button>' +
@@ -5801,6 +5808,76 @@ body.share-public { background:#F2F6F4; }
     if (state.view === 'empSearch') render();
   }
 
+  /* فهرس الأسماء: بيتجاب مرة ويتخزن على الموبايل، والبحث بيدوّر فيه على الجهاز */
+  function loadNameIndex() {
+    if (state.empIndexBusy) return Promise.resolve(state.empIndex || []);
+    var hit = cacheGet('nameIndex');
+    if (hit && hit.data && hit.data.length) {
+      state.empIndex = hit.data;
+      if (state.view === 'empSearch') paintEmpSuggestions();
+    }
+    if (hit && hit.at && (Date.now() - hit.at) < 12 * 60 * 60 * 1000 && state.empIndex) {
+      return Promise.resolve(state.empIndex);
+    }
+    state.empIndexBusy = true;
+    return api('attendanceNameIndex', {}).then(function (data) {
+      state.empIndexBusy = false;
+      var list = (data && data.people) || [];
+      if (list.length) {
+        state.empIndex = list;
+        cacheSet('nameIndex', list);
+      }
+      if (state.view === 'empSearch') paintEmpSuggestions();
+      return state.empIndex || [];
+    }).catch(function () {
+      state.empIndexBusy = false;
+      return state.empIndex || [];
+    });
+  }
+
+  function empIndexMatches(q, limit) {
+    var list = state.empIndex || [];
+    var raw = String(q || '').trim();
+    if (!raw || !list.length) return [];
+    var digits = raw.replace(/[^0-9]/g, '');
+    var norm = raw.replace(/[0-9]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    var out = [];
+    for (var i = 0; i < list.length && out.length < (limit || 8); i++) {
+      var id = String(list[i][0] || '');
+      var nm = String(list[i][1] || '');
+      var hitId = digits && id.indexOf(digits) === 0;
+      var hitName = norm && nm.toLowerCase().indexOf(norm) >= 0;
+      if (hitId || hitName) out.push({ id: id, name: nm });
+    }
+    out.sort(function (a, b) {
+      var ax = (digits && a.id === digits) ? 0 : 1;
+      var bx = (digits && b.id === digits) ? 0 : 1;
+      return ax - bx;
+    });
+    return out;
+  }
+
+  function paintEmpSuggestions() {
+    var input = el('empSearchQ');
+    var box = el('empSuggest');
+    if (!input || !box) return;
+    var hits = empIndexMatches(input.value, 8);
+    if (!hits.length) {
+      box.innerHTML = '';
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = hits.map(function (p) {
+      return '<button type="button" class="att-result" data-emp-pick="' + esc(p.id) + '">' +
+        '<span class="who"><strong>' + esc(C.shortName(p.name) || p.id) + '</strong>' +
+        '<small>' + esc(p.id) + '</small></span></button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-emp-pick]'), function (b) {
+      b.onclick = function () { runEmpSearch(b.getAttribute('data-emp-pick')); };
+    });
+  }
+
   function runEmpSearch(pickId) {
     var input = el('empSearchQ');
     var q = input ? String(input.value || '').trim() : '';
@@ -5809,13 +5886,16 @@ body.share-public { background:#F2F6F4; }
     state.empQuery = q;
     state.empResult = null;
     state.empBusy = true;
+    var started = Date.now();
     render();
     api('attendanceEmployeeSearch', { q: q, pick: pickId || '' }).then(function (data) {
       state.empBusy = false;
+      state.empMs = Date.now() - started;
       state.empResult = data || { query: q, employee: null, categories: [], requests: [], total: 0, others: [] };
       if (state.view === 'empSearch') render();
     }).catch(function (err) {
       state.empBusy = false;
+      state.empMs = Date.now() - started;
       if (state.view === 'empSearch') render();
       toast(err.message, 'err');
     });
@@ -5834,7 +5914,15 @@ body.share-public { background:#F2F6F4; }
       input.onkeydown = function (ev) {
         if (ev.key === 'Enter') { ev.preventDefault(); runEmpSearch(''); }
       };
+      var timer = null;
+      input.oninput = function () {
+        clearTimeout(timer);
+        timer = setTimeout(paintEmpSuggestions, 120);
+      };
+      input.onfocus = function () { if (state.empIndex) paintEmpSuggestions(); };
     }
+    paintEmpSuggestions();
+    if (!state.empIndex) loadNameIndex();
   }
 
   /* بعد أي تعديل أو قرار: نعيد البحث المفتوح عشان البيانات تفضل ظاهرة ومحدّثة */
