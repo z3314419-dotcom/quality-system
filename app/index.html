@@ -1742,6 +1742,42 @@ body.share-public { background:#F2F6F4; }
 
 .stamp-off { font-size: 11px; color: #b45309; margin: 0 8px; }
 
+/* ===================== المستخدمين: قايمة مضغوطة ===================== */
+.users-card { padding-bottom: 6px; }
+.u-list { display: grid; }
+.u-row { border-top: 1px solid var(--border); }
+.u-row:first-child { border-top: 0; }
+.u-head {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: start;
+  padding: 8px 12px; background: transparent; border: 0; font: inherit; color: inherit;
+  cursor: pointer; border-radius: 0;
+}
+.u-head:hover { background: var(--surface-2, #f6f8f7); }
+.u-row.is-open .u-head { background: var(--surface-2, #f6f8f7); }
+.u-main { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.u-name { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u-sub { font-size: 11px; color: var(--muted, #6b7280); }
+.u-role { font-size: 11px; color: var(--muted, #6b7280); background: var(--brand-soft, #eef4f2);
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.u-status { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.u-status.is-on { color: #047857; background: #ecfdf5; }
+.u-status.is-off { color: #b91c1c; background: #fef2f2; }
+.u-chev { font-size: 12px; color: var(--muted, #6b7280); transition: transform .15s ease; }
+.u-row.is-open .u-chev { transform: rotate(180deg); }
+.u-panel {
+  display: grid; gap: 10px; padding: 4px 12px 14px 12px;
+  background: var(--surface-2, #f6f8f7); border-top: 1px dashed var(--border);
+}
+.u-field { display: grid; gap: 4px; font-size: 12px; }
+.u-field > span { color: var(--muted, #6b7280); }
+.u-field select { max-width: 260px; }
+.u-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 520px) {
+  .u-role { display: none; }
+  .u-head { padding: 8px 10px; }
+}
+
 </style>
 </head>
 <body>
@@ -2458,7 +2494,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.84-voice';
+  var BUILD = '2.9.85-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -2669,6 +2705,8 @@ body.share-public { background:#F2F6F4; }
     bootstrapped: true,
     assistant: { thread: null, messages: [], loaded: false, painted: false },
     openPermMenu: null,
+    openUser: null,
+    permOutsideBound: 0,
     signupPerson: null,
     signupPhoto: null,
     offline: false,
@@ -7941,65 +7979,85 @@ body.share-public { background:#F2F6F4; }
     return parts.length ? parts.join(' + ') : 'ولا حاجة';
   }
 
+  /* قايمة المستخدمين: صف رفيع لكل حساب، وبيفتح على أدواته */
+  function permDdHtml(u) {
+    return '<div class="perm-dd">' +
+      '<button type="button" class="perm-btn" data-perm-menu="' + esc(u.id) + '"' +
+        (u.role === 'administrator' ? ' disabled' : '') + '>' +
+        esc(permSummary(u)) + ' <span class="perm-caret">▾</span>' +
+      '</button>' +
+      '<div class="perm-menu" data-perm-panel="' + esc(u.id) + '"' +
+        (state.openPermMenu === u.id ? '' : ' hidden') + '>' +
+        [['attendanceGroup', 'الحضور والغياب'], ['defects', 'عيوب اللاينات'], ['assistant', 'المساعد الذكي'], ['approvals', 'الموافقة على الطلبات']].map(function (pair) {
+          var k = pair[0];
+          var on = u.role === 'administrator' ? true
+            : (k === 'defects' ? defectsGroupOn(u)
+              : (k === 'assistant' ? assistantOn(u)
+                : (k === 'approvals' ? approvalsOn(u) : attGroupOn(u))));
+          return '<label class="perm-opt">' +
+              '<input type="checkbox" data-perm-user="' + esc(u.id) + '" data-perm-key="' + k + '"' +
+                (on ? ' checked' : '') + (u.role === 'administrator' ? ' disabled' : '') + '>' +
+              '<span>' + esc(pair[1]) + '</span>' +
+            '</label>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+  }
+
+  function userRowHtml(u) {
+    var isSelf = u.id === state.user.id;
+    var open = state.openUser === u.id;
+    var statusLabel = u.status === 'active' ? 'شغال' : (u.status === 'disabled' ? 'موقوف' : (u.status || ''));
+    var actions = isSelf
+      ? '<span class="badge badge-muted">حسابك</span>'
+      : '<div class="row-actions">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-toggle-user="' + esc(u.id) + '">' +
+            (u.status === 'active' ? 'إيقاف' : 'تشغيل') + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-reset-user="' + esc(u.id) + '">باسورد</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-del-user="' + esc(u.id) + '">حذف</button>' +
+        '</div>';
+    return '<div class="u-row' + (open ? ' is-open' : '') + '">' +
+      '<button type="button" class="u-head" data-u-open="' + esc(u.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        avatarHtml(u.employeeId, u.name, 'avatar-sm') +
+        '<span class="u-main">' +
+          '<span class="u-name">' + esc(C.shortName(u.name)) +
+            (isSelf ? '<span class="badge badge-info">انت</span>' : '') + '</span>' +
+          '<span class="u-sub">' + esc(u.employeeId) + '</span>' +
+        '</span>' +
+        '<span class="u-role">' + esc(C.roleLabel(u.role)) + '</span>' +
+        '<span class="u-status ' + (u.status === 'active' ? 'is-on' : 'is-off') + '">' + esc(statusLabel) + '</span>' +
+        '<span class="u-chev" aria-hidden="true">▾</span>' +
+      '</button>' +
+      (open
+        ? '<div class="u-panel">' +
+            '<label class="u-field"><span>الصلاحية</span>' +
+              '<select data-role-for="' + esc(u.id) + '"' + (isSelf ? ' disabled' : '') + '>' +
+                C.ALL_ROLES.map(function (role) {
+                  return '<option value="' + role + '"' + (role === u.role ? ' selected' : '') + '>' + C.roleLabel(role) + '</option>';
+                }).join('') + '</select>' +
+            '</label>' +
+            '<div class="u-field"><span>القسم</span><strong>' + esc(u.department === 'ALL' ? 'كل الأقسام' : u.department) + '</strong></div>' +
+            '<div class="u-field"><span>آخر دخول</span><strong>' + esc(C.formatStamp(u.lastLogin) || '—') + '</strong></div>' +
+            '<div class="u-field"><span>صلاحيات إضافية</span>' + permDdHtml(u) + '</div>' +
+            '<div class="u-actions">' + actions + '</div>' +
+          '</div>'
+        : '') +
+    '</div>';
+  }
+
   function renderUsers() {
     if (!state.usersLoaded) return loadingBlock('جاري تحميل المستخدمين…');
     if (!state.users.length) {
       return '<section class="card"><div class="empty"><div class="big">👥</div><strong>مفيش مستخدمين</strong>' +
         '<span>الحسابات المعتمدة بتظهر هنا.</span></div></section>';
     }
-    return '<section class="card">' +
-      '<div class="card-head"><h2>المستخدمين</h2><span class="badge badge-muted">' + state.users.length + '</span>' +
-      '<div class="card-body tight"><div class="table-wrap"><table class="data stack users-grid"><thead><tr>' +
-        '<th>الاسم</th><th>ID</th><th>الصلاحية</th><th>القسم</th><th>الحالة</th><th>آخر دخول</th><th></th>' +
-      '</tr></thead><tbody>' +
-      state.users.map(function (u) {
-        var isSelf = u.id === state.user.id;
-        return '<tr>' +
-          '<td data-label="الاسم"><span class="u-name"><strong>' + esc(C.shortName(u.name)) + '</strong>' + (isSelf ? '<span class="badge badge-info">انت</span>' : '') + '</span></td>' +
-          '<td class="num" data-label="ID">' + esc(u.employeeId) + '</td>' +
-          '<td data-label="الصلاحية"><select data-role-for="' + esc(u.id) + '"' + (isSelf ? ' disabled' : '') + '>' +
-            C.ALL_ROLES.map(function (role) {
-              return '<option value="' + role + '"' + (role === u.role ? ' selected' : '') + '>' + C.roleLabel(role) + '</option>';
-            }).join('') + '</select></td>' +
-          '<td data-label="القسم">' + esc(u.department === 'ALL' ? 'كل الأقسام' : u.department) + '</td>' +
-          '<td data-label="الحالة"><span class="badge ' + (u.status === 'active' ? 'badge-ok' : 'badge-danger') + '">' +
-            (u.status === 'active' ? 'شغال' : u.status === 'disabled' ? 'موقوف' : esc(u.status)) + '</span></td>' +
-          '<td data-label="آخر دخول">' + esc(C.formatStamp(u.lastLogin) || '—') + '</td>' +
-          '<td data-label="الصلاحيات" class="perm-cell">' +
-            '<div class="perm-dd">' +
-              '<button type="button" class="perm-btn" data-perm-menu="' + esc(u.id) + '"' +
-                (u.role === 'administrator' ? ' disabled' : '') + '>' +
-                esc(permSummary(u)) + ' <span class="perm-caret">▾</span>' +
-              '</button>' +
-              '<div class="perm-menu" data-perm-panel="' + esc(u.id) + '"' +
-                (state.openPermMenu === u.id ? '' : ' hidden') + '>' +
-                [['attendanceGroup', 'الحضور والغياب'], ['defects', 'عيوب اللاينات'], ['assistant', 'المساعد الذكي'], ['approvals', 'الموافقة على الطلبات']].map(function (pair) {
-                  var k = pair[0];
-                  var on = u.role === 'administrator' ? true
-                    : (k === 'defects' ? defectsGroupOn(u)
-                      : (k === 'assistant' ? assistantOn(u)
-                        : (k === 'approvals' ? approvalsOn(u) : attGroupOn(u))));
-                  return '<label class="perm-opt">' +
-                      '<input type="checkbox" data-perm-user="' + esc(u.id) + '" data-perm-key="' + k + '"' +
-                        (on ? ' checked' : '') + (u.role === 'administrator' ? ' disabled' : '') + '>' +
-                      '<span>' + esc(pair[1]) + '</span>' +
-                    '</label>';
-                }).join('') +
-              '</div>' +
-            '</div>' +
-          '</td>' +
-          '<td class="actions-cell" data-label="">' +
-            (isSelf ? '<span class="badge badge-muted">حسابك</span>' :
-              '<div class="row-actions">' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-toggle-user="' + esc(u.id) + '">' +
-                (u.status === 'active' ? 'إيقاف' : 'تشغيل') + '</button>' +
-              '<button type="button" class="btn btn-ghost btn-sm" data-reset-user="' + esc(u.id) + '">باسورد</button>' +
-              '<button type="button" class="btn btn-danger btn-sm" data-del-user="' + esc(u.id) + '">حذف</button>' +
-              '</div>') +
-          '</td>' +
-        '</tr>';
-      }).join('') +
-      '</tbody></table></div></div></section>';
+    return '<section class="card users-card">' +
+      '<div class="card-head"><h2>المستخدمين</h2>' +
+        '<span class="badge badge-muted">' + state.users.length + '</span>' +
+        '<div class="spacer"></div>' +
+      '</div>' +
+      '<div class="u-list">' + state.users.map(userRowHtml).join('') + '</div>' +
+    '</section>';
   }
 
   function toggleUserPerm(id, key) {
@@ -8444,6 +8502,14 @@ body.share-public { background:#F2F6F4; }
     }
 
     if (state.view === 'users') {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-u-open]'), function (btn) {
+        btn.onclick = function () {
+          var id = btn.getAttribute('data-u-open');
+          state.openUser = state.openUser === id ? null : id;
+          state.openPermMenu = null;
+          render();
+        };
+      });
       Array.prototype.forEach.call(document.querySelectorAll('[data-role-for]'), function (select) {
         select.onchange = function () { changeRole(select.getAttribute('data-role-for'), select.value); };
       });
@@ -8463,13 +8529,16 @@ body.share-public { background:#F2F6F4; }
           toggleUserPerm(box.getAttribute('data-perm-user'), box.getAttribute('data-perm-key'));
         };
       });
-      document.addEventListener('click', function (ev) {
-        if (!state.openPermMenu) return;
-        var panel = document.querySelector('[data-perm-panel="' + state.openPermMenu + '"]');
-        if (panel && panel.contains(ev.target)) return;
-        state.openPermMenu = null;
-        render();
-      });
+      if (!state.permOutsideBound) {
+        state.permOutsideBound = 1;
+        document.addEventListener('click', function (ev) {
+          if (!state.openPermMenu) return;
+          var panel = document.querySelector('[data-perm-panel="' + state.openPermMenu + '"]');
+          if (panel && panel.contains(ev.target)) return;
+          state.openPermMenu = null;
+          render();
+        });
+      }
       Array.prototype.forEach.call(document.querySelectorAll('[data-reset-user]'), function (btn) {
         btn.onclick = function () { resetPassword(btn.getAttribute('data-reset-user')); };
       });
