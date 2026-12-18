@@ -1758,6 +1758,14 @@ body.share-public { background:#F2F6F4; }
 .nora-form { display: flex; gap: 8px; align-items: center; }
 .nora-form input { flex: 1; min-width: 0; }
 
+/* مايك مساعد الحضور */
+.nora-mic { padding: 8px 10px; line-height: 0; }
+.nora-mic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.nora-mic.is-listening { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; animation: noraPulse 1.1s ease-in-out infinite; }
+@keyframes noraPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.nora-note { font-size: 12px; color: var(--muted, #6b7280); margin: 0; }
+.nora-note.is-live { color: #b91c1c; font-weight: 600; }
+
 </style>
 </head>
 <body>
@@ -2474,7 +2482,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.81';
+  var BUILD = '2.9.82';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2687,7 +2695,7 @@ body.share-public { background:#F2F6F4; }
     openPermMenu: null,
     signupPerson: null,
     signupPhoto: null,
-    nora: { items: [], busy: false },
+    nora: { items: [], busy: false, listening: false, rec: null, voiceNote: '' },
     offline: false,
     fromCache: false,
     signupSeq: 0,
@@ -5814,14 +5822,27 @@ body.share-public { background:#F2F6F4; }
     return html;
   }
 
+  function noraMicHtml() {
+    var on = !!state.nora.listening;
+    return '<button type="button" class="btn btn-ghost nora-mic' + (on ? ' is-listening' : '') + '" id="noraMic"' +
+      ' aria-label="إدخال بالصوت" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+      (state.nora.busy ? ' disabled' : '') + '>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/>' +
+      '<path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>' +
+    '</button>';
+  }
+
   function noraCardHtml() {
     return '<section class="card nora-card">' +
       '<div class="card-head"><h2>مساعد الحضور</h2>' +
         '<span class="badge badge-muted">nora</span><div class="spacer"></div></div>' +
       '<div class="nora-thread" id="noraThread">' + noraThreadHtml() + '</div>' +
+      '<p class="nora-note" id="noraNote"' + (state.nora.voiceNote ? '' : ' hidden') + '>' +
+        esc(state.nora.voiceNote || '') + '</p>' +
       '<form class="nora-form" id="noraForm" novalidate>' +
         '<input type="text" id="noraInput" autocomplete="off" placeholder="اكتب هنا… مثال: غياب 2921" ' +
           (state.nora.busy ? 'disabled' : '') + '>' +
+        noraMicHtml() +
         '<button type="submit" class="btn btn-primary" id="noraSend"' + (state.nora.busy ? ' disabled' : '') + '>' +
           (state.nora.busy ? '<span class="btn-spin"></span>' : 'إرسال') + '</button>' +
       '</form>' +
@@ -5840,6 +5861,120 @@ body.share-public { background:#F2F6F4; }
     if (send) {
       send.disabled = !!state.nora.busy;
       send.innerHTML = state.nora.busy ? '<span class="btn-spin"></span>' : 'إرسال';
+    }
+    var mic = el('noraMic');
+    if (mic) {
+      mic.classList.toggle('is-listening', !!state.nora.listening);
+      mic.setAttribute('aria-pressed', state.nora.listening ? 'true' : 'false');
+      mic.disabled = !!state.nora.busy;
+    }
+    var note = el('noraNote');
+    if (note) {
+      note.textContent = state.nora.voiceNote || '';
+      note.hidden = !state.nora.voiceNote;
+      note.classList.toggle('is-live', !!state.nora.listening);
+    }
+  }
+
+  /* ---------- الإدخال بالصوت: متصفح فقط، ومن غير أي مكتبة ---------- */
+  function noraRecognitionCtor() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }
+
+  function stopNoraVoice() {
+    var rec = state.nora.rec;
+    var input = el('noraInput');
+    var typed = String((input && input.value) || '').trim();
+    state.nora.rec = null;
+    state.nora.listening = false;
+    if (rec) { try { rec.stop(); } catch (e) { /* ignore */ } }
+    if (typed) {
+      /* وقف المايك وفيه كلام: زي ما كتبه ودوس إرسال */
+      state.nora.voiceNote = '';
+      if (input) input.value = '';
+      paintNora();
+      askNoraText(typed);
+      return;
+    }
+    paintNora();
+  }
+
+  function toggleNoraVoice() {
+    if (state.nora.busy) return;
+    if (state.nora.listening) { stopNoraVoice(); return; }
+    var Ctor = noraRecognitionCtor();
+    if (!Ctor) {
+      state.nora.voiceNote = 'المتصفح ده مش بيدعم الإدخال بالصوت. اكتب سؤالك عادي.';
+      paintNora();
+      return;
+    }
+    var rec;
+    try { rec = new Ctor(); } catch (e) { rec = null; }
+    if (!rec) {
+      state.nora.voiceNote = 'المايك مش شغال في المتصفح ده. اكتب سؤالك عادي.';
+      paintNora();
+      return;
+    }
+    try {
+      rec.lang = 'ar-EG';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+    } catch (e) { /* ignore */ }
+
+    rec.onresult = function (ev) {
+      var txt = '';
+      try {
+        for (var i = ev.resultIndex; i < ev.results.length; i++) txt += ev.results[i][0].transcript;
+      } catch (e) { txt = ''; }
+      var clean = String(txt || '').trim();
+      if (!clean) return;
+      var input = el('noraInput');
+      if (input) input.value = clean;
+      state.nora.voiceNote = 'سامعك: ' + clean;
+      paintNora();
+    };
+    rec.onerror = function (ev) {
+      state.nora.listening = false;
+      state.nora.rec = null;
+      var code = (ev && ev.error) || '';
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        state.nora.voiceNote = 'الميكروفون مرفوض. اسمح للمتصفح يستخدم المايك، أو اكتب سؤالك.';
+      } else if (code === 'no-speech') {
+        state.nora.voiceNote = 'مسمعتش حاجة. دوس المايك وجرب تاني، أو اكتب سؤالك.';
+      } else {
+        state.nora.voiceNote = 'المايك وقف. اكتب سؤالك عادي.';
+      }
+      paintNora();
+    };
+    rec.onend = function () {
+      var wasListening = state.nora.listening;
+      state.nora.listening = false;
+      state.nora.rec = null;
+      var input = el('noraInput');
+      var typed = String((input && input.value) || '').trim();
+      if (wasListening && typed) {
+        if (input) input.value = '';
+        state.nora.voiceNote = '';
+        paintNora();
+        askNoraText(typed);
+        return;
+      }
+      if (wasListening && !state.nora.voiceNote) state.nora.voiceNote = 'مفيش كلام اتسمع. جرّب تاني أو اكتب.';
+      paintNora();
+    };
+
+    state.nora.rec = rec;
+    state.nora.listening = true;
+    state.nora.voiceNote = 'بسمعك… اتكلم دلوقتي (دوس المايك تاني عشان توقف)';
+    paintNora();
+    try {
+      rec.start();
+    } catch (e) {
+      state.nora.listening = false;
+      state.nora.rec = null;
+      state.nora.voiceNote = 'المايك مش شغال دلوقتي. اكتب سؤالك عادي.';
+      paintNora();
     }
   }
 
@@ -5912,6 +6047,8 @@ body.share-public { background:#F2F6F4; }
     }
     var noraForm = el('noraForm');
     if (noraForm) noraForm.onsubmit = askNora;
+    var mic = el('noraMic');
+    if (mic) mic.onclick = toggleNoraVoice;
     var thread = el('noraThread');
     if (thread) thread.scrollTop = thread.scrollHeight;
   }
