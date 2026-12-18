@@ -1731,6 +1731,15 @@ body.share-public { background:#F2F6F4; }
 .su-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .req-approver { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted, #6b7280); }
 
+/* ===================== رسائل الخطأ وإعادة المحاولة ===================== */
+.err-detail {
+  display: block; font-size: 12px; color: var(--muted, #6b7280);
+  margin: 4px 0 10px; word-break: break-word;
+}
+.att-warn { display: grid; gap: 4px; }
+.att-warn strong { font-size: 13px; color: #b45309; }
+.att-warn .btn { justify-self: start; }
+
 </style>
 </head>
 <body>
@@ -2447,7 +2456,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.77';
+  var BUILD = '2.9.78';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -3351,13 +3360,7 @@ body.share-public { background:#F2F6F4; }
     if (view === 'approvals') loadPending();
     if (view === 'users') loadUsers();
     if (view === 'comments') loadComments();
-    if (view === 'attendance') {
-      loadAttendance();
-      Promise.all([loadOldHr(true), loadAttComments()]).then(function () {
-        state.attFormReady = true;
-        if (state.view === 'attendance') render();
-      }).catch(function () { state.attFormReady = true; if (state.view === 'attendance') render(); });
-    }
+    if (view === 'attendance') startAttendanceView();
     if (view === 'defects') loadAttendance();
     if (view === 'submitted') loadAttendance();
     if (view === 'defectsHistory') loadAttendance();
@@ -3382,23 +3385,14 @@ body.share-public { background:#F2F6F4; }
 
   function render() {
     var view = el('view');
-    if (state.view === 'home') view.innerHTML = renderHome();
-    else if (state.view === 'support') view.innerHTML = renderSupport();
-    else if (state.view === 'assistant') view.innerHTML = renderAssistant();
-    else if (state.view === 'report') view.innerHTML = renderReport();
-    else if (state.view === 'mine') view.innerHTML = renderMine();
-    else if (state.view === 'approvals') view.innerHTML = renderApprovals();
-    else if (state.view === 'users') view.innerHTML = renderUsers();
-    else if (state.view === 'comments') view.innerHTML = renderComments();
-    else if (state.view === 'share') view.innerHTML = renderShare();
-    else if (state.view === 'account') view.innerHTML = renderAccount();
-    else if (state.view === 'attendance') view.innerHTML = renderAttendance();
-    else if (state.view === 'submitted') view.innerHTML = renderSubmitted();
-    else if (state.view === 'defects') view.innerHTML = renderDefects();
-    else if (state.view === 'defectsHistory') view.innerHTML = renderDefectsHistory();
-    else if (state.view === 'requests') view.innerHTML = renderRequests();
-    else if (state.view === 'reqApprovals') view.innerHTML = renderReqApprovals();
-    else if (state.view === 'empSearch') view.innerHTML = renderEmpSearch();
+    try {
+      paintView(view);
+    } catch (e) {
+      /* أي شاشة ترمي خطأ: نعرض رسالة وزر «حاول تاني» بدل ما تفضل على اللودينج */
+      view.innerHTML = errorBlock('الشاشة مش راضية تترسم', e, state.view);
+      bindView();
+      return;
+    }
     var grp = C.groupOf(state.view);
     if (grp) {
       var tabs = C.tabsFor(state.user, grp);
@@ -3426,6 +3420,36 @@ body.share-public { background:#F2F6F4; }
         try { card.scrollIntoView({ block: 'center' }); } catch (e) { /* مش حرج */ }
       }
     }
+  }
+
+  /* رسالة خطأ واضحة + زر إعادة محاولة بدل لودينج ما بيخلصش */
+  function errorBlock(title, err, viewName) {
+    var msg = (err && (err.message || String(err))) || 'خطأ غير معروف';
+    return '<section class="card"><div class="empty">' +
+      '<strong>' + esc(title || 'حصل خطأ') + '</strong>' +
+      '<span class="err-detail" dir="ltr">' + esc(msg) + '</span>' +
+      '<button type="button" class="btn btn-primary btn-sm" data-view-retry="' + esc(viewName || state.view) + '">حاول تاني</button>' +
+    '</div></section>';
+  }
+
+  function paintView(view) {
+    if (state.view === 'home') view.innerHTML = renderHome();
+    else if (state.view === 'support') view.innerHTML = renderSupport();
+    else if (state.view === 'assistant') view.innerHTML = renderAssistant();
+    else if (state.view === 'report') view.innerHTML = renderReport();
+    else if (state.view === 'mine') view.innerHTML = renderMine();
+    else if (state.view === 'approvals') view.innerHTML = renderApprovals();
+    else if (state.view === 'users') view.innerHTML = renderUsers();
+    else if (state.view === 'comments') view.innerHTML = renderComments();
+    else if (state.view === 'share') view.innerHTML = renderShare();
+    else if (state.view === 'account') view.innerHTML = renderAccount();
+    else if (state.view === 'attendance') view.innerHTML = renderAttendance();
+    else if (state.view === 'submitted') view.innerHTML = renderSubmitted();
+    else if (state.view === 'defects') view.innerHTML = renderDefects();
+    else if (state.view === 'defectsHistory') view.innerHTML = renderDefectsHistory();
+    else if (state.view === 'requests') view.innerHTML = renderRequests();
+    else if (state.view === 'reqApprovals') view.innerHTML = renderReqApprovals();
+    else if (state.view === 'empSearch') view.innerHTML = renderEmpSearch();
   }
 
   /* ============================================================
@@ -4375,6 +4399,13 @@ body.share-public { background:#F2F6F4; }
 
   function renderAttendance() {
     if (!state.attFormReady) return loadingBlock('جاري تحميل الفورم…');
+    var warn = state.attLoadError
+      ? '<section class="card"><div class="card-body att-warn">' +
+          '<strong>مش قادر أجيب بيانات الحضور من السيرفر.</strong>' +
+          '<span class="err-detail" dir="ltr">' + esc(state.attLoadError) + '</span>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-att-retry="1">حاول تاني</button>' +
+        '</div></section>'
+      : '';
     var rows = state.att.rows || [];
     var person = state.att.person;
     var status = state.att.status || 'Unauthorized';
@@ -4392,7 +4423,7 @@ body.share-public { background:#F2F6F4; }
       '</div>';
     }).join('') : '<div class="empty"><strong>الجدول فاضي</strong><span>ضيف أول حالة من الفورم فوق.</span></div>';
 
-    return '<section class="att-wrap">' +
+    return '<section class="att-wrap">' + warn +
 
       '<section class="card att-card">' +
         (state.att.editBatchId
@@ -5970,6 +6001,32 @@ body.share-public { background:#F2F6F4; }
     } catch (e) { /* ignore */ }
   }
 
+  /* شاشة الحضور: الفورم بيترسم على طول من المسودة المحلية، والبيانات بتتجاب في الخلفية.
+     أي تعطيل في الشبكة بيظهر كتحذير + زر «حاول تاني»، مش لودينج ما بيخلصش. */
+  function startAttendanceView(isRefresh) {
+    state.attFormReady = true;
+    if (!isRefresh) state.attLoadError = '';
+    if (state.view === 'attendance') render();
+    var hr = loadOldHr(true).then(function () {
+      if (state.view === 'attendance') render();
+    }).catch(function () { /* القايمة مش حرجة */ });
+    var comments = loadAttComments();
+    var data = loadAttendance();
+    startAttWatchdog();
+    return Promise.all([hr, comments, data]);
+  }
+
+  /* لو البيانات ما وصلتش في ٢٠ ثانية: تحذير ظاهر بدل ما الشاشة تفضل معلّقة */
+  function startAttWatchdog() {
+    if (state.attWatch) { clearTimeout(state.attWatch); state.attWatch = null; }
+    state.attWatch = setTimeout(function () {
+      state.attWatch = null;
+      if (state.view !== 'attendance' || state.att.loaded || state.attLoadError) return;
+      state.attLoadError = 'السيرفر اتأخر في الرد. جرّب «حاول تاني».';
+      render();
+    }, 20000);
+  }
+
   function loadAttendance() {
     loadAttDraft();
     if (!(state.att.rows || []).length) loadOldTable();
@@ -5978,8 +6035,11 @@ body.share-public { background:#F2F6F4; }
       state.att.defects = (data && data.defects) || [];
       state.att.scope = (data && data.scope) || 'mine';
       state.att.loaded = true;
+      state.attLoadError = '';
       if (state.view === 'attendance' || state.view === 'submitted' || state.view === 'defectsHistory') render();
     }).catch(function (err) {
+      state.attLoadError = (err && err.message) || 'مش قادر أجيب بيانات الحضور.';
+      if (state.view === 'attendance') render();
       if (err.code !== 'FORBIDDEN') toast(err.message, 'err');
     });
   }
@@ -7972,6 +8032,12 @@ body.share-public { background:#F2F6F4; }
   }
 
   function bindView() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view-retry]'), function (btn) {
+      btn.onclick = function () { go(btn.getAttribute('data-view-retry') || state.view); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-att-retry]'), function (btn) {
+      btn.onclick = function () { state.attLoadError = ''; startAttendanceView(true); };
+    });
     if (state.view === 'share') bindShare();
     if (state.view === 'requests') bindRequests();
     if (state.view === 'reqApprovals') bindRequests();
@@ -8989,12 +9055,8 @@ body.share-public { background:#F2F6F4; }
     else if (state.view === 'home') p = loadMessages(false);
     else if (state.view === 'support') p = loadSupport(false);
     else if (state.view === 'attendance') {
-      /* نفس refreshData بتاعة الفورم القديم: HR + التعليقات + الجدول المحلي */
-      p = Promise.all([loadOldHr(true), loadAttComments()]).then(function () {
-        loadOldTable();
-        state.attFormReady = true;
-        if (state.view === 'attendance') render();
-      });
+      /* الفورم بيترسم فورًا، والبيانات بتتحدّث في الخلفية */
+      p = startAttendanceView(true);
     }
     else if (state.view === 'submitted') p = loadAttendance();
     else if (state.view === 'requests') p = loadRequests();
