@@ -1766,6 +1766,8 @@ body.share-public { background:#F2F6F4; }
 .nora-note { font-size: 12px; color: var(--muted, #6b7280); margin: 0; }
 .nora-note.is-live { color: #b91c1c; font-weight: 600; }
 
+.submitted-note { font-size: 12px; color: var(--muted, #6b7280); margin: 4px 0 10px; }
+
 </style>
 </head>
 <body>
@@ -2482,7 +2484,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.82';
+  var BUILD = '2.9.83';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -3407,7 +3409,7 @@ body.share-public { background:#F2F6F4; }
     support: ['الدعم', 'محادثتك مع المساعد الذكي'],
     account: ['حسابي', 'تغيير كلمة المرور'],
     attendance: ['الغياب والإجازات', 'حضور وغياب الفريق — دفعة واحدة'],
-    submitted: ['سجل الإرسالات', 'كل الدفعات اللي اتبعتت، الأحدث الأول'],
+    submitted: ['سجل إرسالاتي', 'الدفعات اللي إنت بعتها بنفسك، الأحدث الأول'],
     defects: ['Line Defects', 'One row per line per shift'],
     defectsHistory: ['سجل عيوب اللاينات', 'العيوب اللي إرسالها، الأحدث الأول'],
     requests: ['حالة طلب التعديل', 'طلباتك وحالة كل طلب'],
@@ -5315,17 +5317,26 @@ body.share-public { background:#F2F6F4; }
       (b && b.createdAt ? arStamp(b.createdAt) : '')].join(' ').toLowerCase();
   }
 
+  /* دفعات المستخدم نفسه بس — بنفس رقم الموظف اللي اتسجل وقت الإرسال.
+     نفس القاعدة لكل الأدوار، الأدمن مش استثناء. */
+  function ownBatches() {
+    var me = String((state.user && state.user.employeeId) || '');
+    return (state.att.batches || []).filter(function (b) {
+      return String(b.employeeId || '') === me;
+    });
+  }
+
   function renderSubmitted() {
     if (!state.att.loaded) return loadingBlock('جاري تحميل الإرسالات…');
     watchWidth();
-    var batches = (state.att.batches || []).slice().sort(function (a, b) {
+    var batches = ownBatches().slice().sort(function (a, b) {
       return String(b.createdAt) < String(a.createdAt) ? -1 : (String(b.createdAt) > String(a.createdAt) ? 1 : 0);
     });
-    var scope = state.att.scope === 'all' ? 'كل الدفعات' : 'دفعاتك';
-    var head = '<div class="card-head"><h2>سجل الإرسالات</h2>' +
-        '<span class="badge badge-muted">' + esc(scope) + '</span>' +
+    var head = '<div class="card-head"><h2>سجل إرسالاتي</h2>' +
+        '<span class="badge badge-muted">دفعاتك إنت بس</span>' +
         '<div class="spacer"></div>' +
-      '</div>';
+      '</div>' +
+      '<p class="submitted-note">بيظهر هنا الدفعات اللي إنت بعتها بنفسك — مفيش دفعات موظفين تانيين.</p>';
 
     if (!batches.length) {
       return '<section class="card">' + head +
@@ -5476,7 +5487,7 @@ body.share-public { background:#F2F6F4; }
   }
 
   function copyDay(key) {
-    var list = (state.att.batches || []).filter(function (b) { return dayKey(b.createdAt) === key; })
+    var list = ownBatches().filter(function (b) { return dayKey(b.createdAt) === key; })
       .sort(function (a, b) {
         return String(b.createdAt) < String(a.createdAt) ? -1 : (String(b.createdAt) > String(a.createdAt) ? 1 : 0);
       });
