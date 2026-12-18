@@ -1742,6 +1742,22 @@ body.share-public { background:#F2F6F4; }
 
 .stamp-off { font-size: 11px; color: #b45309; margin: 0 8px; }
 
+/* ===================== مساعد الحضور (n8n) ===================== */
+.nora-card { display: grid; gap: 10px; }
+.nora-thread { display: grid; gap: 10px; max-height: 46vh; overflow-y: auto; padding: 2px; }
+.nora-item { display: grid; gap: 4px; }
+.nora-q { font-size: 12px; color: var(--muted, #6b7280); }
+.nora-a {
+  background: var(--surface-2, #f6f8f7); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.75;
+  white-space: pre-wrap; word-break: break-word;
+}
+.nora-a.err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.nora-a.nora-wait { display: flex; align-items: center; gap: 8px; color: var(--muted, #6b7280); }
+.nora-hint { font-size: 12px; color: var(--muted, #6b7280); margin: 0; }
+.nora-form { display: flex; gap: 8px; align-items: center; }
+.nora-form input { flex: 1; min-width: 0; }
+
 </style>
 </head>
 <body>
@@ -2458,7 +2474,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.80';
+  var BUILD = '2.9.81';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -2671,6 +2687,7 @@ body.share-public { background:#F2F6F4; }
     openPermMenu: null,
     signupPerson: null,
     signupPhoto: null,
+    nora: { items: [], busy: false },
     offline: false,
     fromCache: false,
     signupSeq: 0,
@@ -5649,6 +5666,7 @@ body.share-public { background:#F2F6F4; }
 
   function renderEmpSearch() {
     var r = state.empResult;
+    var nora = noraCardHtml();
     var form = '<section class="card">' +
       '<label class="field"><span>ابحث برقم الموظف</span>' +
         '<input id="empSearchQ" type="search" inputmode="search" autocomplete="off" dir="ltr" ' +
@@ -5661,15 +5679,15 @@ body.share-public { background:#F2F6F4; }
     '</section>';
 
     if (state.empBusy) {
-      return '<section class="att-wrap">' + form + loadingBlock('جاري البحث…') + '</section>';
+      return '<section class="att-wrap">' + nora + form + loadingBlock('جاري البحث…') + '</section>';
     }
     if (!r) {
-      return '<section class="att-wrap">' + form +
+      return '<section class="att-wrap">' + nora + form +
         '<section class="card"><div class="empty"><strong>ابحث برقم الموظف</strong>' +
         '<span>اكتب رقم الموظف أو جزء من اسمه، وهتشوف كل اللي اتسجل عليه مقسّم بأقسام.</span></div></section></section>';
     }
     if (!r.employee) {
-      return '<section class="att-wrap">' + form +
+      return '<section class="att-wrap">' + nora + form +
         '<section class="card"><div class="empty"><strong>مفيش نتايج</strong>' +
         '<span>مفيش حاجة مسجلة على «' + esc(r.query || '') + '».</span></div></section></section>';
     }
@@ -5740,7 +5758,7 @@ body.share-public { background:#F2F6F4; }
         }).join('') +
         '</tbody></table></div></section>';
     }
-    return '<section class="att-wrap">' + form + picks + head + cats + reqs + '</section>';
+    return '<section class="att-wrap">' + nora + form + picks + head + cats + reqs + '</section>';
   }
 
   function warmEmpSearch() {
@@ -5774,6 +5792,110 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
+  /* ============================================================
+     مساعد الحضور: نفس بوت التليجرام، من خلال n8n على جهاز رامي
+     ============================================================ */
+
+  var NORA_URL = 'https://analysts-cannon-suggest-november.trycloudflare.com/webhook/nora-chat';
+
+  function noraThreadHtml() {
+    var items = state.nora.items || [];
+    var html = items.map(function (it) {
+      var answer = it.err
+        ? '<div class="nora-a err">' + esc(it.err) + '</div>'
+        : (it.a
+            ? '<div class="nora-a">' + esc(it.a) + '</div>'
+            : '<div class="nora-a nora-wait"><span class="btn-spin"></span> جاري الرد…</div>');
+      return '<div class="nora-item"><div class="nora-q">' + esc(it.q) + '</div>' + answer + '</div>';
+    }).join('');
+    if (!items.length) {
+      html = '<p class="nora-hint">اكتب رقم موظف، أو أمر زي: غياب / إجازات / مرض / تبديل / توقف / ملخص.</p>';
+    }
+    return html;
+  }
+
+  function noraCardHtml() {
+    return '<section class="card nora-card">' +
+      '<div class="card-head"><h2>مساعد الحضور</h2>' +
+        '<span class="badge badge-muted">nora</span><div class="spacer"></div></div>' +
+      '<div class="nora-thread" id="noraThread">' + noraThreadHtml() + '</div>' +
+      '<form class="nora-form" id="noraForm" novalidate>' +
+        '<input type="text" id="noraInput" autocomplete="off" placeholder="اكتب هنا… مثال: غياب 2921" ' +
+          (state.nora.busy ? 'disabled' : '') + '>' +
+        '<button type="submit" class="btn btn-primary" id="noraSend"' + (state.nora.busy ? ' disabled' : '') + '>' +
+          (state.nora.busy ? '<span class="btn-spin"></span>' : 'إرسال') + '</button>' +
+      '</form>' +
+    '</section>';
+  }
+
+  function paintNora() {
+    var box = document.getElementById('noraThread');
+    if (box) {
+      box.innerHTML = noraThreadHtml();
+      box.scrollTop = box.scrollHeight;
+    }
+    var input = el('noraInput');
+    var send = el('noraSend');
+    if (input) input.disabled = !!state.nora.busy;
+    if (send) {
+      send.disabled = !!state.nora.busy;
+      send.innerHTML = state.nora.busy ? '<span class="btn-spin"></span>' : 'إرسال';
+    }
+  }
+
+  function askNoraText(text) {
+    var q = String(text || '').trim();
+    if (!q || state.nora.busy) return;
+    state.nora.items.push({ q: q, a: '', err: '' });
+    if (state.nora.items.length > 20) state.nora.items = state.nora.items.slice(-20);
+    state.nora.busy = true;
+    paintNora();
+
+    var ctrl = null, timer = null, timedOut = false;
+    try {
+      if (typeof AbortController !== 'undefined') ctrl = new AbortController();
+    } catch (e) { ctrl = null; }
+    var init = {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: q })
+    };
+    if (ctrl) {
+      init.signal = ctrl.signal;
+      timer = setTimeout(function () { timedOut = true; try { ctrl.abort(); } catch (e) { /* ignore */ } }, 45000);
+    }
+
+    var last = function () { return state.nora.items[state.nora.items.length - 1]; };
+
+    fetch(NORA_URL, init).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function (raw) {
+      var data = null;
+      try { data = JSON.parse(raw); } catch (e) { data = { text: raw }; }
+      var answer = String((data && (data.text || data.output || data.answer)) || '').trim();
+      if (!answer) last().err = 'المساعد رجع رد فاضي. جرّب تاني.';
+      else last().a = answer;
+    }).catch(function (err) {
+      last().err = (timedOut || (err && err.name === 'AbortError'))
+        ? 'المساعد اتأخر في الرد أكتر من ٤٥ ثانية. جرّب تاني.'
+        : 'مش قادر أوصل للمساعد. ده بيعتمد على جهاز رامي والـ tunnel شغالين. اتأكد إنهم شغالين وجرّب تاني.';
+    }).then(function () {
+      if (timer) clearTimeout(timer);
+      state.nora.busy = false;
+      paintNora();
+    });
+  }
+
+  function askNora(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var input = el('noraInput');
+    var text = String(input && input.value || '').trim();
+    if (!text || state.nora.busy) return;
+    input.value = '';
+    askNoraText(text);
+  }
+
   function bindEmpSearch() {
     var btn = el('empSearchBtn');
     if (btn) btn.onclick = function () { runEmpSearch(''); };
@@ -5788,6 +5910,10 @@ body.share-public { background:#F2F6F4; }
         if (ev.key === 'Enter') { ev.preventDefault(); runEmpSearch(''); }
       };
     }
+    var noraForm = el('noraForm');
+    if (noraForm) noraForm.onsubmit = askNora;
+    var thread = el('noraThread');
+    if (thread) thread.scrollTop = thread.scrollHeight;
   }
 
   /* بعد أي تعديل أو قرار: نعيد البحث المفتوح عشان البيانات تفضل ظاهرة ومحدّثة */
