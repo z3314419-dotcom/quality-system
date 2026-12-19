@@ -2544,7 +2544,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.114-voice';
+  var BUILD = '2.9.115-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -4852,11 +4852,13 @@ body.share-public { background:#F2F6F4; }
     }
 
     /* مفيش في قايمة HR: نجرب بحث الـ ID في المستخدمين قبل ما نقول مفيش */
+    /* مفيش في القايمة المحلية: بنسأل السيرفر على الرقم على طول (مهما كان طوله)،
+       لأنه بيقرا تاب HR من الشيت مباشرةً — القايمة المحلية ممكن تكون قديمة. */
     state.att.results = [];
     state.att.searchCount = 0;
-    state.att.searchNote = isNum && raw.length >= 3 ? 'بيدور…' : 'مفيش موظف بالاسم ده في قايمة الموظفين.';
+    state.att.searchNote = isNum ? 'بيدور…' : 'مفيش موظف بالاسم ده في قايمة الموظفين.';
     paintAttResults();
-    if (!isNum || raw.length < 3) return;
+    if (!isNum) return;
     api('hrLookup', { employeeId: raw }).then(function (data) {
       if (stale()) return;
       if (data && data.found) {
