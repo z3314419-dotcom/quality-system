@@ -781,6 +781,9 @@ body.chat-mode .thread-list { max-height: none; }
 .att-person .who strong { display: block; font-size: 13px; }
 .att-person .who small { color: var(--muted); font-size: 11px; }
 .avatar-sm { width: 30px; height: 30px; font-size: 11px; }
+.att-search-row { display: flex; gap: 8px; align-items: stretch; }
+.att-search-row input { flex: 1; min-width: 0; }
+.att-search-row .btn { flex: 0 0 auto; white-space: nowrap; }
 .att-results { display: grid; gap: 4px; margin-top: 6px; }
 .att-result {
   display: flex; align-items: center; gap: 8px; width: 100%; text-align: start; cursor: pointer;
@@ -2541,7 +2544,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.106-voice';
+  var BUILD = '2.9.107-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -4425,7 +4428,8 @@ body.share-public { background:#F2F6F4; }
     return '<div class="att-person">' +
       avatarHtml(person.employeeId, person.name, 'avatar-sm') +
       '<span class="who"><strong>' + esc(C.shortName(person.name)) + '</strong>' +
-      '<small>' + esc(person.employeeId) + (person.position ? ' · ' + esc(person.position) : '') + '</small></span>' +
+      '<small>' + esc(person.employeeId) + (person.position ? ' · ' + esc(person.position) : '') +
+        (person.team ? ' · فريق ' + esc(person.team) : '') + '</small></span>' +
       '<button type="button" class="btn btn-ghost btn-sm" id="attPersonClear">تغيير</button>' +
     '</div>';
   }
@@ -4600,8 +4604,11 @@ body.share-public { background:#F2F6F4; }
           '<div class="field">' +
             '<span>الموظف</span>' +
             renderAttPerson() +
-            '<input type="text" id="attSearch" autocomplete="off" placeholder="رقم الموظف أو أول حروف الاسم" value="' +
-              esc(state.att.searchQuery || '') + '">' +
+            '<div class="att-search-row">' +
+              '<input type="text" id="attSearch" autocomplete="off" placeholder="رقم الموظف أو أول حروف الاسم" value="' +
+                esc(state.att.searchQuery || '') + '">' +
+              '<button type="button" class="btn btn-primary" id="attSearchGo">بحث</button>' +
+            '</div>' +
             attResultsHtml() +
           '</div>' +
 
@@ -4667,17 +4674,17 @@ body.share-public { background:#F2F6F4; }
 
     var search = el('attSearch');
     if (search) {
-      var timer = null;
+      /* مفيش بحث وانت بتكتب — الزرار أو Enter بس */
       search.oninput = function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () { searchEmployees(search.value); }, 180);
+        state.att.searchQuery = String(search.value || '');
+        state.att.seq = (state.att.seq || 0) + 1; /* أي رد قديم بيترمي */
       };
-      search.onfocus = function () {
-        ensureHr().then(function () {
-          if (String(search.value || '').trim()) searchEmployees(search.value);
-        });
+      search.onkeydown = function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); runAttSearch(); }
       };
+      search.onfocus = function () { ensureHr().catch(function () { /* بيتبلّغ وقت البحث */ }); };
     }
+    if (el('attSearchGo')) el('attSearchGo').onclick = runAttSearch;
     Array.prototype.forEach.call(document.querySelectorAll('[data-att-pick]'), function (btn) {
       btn.onclick = function () {
         var idx = Number(btn.getAttribute('data-att-pick'));
@@ -4757,22 +4764,45 @@ body.share-public { background:#F2F6F4; }
      - مفيش نتايج = رسالة، مش قايمة الموظفين كلها. */
   var ATT_RESULT_LIMIT = 8;
 
-  function searchEmployees(query) {
-    var raw = String(query || '').trim();
-    var q = raw.toLowerCase();
-    state.att.searchQuery = raw;
-    if (!state.hrLoaded) {
-      ensureHr().then(function () { searchEmployees(raw); });
-      return;
-    }
-    var hr = state.hr || [];
+  /* بحث صريح: بيشتغل بس من زرار «بحث» أو Enter.
+     - نتيجة واحدة: بتتحوّل لموظف مختار والفورم يتعبّى.
+     - أكتر من واحدة: بتتعرض القايمة تختار منها.
+     - ولا واحدة: رسالة في الفورم، مش سكوت. */
+  function runAttSearch() {
+    var input = el('attSearch');
+    var q = input ? String(input.value || '').trim() : String(state.att.searchQuery || '').trim();
+    state.att.searchQuery = q;
     if (!q) {
       state.att.results = [];
       state.att.searchCount = 0;
-      state.att.searchNote = '';
+      state.att.searchNote = 'اكتب رقم الموظف أو أول حروف اسمه الأول.';
       paintAttResults();
       return;
     }
+    state.att.results = [];
+    state.att.searchCount = 0;
+    state.att.searchNote = 'بيدور…';
+    paintAttResults();
+    searchEmployees(q);
+  }
+
+  function searchEmployees(query) {
+    var raw = String(query || '').trim();
+    var q = raw.toLowerCase();
+    var seq = (state.att.seq = (state.att.seq || 0) + 1);
+    function stale() { return seq !== (state.att.seq || 0); }
+    if (!state.hrLoaded) {
+      ensureHr().then(function () {
+        if (stale()) return;
+        searchEmployees(raw);
+      }).catch(function () {
+        if (stale()) return;
+        state.att.searchNote = 'مش قادر أحمّل قايمة الموظفين. حاول تاني.';
+        paintAttResults();
+      });
+      return;
+    }
+    var hr = state.hr || [];
     var isNum = /^\d+$/.test(q);
     var exact = [];
     var prefix = [];
@@ -4790,26 +4820,39 @@ body.share-public { background:#F2F6F4; }
       }
     }
     var all = exact.concat(prefix, part);
-    state.att.results = all.slice(0, ATT_RESULT_LIMIT);
-    state.att.searchCount = all.length;
-    state.att.searchNote = all.length > ATT_RESULT_LIMIT
-      ? 'بيّنا ' + ATT_RESULT_LIMIT + ' من ' + all.length + ' نتيجة. اكتب أكتر عشان تضيّق البحث.'
-      : '';
-    paintAttResults();
+    if (stale()) return;
 
-    if (!all.length && isNum && raw.length >= 3) {
-      api('hrLookup', { employeeId: raw }).then(function (data) {
-        if (data && data.found) {
-          pickAttPerson({ employeeId: raw, name: data.name, position: data.position });
-        } else {
-          state.att.searchNote = 'مفيش موظف في قايمة الموظفين بالـ ID ده. لو ده حساب مستخدم بس، الفورم بيحتاج موظف من القايمة.';
-          paintAttResults();
-        }
-      }).catch(function () {
-        state.att.searchNote = 'مفيش نتايج.';
-        paintAttResults();
-      });
+    if (all.length === 1) {
+      pickAttPerson(all[0]);
+      return;
     }
+    if (all.length > 1) {
+      state.att.results = all.slice(0, ATT_RESULT_LIMIT);
+      state.att.searchCount = all.length;
+      state.att.searchNote = 'فيه ' + all.length + ' نتيجة — اختار الموظف من القايمة.';
+      paintAttResults();
+      return;
+    }
+
+    /* مفيش في قايمة HR: نجرب بحث الـ ID في المستخدمين قبل ما نقول مفيش */
+    state.att.results = [];
+    state.att.searchCount = 0;
+    state.att.searchNote = isNum && raw.length >= 3 ? 'بيدور…' : 'مفيش موظف بالاسم ده في قايمة الموظفين.';
+    paintAttResults();
+    if (!isNum || raw.length < 3) return;
+    api('hrLookup', { employeeId: raw }).then(function (data) {
+      if (stale()) return;
+      if (data && data.found) {
+        pickAttPerson({ employeeId: raw, name: data.name, position: data.position, team: data.team });
+      } else {
+        state.att.searchNote = 'مفيش موظف بالرقم «' + raw + '» في قايمة الموظفين.';
+        paintAttResults();
+      }
+    }).catch(function () {
+      if (stale()) return;
+      state.att.searchNote = 'مفيش موظف بالرقم «' + raw + '» في قايمة الموظفين.';
+      paintAttResults();
+    });
   }
 
   function attResultsHtml() {
@@ -4846,11 +4889,15 @@ body.share-public { background:#F2F6F4; }
 
   function pickAttPerson(person) {
     if (!person) return;
+    var team = String(person.team || '').toUpperCase();
     state.att.person = {
       employeeId: String(person.employeeId || person.id || ''),
       name: person.name || '',
-      position: person.position || ''
+      position: person.position || '',
+      team: team
     };
+    /* الفريق بيتعبّى من سجل الموظف لو موجود؛ الحالة بيفضل هو اللي بيحددها */
+    if (team === 'A' || team === 'B' || team === 'C') state.att.team = team;
     state.att.results = [];
     state.att.searchQuery = '';
     state.att.searchCount = 0;
