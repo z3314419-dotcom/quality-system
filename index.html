@@ -2541,7 +2541,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.105';
+  var BUILD = '2.9.106';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -5930,30 +5930,50 @@ body.share-public { background:#F2F6F4; }
         '<small>' + esc(p.id) + '</small></span></button>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-emp-pick]'), function (b) {
-      b.onclick = function () { runEmpSearch(b.getAttribute('data-emp-pick')); };
+      b.onclick = function () {
+        var id = b.getAttribute('data-emp-pick');
+        box.hidden = true;
+        box.innerHTML = '';
+        runEmpSearch(id);
+      };
     });
   }
 
+  /* البحث صريح: الزرار أو Enter بس. مفيش بحث أثناء الكتابة.
+     pickId = الموظف اللي اتختار من الاقتراحات: بنبحث بيه بالظبط وبنكتبه في الخانة.
+     empSeq = رقم كل طلب، وأي رد قديم بيترمي — عشان رد بطيء مايدهسش نتيجة أحدث. */
   function runEmpSearch(pickId) {
     var input = el('empSearchQ');
-    var q = input ? String(input.value || '').trim() : '';
-    if (!q) q = String(state.empQuery || '').trim();
-    if (!q) { toast('اكتب رقم الموظف أو جزء من اسمه.', 'err'); return; }
+    var picked = pickId ? String(pickId).trim() : '';
+    var q = picked ? picked : (input ? String(input.value || '').trim() : '');
+    if (!q) {
+      state.empQuery = '';
+      state.empResult = null;
+      state.empBusy = false;
+      if (input) input.value = '';
+      if (state.view === 'empSearch') render();
+      toast('اكتب رقم الموظف الأول.', 'err');
+      return;
+    }
+    if (picked && input) input.value = picked;
     state.empQuery = q;
     state.empResult = null;
     state.empBusy = true;
+    var seq = (state.empSeq = (state.empSeq || 0) + 1);
     var started = Date.now();
     render();
-    api('attendanceEmployeeSearch', { q: q, pick: pickId || '' }).then(function (data) {
+    api('attendanceEmployeeSearch', { q: q, pick: picked }).then(function (data) {
+      if (seq !== state.empSeq) return;
       state.empBusy = false;
       state.empMs = Date.now() - started;
       state.empResult = data || { query: q, employee: null, categories: [], requests: [], total: 0, others: [] };
       if (state.view === 'empSearch') render();
     }).catch(function (err) {
+      if (seq !== state.empSeq) return;
       state.empBusy = false;
       state.empMs = Date.now() - started;
       if (state.view === 'empSearch') render();
-      toast(err.message, 'err');
+      toast((err && err.message) || 'البحث فشل.', 'err');
     });
   }
 
@@ -5985,7 +6005,9 @@ body.share-public { background:#F2F6F4; }
   function refreshEmpSearch() {
     if (!state.empQuery) return;
     var pick = (state.empResult && state.empResult.employee && state.empResult.employee.id) || '';
+    var seq = state.empSeq || 0;
     api('attendanceEmployeeSearch', { q: state.empQuery, pick: pick }).then(function (data) {
+      if (seq !== (state.empSeq || 0)) return;
       if (data) state.empResult = data;
       if (state.view === 'empSearch') render();
     }).catch(function () { /* مش حرج */ });
