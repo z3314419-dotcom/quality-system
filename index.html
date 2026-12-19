@@ -2541,7 +2541,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.100';
+  var BUILD = '2.9.103';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -7197,38 +7197,68 @@ body.share-public { background:#F2F6F4; }
 
   function downloadBlob(hit) {
     var url = URL.createObjectURL(hit.blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = hit.name || 'file';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    var opened = null;
+    try { opened = window.open(url, '_blank'); } catch (e) { opened = null; }
+    if (!opened) {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = hit.name || 'file';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+    return !!opened;
   }
 
+  /* فتح مرفق في الشات: جسر أندرويد لو موجود، وإلا تنزيل/فتح في المتصفح، وإلا رسالة واضحة */
   function openChatFile(id) {
+    var msg = messageById(id);
+    var direct = msg && msg.fileUrl;
+    if (direct) {
+      /* نسخة درايف: ملف حقيقي يفتح في كروم أو أي متصفح بدون جسر */
+      var win = null;
+      try { win = window.open(direct, '_blank'); } catch (e) { win = null; }
+      if (!win) window.location.href = direct;
+      toast('بيفتح الملف…', 'ok');
+      return Promise.resolve();
+    }
     toast('جاري تحضير الملف…', 'ok');
-    blobLoadOrFetch(id).then(function (hit) {
+    function fail(msg) { toast(msg, 'err'); }
+    return blobLoadOrFetch(id).then(function (hit) {
       if (!hit || !hit.blob) throw new Error('الملف مش موجود.');
-      if (isImageMime(hit.mime)) {
-        showImageViewer(id, hit);
+      if (isImageMime(hit.mime)) { showImageViewer(id, hit); return; }
+      var hasBridge = !!(window.QSBridge && typeof window.QSBridge.saveFile === 'function');
+      if (!hasBridge) {
+        if (!downloadBlob(hit)) throw new Error('browser-cannot-open');
         return;
       }
-      /* جوه التطبيق: بنسلم الملف لأندرويد يفتحه، وفي المتصفح: تنزيل عادي */
-      if (window.QSBridge && typeof window.QSBridge.saveFile === 'function') {
-        return blobToBase64(hit.blob).then(function (b64) {
-          try {
-            window.QSBridge.saveFile(hit.name || 'file', hit.mime || 'application/octet-stream', b64);
-            return;
-          } catch (bridgeErr) {
-            /* جسر أندرويد فشل: بنكمل بتنزيل عادي بدل ما نقف */
-            console.log('saveFile bridge failed', bridgeErr);
-            return downloadBlob(hit);
-          }
-        }).catch(function () { return downloadBlob(hit); });
+      return blobToBase64(hit.blob).then(function (b64) {
+        var threw = false;
+        try { window.QSBridge.saveFile(hit.name || 'file', hit.mime || 'application/octet-stream', b64); }
+        catch (e) { threw = true; }
+        if (threw) {
+          if (!downloadBlob(hit)) throw new Error('bridge-and-browser-failed');
+          return;
+        }
+        /* الجسر مابيرميش خطأ دايمًا: لو التطبيق لسه ظاهر بعد لحظة، يبقى مافتحش حاجة */
+        return new Promise(function (resolve, reject) {
+          setTimeout(function () {
+            if (document.visibilityState === 'hidden') { resolve(); return; }
+            if (downloadBlob(hit)) { resolve(); return; }
+            reject(new Error('bridge-and-browser-failed'));
+          }, 1800);
+        });
+      });
+    }).catch(function (err) {
+      var msg = (err && err.message) || '';
+      if (msg === 'bridge-and-browser-failed' || msg === 'browser-cannot-open') {
+        fail('مش قادر أفتح الملف من التطبيق. افتح البرنامج في كروم ونزّله من هناك.');
+      } else {
+        fail('مش قادر أجيب الملف: ' + (msg || 'خطأ غير معروف'));
       }
-      return downloadBlob(hit);
-    }).catch(function (err) { toast('مش قادر أجيب الملف: ' + err.message, 'err'); });
+    });
   }
 
   function hideAttachMenu() {
