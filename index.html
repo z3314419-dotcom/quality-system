@@ -1781,6 +1781,48 @@ body.share-public { background:#F2F6F4; }
 /* اقتراحات بحث الموظف: بتتفلتر على الجهاز */
 #empSuggest { margin-top: 6px; }
 
+/* ============================================================
+   قايمة الحالات (الإجازات والغياب): صف مطوي لكل حالة
+   التاريخ والتعليق جنب بعض، والتعليق بيتقص بدل ما يمد الصف
+   ============================================================ */
+.lv-list { display: flex; flex-direction: column; }
+.lv-case { border-top: 1px solid var(--border); min-width: 0; }
+.lv-case:first-child { border-top: 0; }
+.lv-head {
+  width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) 20px;
+  align-items: center; gap: 8px; padding: 9px 2px; margin: 0;
+  background: transparent; border: 0; text-align: start; cursor: pointer;
+  font: inherit; color: inherit;
+}
+.lv-head:focus-visible { outline: 2px solid var(--accent, #2f6fed); outline-offset: 2px; border-radius: 6px; }
+.lv-date {
+  font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: -0.2px;
+  color: var(--text); white-space: nowrap; font-weight: 600;
+}
+.lv-mid { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lv-comment {
+  font-size: 12.5px; line-height: 1.4; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.lv-name {
+  font-size: 11px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.lv-chev {
+  width: 20px; height: 20px; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+  color: var(--muted); font-size: 10px; line-height: 1; transition: transform .15s ease;
+}
+.lv-head.is-open .lv-chev { transform: rotate(180deg); color: var(--text); }
+.lv-detail {
+  padding: 2px 4px 10px 2px; margin-inline-start: 0;
+  background: rgba(127,127,127,.05); border-radius: 8px; padding-inline-start: 10px;
+}
+.lv-d { font-size: 12px; line-height: 1.75; word-break: break-word; }
+.lv-d > span {
+  display: inline-block; min-width: 64px; font-weight: 700; color: var(--muted); font-size: 11px;
+}
+
 </style>
 </head>
 <body>
@@ -2497,7 +2539,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.87';
+  var BUILD = '2.9.88';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -5362,10 +5404,8 @@ body.share-public { background:#F2F6F4; }
     }
 
     /* على الموبايل: التاريخ/اللوجين/الفريق/الاسم بس، والباقي بيتفتح تحت كل صف */
+    /* كل حالة بقت صف مطوي واحد: التاريخ والتعليق جنب بعض، والسهم بيفتح الباقي */
     var narrow = isNarrowScreen();
-    var cols = narrow
-      ? ['', 'Date', 'Name']
-      : ['Date', 'Team', 'Name', 'ID', 'Position', 'Status', 'Comment'];
     /* تجميع الدفعات باليوم: الأحدث يوم أولًا، وجوه اليوم الأحدث دفعة أولًا */
     var groups = [];
     var groupIndex = {};
@@ -5379,35 +5419,29 @@ body.share-public { background:#F2F6F4; }
     });
     var blocks = groups.map(function (g) {
       var inner = g.batches.map(function (b) {
-      var login = '';
       var rows = (b.items || []).map(function (it, idx) {
         var loginId = it.submittedById || b.employeeId || '';
         var hay = attHay(it, b);
-        if (!narrow) {
-          return '<tr data-hay="' + esc(hay) + '">' +
-            '<td>' + esc(ddmmyyyy(it.date)) + '</td>' +
-            '<td>' + esc(it.team) + '</td>' +
-            '<td class="wrap">' + esc(it.name) + '</td>' +
-            '<td>' + esc(it.employeeId) + '</td>' +
-            '<td class="wrap">' + esc(it.position || '') + '</td>' +
-            '<td>' + esc(it.status) + '</td>' +
-            '<td class="wrap pre">' + esc(it.comment || '') + '</td>' +
-          '</tr>';
-        }
         var key = esc(b.id) + '-' + idx;
-        return '<tr class="row-main" data-hay="' + esc(hay) + '">' +
-            '<td class="c-x"><button type="button" class="row-toggle" data-row-toggle="' + key + '" ' +
-              'aria-expanded="false" aria-label="تفاصيل الصف">▾</button></td>' +
-            '<td class="c-date">' + esc(ddmmyyyy(it.date)) + '</td>' +
-            '<td class="c-name"><div class="nm">' + esc(it.name) + '</div>' +
-              '<div class="nm-meta">' + esc(it.team) + '</div></td>' +
-          '</tr>' +
-          '<tr class="row-detail" id="rowd-' + key + '" data-hay="' + esc(hay) + '" hidden><td colspan="3">' +
-            '<div class="rd"><span>ID</span> ' + esc(it.employeeId) + '</div>' +
-            '<div class="rd"><span>Position</span> ' + esc(it.position || '—') + '</div>' +
-            '<div class="rd"><span>Status</span> ' + esc(it.status || '—') + '</div>' +
-            '<div class="rd pre"><span>Comment</span> ' + esc(it.comment || '—') + '</div>' +
-          '</td></tr>';
+        var who = loginId ? (personName(loginId) || '') : '';
+        var whoLine = (who ? esc(who) + ' · ' : '') + esc(loginId || '—');
+        return '<div class="lv-case" data-hay="' + esc(hay) + '">' +
+            '<button type="button" class="lv-head" data-row-toggle="' + key + '" aria-expanded="false">' +
+              '<span class="lv-date">' + esc(ddmmyyyy(it.date)) + '</span>' +
+              '<span class="lv-mid">' +
+                '<span class="lv-comment">' + esc(it.comment || 'بدون تعليق') + '</span>' +
+                '<span class="lv-name">' + esc(it.name) + '</span>' +
+              '</span>' +
+              '<span class="lv-chev" aria-hidden="true">▾</span>' +
+            '</button>' +
+            '<div class="lv-detail" id="rowd-' + key + '" hidden>' +
+              '<div class="lv-d"><span>سجّلها</span> ' + whoLine + '</div>' +
+              '<div class="lv-d"><span>الفريق</span> ' + esc(it.team || '—') + '</div>' +
+              '<div class="lv-d"><span>الوظيفة</span> ' + esc(it.position || '—') + '</div>' +
+              '<div class="lv-d"><span>الحالة</span> ' + esc(it.status || '—') + '</div>' +
+              '<div class="lv-d"><span>الموظف</span> ' + esc(it.name) + ' · ' + esc(it.employeeId) + '</div>' +
+            '</div>' +
+          '</div>';
       }).join('');
         return '<section class="card log-block">' +
           '<div class="log-head">' +
@@ -5426,9 +5460,7 @@ body.share-public { background:#F2F6F4; }
               '<button type="button" class="btn btn-sm log-edit" data-batch-edit="' + esc(b.id) + '">تعديل</button>' +
             '</div>' +
           '</div>' +
-          '<div class="table-wrap log-table' + (narrow ? ' is-narrow' : '') + '"><table class="data"><thead><tr>' +
-            cols.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
-          '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<div class="lv-list">' + rows + '</div>' +
         '</section>';
       }).join('');
       var dayRows = g.batches.reduce(function (n, b) { return n + (Number(b.rows) || 0); }, 0);
@@ -6098,6 +6130,13 @@ body.share-public { background:#F2F6F4; }
         var row = document.getElementById(id);
         if (!row) return;
         var open = !row.hidden;
+        /* حالة واحدة مفتوحة بس: اقفل الباقي قبل ما تفتح ده */
+        Array.prototype.forEach.call(document.querySelectorAll('.lv-detail, tr.row-detail'), function (r) {
+          if (r !== row) r.hidden = true;
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-row-toggle]'), function (b) {
+          if (b !== btn) { b.setAttribute('aria-expanded', 'false'); b.classList.remove('is-open'); }
+        });
         row.hidden = open;
         btn.setAttribute('aria-expanded', open ? 'false' : 'true');
         btn.classList.toggle('is-open', !open);
