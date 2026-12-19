@@ -2541,7 +2541,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.97-voice';
+  var BUILD = '2.9.98-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -9048,8 +9048,11 @@ function renderSendCard(s) {
         '<div class="send-time"><label for="sendTime">Time</label>' +
           '<input id="sendTime" type="time" value="' + esc(s.dailyTime || '06:00') + '">' +
           '<small>Daily sends at ' + esc(s.dailyTime || '06:00') + ' (Cairo). Change it and press Save settings.</small></div>' +
+        (state.mailOn === true ? '' :
+          '<p class="submitted-note" style="margin:6px 0 0">الإرسال بالميل مقفول — كل حاجة تحت جاهزة، بس الزرار مش هيبعت لحد ما تشغّل المفتاح فوق.</p>') +
         '<div class="send-actions">' +
-          '<button type="button" class="btn btn-primary" data-send-now' + busy + '>' + (state.sendBusy ? 'Sending…' : 'Send now') + '</button>' +
+          '<button type="button" class="btn btn-primary" data-send-now' + (state.mailOn === true ? busy : ' disabled') + '>' +
+            (state.mailOn === true ? (state.sendBusy ? 'Sending…' : 'Send now') : 'Send now (الإرسال مقفول)') + '</button>' +
           '<button type="button" class="btn btn-ghost" data-send-save' + busy + '>Save settings</button>' +
           '<span class="send-spacer"></span>' +
           '<span class="send-flag' + (state.sendSaved ? ' is-on' : '') + '">Saved</span>' +
@@ -9124,7 +9127,7 @@ function renderSendCard(s) {
       '<p class="send-lead">' + (mailOn
         ? 'Prepare the report and send it by email, or create a read-only link.'
         : 'الإرسال بالميل مقفول — الإنشاء واللينكات شغالة، والإيميل بيتفتح لما تشغّل المفتاح.') + '</p>' +
-      (mailOn ? renderSendCard(state.send) : '') +
+      renderSendCard(state.send) +
       renderShareLinkCard(state.share) +
       '</div>';
   }
@@ -9449,7 +9452,10 @@ function renderSendCard(s) {
     else if (state.view === 'approvals') p = loadPending();
     else if (state.view === 'users') p = loadUsers();
     else if (state.view === 'comments') p = loadComments();
-    else if (state.view === 'share') p = Promise.all([loadSend().catch(function () {}), loadShare().catch(function () {})]);
+    else if (state.view === 'share') p = Promise.all([
+      loadSend().catch(function (e) { state.sendError = shareErrText(e); if (state.view === 'share') render(); }),
+      loadShare().catch(function (e) { state.shareError = shareErrText(e); if (state.view === 'share') render(); })
+    ]);
     else if (state.view === 'account') p = api('me').then(function (data) {
       if (data && data.user) { state.user = data.user; saveSession(); }
       if (state.view === 'account') render();
