@@ -2544,7 +2544,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.110';
+  var BUILD = '2.9.111';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -3695,6 +3695,21 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
+  /* تحديث صريح للشات: بيشتغل من أي مكان في المحادثة، وبيقوله وصل جديد ولا لأ */
+  function refreshChatNow() {
+    var before = state.messages.length;
+    var btn = el('chatRefresh');
+    if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
+    return loadMessages(false).then(function () {
+      var added = state.messages.length - before;
+      if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
+      toast(added > 0 ? 'وصل ' + added + (added === 1 ? ' رسالة جديدة.' : ' رسايل جديدة.') : 'مفيش جديد.', 'ok');
+    }).catch(function (err) {
+      if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
+      toast((err && err.message) || 'التحديث فشل.', 'err');
+    });
+  }
+
   function startChatPoll() {
     stopChatPoll();
     state.chatTimer = setInterval(function () {
@@ -3716,6 +3731,7 @@ body.share-public { background:#F2F6F4; }
           '<span class="badge badge-muted" id="chatCount">' + (count ? count + ' رسالة' : '…') + '</span>' +
           '<span class="badge badge-warn" id="chatUnread" hidden>0</span>' +
           '<div class="spacer"></div>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="chatRefresh" title="تحديث الشات">تحديث</button>' +
         '</div>' +
         '<div class="chat-search" id="chatSearchBar" hidden>' +
           '<div class="chat-search-row">' +
@@ -8561,6 +8577,7 @@ body.share-public { background:#F2F6F4; }
           if (b) gotoChatMessage(b.getAttribute('data-search-msg'));
         };
       }
+      if (el('chatRefresh')) el('chatRefresh').onclick = refreshChatNow;
       var send = el('chatSend');
       if (send) send.onclick = sendChat;
       var input = el('chatInput');
@@ -8985,8 +9002,12 @@ body.share-public { background:#F2F6F4; }
     var modals = el('modalRoot');
     if (modals && modals.children.length) return;
     if (inNestedScroller(ev.target)) return;
-    if (!inHeaderBand(ev.target)) { PTR.active = false; return; }
-    if (!atTop()) { PTR.active = false; return; }
+    /* في الشات: السحب من رأس الكارت (أو أي حاجة فوق المحادثة) بيحدّث
+       مهما كان مكانه في المحادثة — مش لازم يطلع لآخر فوق الأول. */
+    var inChatTop = !!(ev.target.closest && ev.target.closest('.chat-card') && !ev.target.closest('#chatBody'));
+    if (!inHeaderBand(ev.target) && !inChatTop) { PTR.active = false; return; }
+    if (!inChatTop && !atTop()) { PTR.active = false; return; }
+    PTR.inChatTop = inChatTop;
     PTR.start = ev.touches[0].clientY;
     PTR.dist = 0;
     PTR.active = true;
@@ -8996,7 +9017,7 @@ body.share-public { background:#F2F6F4; }
     if (!PTR.active || PTR.busy) return;
     if (ev.touches.length !== 1) { PTR.active = false; ptrReset(); return; }
     var dy = ev.touches[0].clientY - PTR.start;
-    if (dy <= 0 || !atTop()) { PTR.active = false; ptrReset(); return; }
+    if (dy <= 0 || (!PTR.inChatTop && !atTop())) { PTR.active = false; ptrReset(); return; }
     if (dy < 8) return;                       /* منطقة ميتة: السكرول العادي مايتلخبطش */
     if (ev.cancelable) ev.preventDefault();
     PTR.dist = Math.min(PTR.max, dy * PTR.resist);
@@ -9006,6 +9027,7 @@ body.share-public { background:#F2F6F4; }
   function ptrEnd() {
     if (!PTR.active) return;
     PTR.active = false;
+    PTR.inChatTop = false;
     if (PTR.dist >= PTR.threshold) ptrRun();
     else ptrReset();
   }
