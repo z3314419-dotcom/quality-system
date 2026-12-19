@@ -2544,7 +2544,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.113';
+  var BUILD = '2.9.114';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -5856,6 +5856,9 @@ body.share-public { background:#F2F6F4; }
       '<div class="spacer"></div></div>' +
       (hr && (hr.position || hr.team || hr.department)
         ? '<div class="req-meta">' + [hr.position, hr.team, hr.department].filter(function (x) { return !!x; }).join(' · ') + '</div>'
+        : '') +
+      ((r.total || 0) === 0
+        ? '<div class="req-meta">مفيش سطور حضور مسجلة على الموظف ده لسه — اللي فوق من قايمة الموظفين.</div>'
         : '') +
       ((r.others && r.others.length)
         ? '<div class="req-meta">فيه نتايج تانية: ' + r.others.map(function (o) {
