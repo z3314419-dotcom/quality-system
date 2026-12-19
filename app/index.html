@@ -2541,7 +2541,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.95-voice';
+  var BUILD = '2.9.96-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -9001,9 +9001,61 @@ body.share-public { background:#F2F6F4; }
       ' <button type="button" class="btn btn-ghost stamp-btn" data-sync-now>Sync now</button>';
   }
 
-  function renderSendCard(s) {
-    /* الإرسال بالبريد اتشال من البرنامج — الحزمة بتتعرض على الشاشة بس */
-    return '';
+function renderSendCard(s) {
+    if (!s) {
+      if (state.sendError) return shareRetryCard('1', 'What to prepare', state.sendError, 'send');
+      return '<section class="send-card"><p class="send-empty">Loading…</p></section>';
+    }
+    var day = state.sendDay || 'today';
+    var busy = state.sendBusy ? ' disabled' : '';
+    var last = s.lastSend
+      ? 'Last send: ' + esc(sendStamp(s.lastSend.at)) + (s.lastSend.info ? ' — ' + esc(s.lastSend.info) : '')
+      : 'No email has been sent from this page yet.';
+    return '<section class="send-card">' +
+        '<div class="send-head"><span class="send-num">1</span><div><h2>What to prepare</h2><small>Tick one, two, or all three</small></div></div>' +
+        '<div class="send-picks">' + sendPickCards() + '</div>' +
+        '<p class="send-note">Everything ticked goes out in one email with all files attached, like the 6am mail. No links in the email.</p>' +
+        '<div class="send-sync">' + sendSyncLine(s) + '</div>' +
+      '</section>' +
+
+      '<section class="send-card">' +
+        '<div class="send-head"><span class="send-num">2</span><div><h2>Which day\'s data</h2><small>This decides the data inside every file</small></div></div>' +
+        '<div class="send-row"><div class="segmented">' +
+          '<button type="button" data-send-day="today" class="' + (day === 'today' ? 'is-active' : '') + '">Today</button>' +
+          '<button type="button" data-send-day="prev" class="' + (day === 'prev' ? 'is-active' : '') + '">Previous day</button>' +
+        '</div><span class="badge badge-ok">Today ' + esc(sendShortDate(s.today)) + ' · Previous ' + esc(sendShortDate(s.prev)) + '</span></div>' +
+        (state.sendWarn === 'nodata'
+          ? '<div class="send-warn"><p><strong>No attendance data for ' + esc(sendShortDate(day === 'prev' ? s.prev : s.today)) + '.</strong> Nothing was sent. Send the previous day instead?</p>' +
+            '<div class="send-actions"><button type="button" class="btn btn-primary" data-send-prev>Send previous day</button>' +
+            '<button type="button" class="btn btn-ghost" data-send-warn-close>Cancel</button></div></div>'
+          : '') +
+      '</section>' +
+
+      '<section class="send-card">' +
+        '<div class="send-head"><span class="send-num">3</span><div><h2>Recipients</h2><small>Saved with your account and kept until you delete them</small></div></div>' +
+        '<div class="send-chips">' + sendChips(s.recipients) + '</div>' +
+        '<div class="send-add"><input id="sendEmail" type="email" autocomplete="off" spellcheck="false" placeholder="Type an email and press Enter">' +
+        '<button type="button" class="btn btn-ghost" data-send-add>Add</button></div>' +
+        '<p class="send-hint">Sends from ' + esc(s.sender || 'your Google account') + ' · up to ' + esc(String(s.maxRecipients || 20)) + ' addresses</p>' +
+      '</section>' +
+
+      '<section class="send-card">' +
+        '<div class="send-head"><span class="send-num">4</span><div><h2>When to send</h2><small>Pick a mode, then Send now when you want it right away</small></div></div>' +
+        '<div class="send-row"><div class="segmented">' +
+          '<button type="button" data-send-mode="daily" class="' + (s.mode === 'daily' ? 'is-active' : '') + '">Daily</button>' +
+          '<button type="button" data-send-mode="once" class="' + (s.mode === 'once' ? 'is-active' : '') + '">Once</button>' +
+        '</div></div>' +
+        '<div class="send-time"><label for="sendTime">Time</label>' +
+          '<input id="sendTime" type="time" value="' + esc(s.dailyTime || '06:00') + '">' +
+          '<small>Daily sends at ' + esc(s.dailyTime || '06:00') + ' (Cairo). Change it and press Save settings.</small></div>' +
+        '<div class="send-actions">' +
+          '<button type="button" class="btn btn-primary" data-send-now' + busy + '>' + (state.sendBusy ? 'Sending…' : 'Send now') + '</button>' +
+          '<button type="button" class="btn btn-ghost" data-send-save' + busy + '>Save settings</button>' +
+          '<span class="send-spacer"></span>' +
+          '<span class="send-flag' + (state.sendSaved ? ' is-on' : '') + '">Saved</span>' +
+        '</div>' +
+        '<div class="send-last">' + last + '</div>' +
+      '</section>';
   }
 
   function renderShareLinkCard(s) {
@@ -9050,10 +9102,29 @@ body.share-public { background:#F2F6F4; }
       '</section>';
   }
 
+  function renderMailSwitch() {
+    var on = state.mailOn === true;
+    return '<section class="send-card appr-switch">' +
+      '<div class="card-head"><h2>الإرسال بالميل</h2>' +
+        '<span class="badge ' + (on ? 'badge-ok' : 'badge-warn') + '">' + (on ? 'شغال' : 'مقفول') + '</span>' +
+        '<div class="spacer"></div>' +
+        '<button type="button" class="btn btn-sm ' + (on ? 'btn-ghost' : 'btn-primary') + '" data-mail-toggle="' + (on ? 'off' : 'on') + '">' +
+          (on ? 'اقفله' : 'شغّله') + '</button>' +
+      '</div>' +
+      '<p class="submitted-note">' + (on
+        ? 'الإرسال شغال: تقدر تبعت التقرير من هنا. الإرسال المجدول الساعة ٦ مقفول ومش بيرجع لوحده.'
+        : 'الإرسال مقفول: مفيش أي إيميل بيخرج من البرنامج. شغّله من هنا لو احتجت.') + '</p>' +
+    '</section>';
+  }
+
   function renderShare() {
-    return '<div class="send-wrap">' +
-      '<p class="send-lead">Prepare the report and send it by email, or create a read-only link.</p>' +
-      renderSendCard(state.send) +
+    if (state.mailLoaded !== true) { state.mailLoaded = true; loadMailState(); }
+    var mailOn = state.mailOn === true;
+    return '<div class="send-wrap">' + renderMailSwitch() +
+      '<p class="send-lead">' + (mailOn
+        ? 'Prepare the report and send it by email, or create a read-only link.'
+        : 'الإرسال بالميل مقفول — الإنشاء واللينكات شغالة، والإيميل بيتفتح لما تشغّل المفتاح.') + '</p>' +
+      (mailOn ? renderSendCard(state.send) : '') +
       renderShareLinkCard(state.share) +
       '</div>';
   }
@@ -9063,6 +9134,20 @@ body.share-public { background:#F2F6F4; }
     var view = el('view');
     if (!view) return;
 
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mail-toggle]'), function (btn) {
+      btn.onclick = function () {
+        var want = btn.getAttribute('data-mail-toggle') === 'on';
+        btn.disabled = true;
+        api('mailSet', { on: want }).then(function (d) {
+          state.mailOn = !!(d && d.on);
+          toast((d && d.message) || (want ? 'الإرسال شغال' : 'الإرسال مقفول'), 'ok');
+          render();
+        }).catch(function (err) {
+          toast((err && err.message) || 'مش قادر أغير الحالة.', 'err');
+          btn.disabled = false;
+        });
+      };
+    });
     var input = el('sendEmail');
     if (input) {
       input.onkeydown = function (ev) {
@@ -9167,7 +9252,7 @@ body.share-public { background:#F2F6F4; }
         state.sendSaved = false;
         render();
         toast('Building the files and sending…', 'ok');
-        Promise.reject(new Error('الإرسال بالبريد اتشال من البرنامج — الحزمة بتتعرض على الشاشة بس.')).then(function (data) {
+        api('sendNow', { picks: sendPickList(), day: day }).then(function (data) {
           state.sendBusy = false;
           state.sendWarn = '';
           state.send = null;
