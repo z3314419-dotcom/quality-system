@@ -2544,7 +2544,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.108';
+  var BUILD = '2.9.109';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = false;
@@ -4086,6 +4086,7 @@ body.share-public { background:#F2F6F4; }
     var keepScroll = body.scrollTop;
     body.innerHTML = renderMessages();
     autoLoadChatImages(body);
+    prefetchChatFiles(body);
     var after = body.querySelectorAll('.msg').length;
     var counter = el('chatCount');
     if (counter) counter.textContent = state.messages.length ? state.messages.length + ' رسالة' : '…';
@@ -6789,6 +6790,8 @@ body.share-public { background:#F2F6F4; }
       var nearBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 80;
       body.innerHTML = assistantMessageList();
       autoLoadChatImages(body);
+      prefetchChatFiles(body);
+    prefetchChatFiles(body);
       if (nearBottom || !state.assistant.painted) {
         state.assistant.painted = true;
         body.scrollTop = body.scrollHeight;
@@ -6931,6 +6934,8 @@ body.share-public { background:#F2F6F4; }
       var keepScroll = body.scrollTop;
       body.innerHTML = (C.isAdminRole(state.user.role) ? '' : supportIntro()) + supportMessageList();
       autoLoadChatImages(body);
+      prefetchChatFiles(body);
+    prefetchChatFiles(body);
       var after = body.querySelectorAll('.msg').length;
       if (nearBottom || !state.support.painted) {
         state.support.painted = true;
@@ -7147,7 +7152,15 @@ body.share-public { background:#F2F6F4; }
   }
 
   /* من الجهاز الأول، ولو مش موجود بنجيبه مرة واحدة من السيرفر ونحفظه */
+  /* كاش متزامن للملفات: التنزيل لازم يبدأ جوه نفس لمسة المستخدم،
+     لأن كروم بيمنع التنزيل من iframe من غير لمسة (بيحصل من غير أي رسالة). */
+  var FILE_HITS = {};
+  function fileHitOf(id) { return FILE_HITS[String(id)] || null; }
+  function rememberFileHit(id, hit) { if (hit && hit.blob) FILE_HITS[String(id)] = hit; }
+
   function blobLoadOrFetch(id) {
+    var memo = fileHitOf(id);
+    if (memo) return Promise.resolve(memo);
     return voiceLoad(id).then(function (hit) {
       if (hit && hit.blob) return hit;
       return api('file', { id: id }).then(function (data) {
@@ -7160,7 +7173,9 @@ body.share-public { background:#F2F6F4; }
         var name = data.name || (m && m.fileName) || 'file';
         voiceStore(id, blob, mime, name);
         voicePersist();
-        return { blob: blob, mime: mime, name: name };
+        var made = { blob: blob, mime: mime, name: name };
+        rememberFileHit(id, made);
+        return made;
       });
     });
   }
@@ -7282,16 +7297,59 @@ body.share-public { background:#F2F6F4; }
     return true;
   }
 
+  /* لمسة واحدة: لو الملف متحضّر في الكاش، التنزيل بيبدأ فورًا جوه اللمسة.
+     لو لسه بيتحمّل، بنحضّره وبعدها بنعرض زرار «تنزيل» صريح — اللمسة التانية
+     هي اللي بتبدأ التنزيل، وكروم بيسمح بيها. */
   function openChatFile(id) {
+    var hit = fileHitOf(id);
+    if (hit) { startFileOpen(id, hit, true); return Promise.resolve(); }
     toast('جاري تحضير الملف…', 'ok');
-    return blobLoadOrFetch(id).then(function (hit) {
-      if (!hit || !hit.blob) throw new Error('الملف مش موجود.');
-      if (isImageMime(hit.mime)) { showImageViewer(id, hit); return; }
-      downloadBlob(hit);
-      toast('الملف بيتنزّل — هتلاقيه في التنزيلات.', 'ok');
+    return blobLoadOrFetch(id).then(function (h) {
+      if (!h || !h.blob) throw new Error('الملف مش موجود.');
+      startFileOpen(id, h, false);
     }).catch(function (err) {
       toast('مش قادر أنزّل الملف: ' + ((err && err.message) || 'خطأ غير معروف'), 'err');
     });
+  }
+
+  function startFileOpen(id, hit, fromTap) {
+    if (isImageMime(hit.mime)) { showImageViewer(id, hit); return; }
+    markFileReady(id);
+    if (fromTap) {
+      downloadBlob(hit);
+      toast('الملف بيتنزّل — هتلاقيه في التنزيلات.', 'ok');
+    } else {
+      toast('الملف جاهز — دوس «تنزيل» تحمّله.', 'ok');
+    }
+  }
+
+  /* زرار الكارت بيتغيّر لـ «تنزيل» لما الملف يبقى متحضّر */
+  function markFileReady(id) {
+    var key = String(id);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open-file="' + key.replace(/"/g, '') + '"]'), function (b) {
+      if (b.getAttribute('data-file-ready') === '1') return;
+      b.setAttribute('data-file-ready', '1');
+      b.textContent = 'تنزيل';
+      b.classList.add('file-ready');
+    });
+  }
+
+  /* تحضير مسبق لآخر ملف في الشات عشان اللمسة تبقى تنزيل فوري */
+  var PREFETCH_DONE = {};
+  function prefetchChatFiles(root) {
+    if (!root) return;
+    var btns = root.querySelectorAll('[data-open-file]');
+    var count = 0;
+    for (var i = btns.length - 1; i >= 0 && count < 1; i--) {
+      var id = btns[i].getAttribute('data-open-file');
+      if (!id || PREFETCH_DONE[id] || fileHitOf(id)) continue;
+      var m = messageById(id);
+      if (!m || !m.hasFile || isImageMime(m.fileMime)) continue;
+      if (Number(m.fileSize || 0) > 3000000) continue;
+      PREFETCH_DONE[id] = true;
+      count++;
+      blobLoadOrFetch(id).then(function () { markFileReady(id); }).catch(function () { /* بيتبلّغ وقت اللمس */ });
+    }
   }
 
   function hideAttachMenu() {
