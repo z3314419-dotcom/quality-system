@@ -1822,6 +1822,8 @@ body.share-public { background:#F2F6F4; }
 .lv-d > span {
   display: inline-block; min-width: 64px; font-weight: 700; color: var(--muted); font-size: 11px;
 }
+.appr-sync { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.appr-sync span { font-size: 11.5px; color: var(--muted); }
 
 </style>
 </head>
@@ -2539,7 +2541,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.89-voice';
+  var BUILD = '2.9.90-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -5687,8 +5689,23 @@ body.share-public { background:#F2F6F4; }
     }).catch(function () { /* مش حرج */ });
   }
 
+  /* مزامنة شيت الساعة ٦: أي طلب مقبول ماحصلش في الشيت بيتنفذ هنا */
+  function syncSixAm(manual) {
+    return api('attendanceSixAmSync', {}).then(function (d) {
+      state.sixSync = d || null;
+      if (state.view === 'reqApprovals') render();
+      if (manual) {
+        if (d && d.off) toast('الكتابة على شيت الساعة ٦ متقفلة.', 'err');
+        else if (d && (d.written || d.appended)) toast('اتزامن ' + ((d.written || 0) + (d.appended || 0)) + ' طلب مع شيت الساعة ٦', 'ok');
+        else if (d && d.failed && d.failed.length) toast('فيه ' + d.failed.length + ' طلب لسه مش متزامن', 'err');
+        else toast('كل الطلبات متزامنة', 'ok');
+      }
+    }).catch(function () { /* مش حرج */ });
+  }
+
   function loadApprovals() {
     loadApprovalsState();
+    syncSixAm(false);
     return cached('attendanceApprovals', null, 'approvals', function (data) {
       state.approvals = (data && data.items) || [];
       state.approvalsLoaded = true;
@@ -5743,6 +5760,14 @@ body.share-public { background:#F2F6F4; }
       '<p class="submitted-note">' + (on
         ? 'أي تعديل أو إرسال متأخر بيستنى موافقة هنا قبل ما يتنفذ.'
         : 'الخدمة متقفلة: أي إرسال بيتنفذ فورًا على السجل من غير موافقة.') + '</p>' +
+      '<div class="appr-sync">' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-six-sync="1">زامن شيت الساعة ٦</button>' +
+        '<span>' + (state.sixSync
+          ? (state.sixSync.off ? 'الكتابة على شيت الساعة ٦ متقفلة.'
+            : 'آخر مزامنة: ' + ((state.sixSync.written || 0) + (state.sixSync.appended || 0)) + ' اتنفذ' +
+              ((state.sixSync.failed && state.sixSync.failed.length) ? ' · ' + state.sixSync.failed.length + ' لسه' : ' · مفيش فاضل'))
+          : 'الطلبات المقبولة بتتنفذ في شيت الساعة ٦ أول ما تفتح الشاشة.') + '</span>' +
+      '</div>' +
     '</section>';
     return '<section class="att-wrap">' + tabs + sw + '<section class="card">' + head + '</section>' + body + '</section>';
   }
@@ -6112,6 +6137,9 @@ body.share-public { background:#F2F6F4; }
         state.reqTab = btn.getAttribute('data-req-tab') === 'history' ? 'history' : 'pending';
         render();
       };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-six-sync]'), function (btn) {
+      btn.onclick = function () { btn.disabled = true; syncSixAm(true).then(function () { btn.disabled = false; }); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-appr-toggle]'), function (btn) {
       btn.onclick = function () {
