@@ -2544,7 +2544,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.112-voice';
+  var BUILD = '2.9.113-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -4444,7 +4444,7 @@ body.share-public { background:#F2F6F4; }
     if (!person) return '';
     return '<div class="att-person">' +
       avatarHtml(person.employeeId, person.name, 'avatar-sm') +
-      '<span class="who"><strong>' + esc(C.shortName(person.name)) + '</strong>' +
+      '<span class="who"><strong>' + esc(person.name || '') + '</strong>' +
       '<small>' + esc(person.employeeId) + (person.position ? ' · ' + esc(person.position) : '') +
         (person.team ? ' · فريق ' + esc(person.team) : '') + '</small></span>' +
       '<button type="button" class="btn btn-ghost btn-sm" id="attPersonClear">تغيير</button>' +
@@ -4457,7 +4457,7 @@ body.share-public { background:#F2F6F4; }
     return '<div class="att-results">' + list.map(function (p, i) {
       return '<button type="button" class="att-result" data-att-pick="' + i + '">' +
         avatarHtml(p.id || p.employeeId, p.name, 'avatar-xs') +
-        '<span class="who"><strong>' + esc(C.shortName(p.name)) + '</strong>' +
+        '<span class="who"><strong>' + esc(p.name || '') + '</strong>' +
         '<small>' + esc(p.id || p.employeeId) + ' · ' + esc(p.position || '') + '</small></span></button>';
     }).join('') + '</div>';
   }
@@ -4587,7 +4587,7 @@ body.share-public { background:#F2F6F4; }
     var cards = rows.length ? rows.map(function (r, i) {
       return '<div class="att-row">' +
         '<div class="att-row-main">' +
-          '<span class="att-row-name">' + esc(C.shortName(r.name)) + '</span>' +
+          '<span class="att-row-name">' + esc(r.name || '') + '</span>' +
           '<span class="att-status-tag">' + esc(C.attStatusLabel(r.status)) + '</span>' +
         '</div>' +
         '<div class="att-row-meta">' + esc(ddmmyyyy(r.date)) + ' · ' + esc(r.employeeId) +
@@ -4884,7 +4884,7 @@ body.share-public { background:#F2F6F4; }
     return '<div class="att-results">' + list.map(function (p, i) {
       return '<button type="button" class="att-result" data-att-pick="' + i + '">' +
         avatarHtml(p.id || p.employeeId, p.name, 'avatar-xs') +
-        '<span class="who"><strong>' + esc(C.shortName(p.name)) + '</strong>' +
+        '<span class="who"><strong>' + esc(p.name || '') + '</strong>' +
         '<small>' + esc(p.id || p.employeeId) + ' · ' + esc(p.position || '') + '</small></span></button>';
     }).join('') + (note ? '<p class="att-hint" id="attSearchNote">' + esc(note) + '</p>' : '') + '</div>';
   }
@@ -5990,7 +5990,7 @@ body.share-public { background:#F2F6F4; }
     box.hidden = false;
     box.innerHTML = hits.map(function (p) {
       return '<button type="button" class="att-result" data-emp-pick="' + esc(p.id) + '">' +
-        '<span class="who"><strong>' + esc(C.shortName(p.name) || p.id) + '</strong>' +
+        '<span class="who"><strong>' + esc(p.name || p.id) + '</strong>' +
         '<small>' + esc(p.id) + '</small></span></button>';
     }).join('');
     Array.prototype.forEach.call(box.querySelectorAll('[data-emp-pick]'), function (b) {
