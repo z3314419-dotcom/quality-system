@@ -2539,7 +2539,7 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.88-voice';
+  var BUILD = '2.9.89-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
   var MIC_UI = true;
@@ -5642,8 +5642,8 @@ body.share-public { background:#F2F6F4; }
       '<div class="req-body">' +
         (opText ? '<div class="req-done">' + esc(opText) + '</div>' : '') +
         (!opText && r.reason && requestStateOf(r) === 'pending' ? '<div class="req-why">محتاج موافقة: ' + esc(r.reason) + '</div>' : '') +
-        '<div class="req-line"><span>من</span> ' + esc(r.oldStatus || 'مفيش تسجيل سابق') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
-        '<div class="req-line"><span>إلى</span> ' + esc(r.newStatus || '—') + ' <em>' + esc(r.newComment || '') + '</em></div>' +
+        '<div class="req-line"><span>في الشيت</span> ' + esc(r.oldStatus || 'مفيش صف مسجل') + ' <em>' + esc(r.oldComment || '') + '</em></div>' +
+        '<div class="req-line"><span>المطلوب</span> ' + esc(r.newStatus || '—') + ' <em>' + esc(r.newComment || '') + '</em></div>' +
         '<div class="req-meta">' +
           (r.id ? 'رقم الطلب ' + esc(r.id) + ' · ' : '') +
           (withActions ? 'طلب: ' + esc(r.requestedBy) + ' — ' : '') + esc(arStamp(r.requestedAt)) +
@@ -5680,7 +5680,15 @@ body.share-public { background:#F2F6F4; }
   }
 
   /* شاشة «قبول طلبات التعديل» — للموافقة بس */
+  function loadApprovalsState() {
+    return api('attendanceApprovalsState', {}).then(function (data) {
+      state.approvalsOn = !(data && data.on === false);
+      if (state.view === 'reqApprovals') render();
+    }).catch(function () { /* مش حرج */ });
+  }
+
   function loadApprovals() {
+    loadApprovalsState();
     return cached('attendanceApprovals', null, 'approvals', function (data) {
       state.approvals = (data && data.items) || [];
       state.approvalsLoaded = true;
@@ -5724,7 +5732,19 @@ body.share-public { background:#F2F6F4; }
         ? decided.map(function (r) { return requestCard(r, false, decidedOpText(r)); }).join('')
         : '<section class="card"><div class="empty"><strong>مفيش عمليات سابقة</strong><span>أي طلب يتحسم هيظهر هنا بمن قرره وامتى.</span></div></section>';
     }
-    return '<section class="att-wrap">' + tabs + '<section class="card">' + head + '</section>' + body + '</section>';
+    var on = state.approvalsOn !== false;
+    var sw = '<section class="card appr-switch">' +
+      '<div class="card-head"><h2>خدمة الموافقات</h2>' +
+        '<span class="badge ' + (on ? 'badge-ok' : 'badge-warn') + '">' + (on ? 'شغالة' : 'متقفلة') + '</span>' +
+        '<div class="spacer"></div>' +
+        '<button type="button" class="btn btn-sm ' + (on ? 'btn-ghost' : 'btn-primary') + '" data-appr-toggle="' + (on ? 'off' : 'on') + '">' +
+          (on ? 'اقفلها' : 'شغّلها') + '</button>' +
+      '</div>' +
+      '<p class="submitted-note">' + (on
+        ? 'أي تعديل أو إرسال متأخر بيستنى موافقة هنا قبل ما يتنفذ.'
+        : 'الخدمة متقفلة: أي إرسال بيتنفذ فورًا على السجل من غير موافقة.') + '</p>' +
+    '</section>';
+    return '<section class="att-wrap">' + tabs + sw + '<section class="card">' + head + '</section>' + body + '</section>';
   }
 
   /* ============================================================
@@ -6091,6 +6111,20 @@ body.share-public { background:#F2F6F4; }
         if (ev && ev.preventDefault) ev.preventDefault();
         state.reqTab = btn.getAttribute('data-req-tab') === 'history' ? 'history' : 'pending';
         render();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-appr-toggle]'), function (btn) {
+      btn.onclick = function () {
+        var want = btn.getAttribute('data-appr-toggle') === 'on';
+        btn.disabled = true;
+        api('attendanceApprovalsSet', { on: want }).then(function (data) {
+          state.approvalsOn = !(data && data.on === false);
+          toast((data && data.message) || (want ? 'الموافقات شغالة' : 'الموافقات متقفلة'), 'ok');
+          render();
+        }).catch(function (err) {
+          toast((err && err.message) || 'مش قادر أغير الحالة.', 'err');
+          btn.disabled = false;
+        });
       };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-req-ok]'), function (btn) {
