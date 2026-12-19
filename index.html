@@ -2544,10 +2544,10 @@ body.share-public { background:#F2F6F4; }
 
   /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
      لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.115';
+  var BUILD = '2.9.116-voice';
 
   /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
-  var MIC_UI = false;
+  var MIC_UI = true;
 
   /* نفس نقاط الفورم القديم — صفحة الحضور بتشتغل بيهم زي الأصل */
   var OLD_TABLE_KEY = 'attendance_table_data';
@@ -5053,12 +5053,9 @@ body.share-public { background:#F2F6F4; }
           });
           localStorage.setItem(OLD_HISTORY_KEY, JSON.stringify(history));
         } catch (e) { /* ignore */ }
-        /* الصفوف اللي اتحولت لطلب مش بتتكتب في شيت الساعة ٦ قبل الموافقة */
-        var direct = (data && data.appendedRows) || [];
-        if (!direct.length) return { written: 0, none: true };
-        return api('attendanceSendSixAm', { rows: direct, clientId: clientId })
-          .then(function (r) { return r || {}; })
-          .catch(function () { return { error: true }; });
+        /* مفيش أي كتابة على شيت الساعة ٦ من المتصفح ولا من السيرفر.
+           كل حاجة بتتحفظ في سجلات التطبيق بس. */
+        return { written: 0, none: true };
       })
       .then(function (result) {
         var queued = !!(result && result.queued);
