@@ -2665,7 +2665,7 @@ body.share-public { background:#F2F6F4; }
 
   
 
-  var BUILD = '2.9.145';
+  var BUILD = '2.9.146';
 
    
   var MIC_UI = true;
@@ -5998,7 +5998,7 @@ body.share-public { background:#F2F6F4; }
   var AN_ORDER = ['Authorized', 'Unauthorized', 'Sick', '2nd Shift', '1st Shift', 'Line Stopagge', '3rd Shift'];
   var AN_POS_COLORS = ['#0f9d76', '#2E90FA', '#F79009', '#98A2B3'];
   var AN_SIZE_KEY = 'qs.an.size';
-  var anState = { loading: false, pct: 0, err: '', at: 0, expect: 1500000 };
+  var anState = { loading: false, pct: 0, err: '', at: 0, expect: 1500000, slow: false, started: 0 };
   var anTimer = null;
 
   function anColor(st) {
@@ -6040,13 +6040,18 @@ body.share-public { background:#F2F6F4; }
     anState.pct = 0;
     anState.err = '';
     anState.expect = anExpect();
+    anState.slow = false;
+    anState.started = Date.now();
     anPaint();
-    var started = Date.now();
+    clearTimeout(anTimer);
+    anTimer = setTimeout(function () { if (anState.loading) { anState.slow = true; render(); } }, 25000);
     var body = JSON.stringify({ action: 'attendanceBulk', token: state.token || '' });
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {   } }, 120000);
     function done(data) {
       clearTimeout(timer);
+      clearTimeout(anTimer);
+      anState.slow = false;
       anState.loading = false;
       anState.pct = 100;
       anState.at = Date.now();
@@ -6058,6 +6063,8 @@ body.share-public { background:#F2F6F4; }
     }
     function fail(msg) {
       clearTimeout(timer);
+      clearTimeout(anTimer);
+      anState.slow = false;
       anState.loading = false;
       anState.err = String(msg || 'فشل التحميل');
       state.attBulkErr = anState.err;
@@ -6225,7 +6232,7 @@ body.share-public { background:#F2F6F4; }
           '<span class="an-load-sz">حوالي 1.5 ميجا</span></div>' +
         '<div class="an-load-track"><div class="an-load-fill" data-an-bar><span class="an-load-pct" data-an-pct>0%</span></div></div>' +
         (anState.err ? '<div class="an-load-err">التحميل فشل: ' + esc(anState.err) + '</div>' : '') +
-        '<div style="margin-top:8px"><button type="button" class="btn btn-sm btn-ghost" data-an-refresh>حاول تاني</button></div>' +
+        ((anState.err || anState.slow) ? '<div style="margin-top:8px"><button type="button" class="btn btn-sm btn-ghost" data-an-refresh>حاول تاني</button></div>' : '') +
       '</section>';
       return '<section class="att-wrap">' + anFilterCard() + bar + '</section>';
     }
@@ -6355,6 +6362,8 @@ body.share-public { background:#F2F6F4; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-an-refresh]'), function (b) {
       b.onclick = function () {
         anState.err = '';
+        anState.slow = false;
+        anState.started = 0;
         state.attData = null;
         state.attBulkAt = 0;
         render();
