@@ -1878,9 +1878,6 @@ body.share-public { background:#F2F6F4; }
    
   .ver-tag { position: fixed; bottom: 4px; left: 8px; z-index: 40; font-size: 10px; color: #98A2B3;
     opacity: .8; pointer-events: none; direction: ltr; }
-  .ver-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; background: #B42318; color: #fff;
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; padding: 8px 12px; text-align: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 
 
    
@@ -1953,7 +1950,6 @@ body.share-public { background:#F2F6F4; }
 </style>
 </head>
 <body>
-<div id="verBar" class="ver-bar" hidden></div>
 <div class="ver-tag" id="verTag"></div>
 
 
@@ -2665,7 +2661,7 @@ body.share-public { background:#F2F6F4; }
 
   
 
-  var BUILD = '2.9.146';
+  var BUILD = '2.9.148';
 
    
   var MIC_UI = true;
@@ -2796,19 +2792,6 @@ body.share-public { background:#F2F6F4; }
     try {
       var tag = el('verTag');
       if (tag) tag.textContent = 'v' + BUILD;
-    } catch (e) {   }
-    try {
-      fetch(API_URL + '?action=version&_=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          var v = (j && j.data && j.data.version) || '';
-          if (!v || v === BUILD) return;
-          var bar = el('verBar');
-          if (!bar) return;
-          bar.textContent = 'في نسخة أحدث (' + v + ') — اقفل التطبيق وافتحه.';
-          bar.hidden = false;
-        })
-        .catch(function () {   });
     } catch (e) {   }
   }
 
