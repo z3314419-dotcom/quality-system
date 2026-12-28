@@ -1945,10 +1945,10 @@ body.share-public { background:#F2F6F4; }
   .an-load{padding:9px 12px}
   .an-load-top{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#344054}
   .an-load-sz{margin-inline-start:auto;color:#98A2B3;font-weight:600;font-size:10.5px}
-  .an-load-line{height:3px;border-radius:3px;margin-top:7px;overflow:hidden;
-    background:linear-gradient(90deg,#e6f7f1 0%,#0f9d76 50%,#e6f7f1 100%);background-size:200% 100%;
-    animation:anslide 1.25s linear infinite}
-  @keyframes anslide{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .an-load-track{height:18px;border-radius:9px;margin-top:8px;background:#EEF1F4;overflow:hidden}
+  .an-load-fill{height:100%;border-radius:9px;background:#0f9d76;min-width:32px;width:2%;
+    display:flex;align-items:center;justify-content:flex-end;padding-inline-end:7px;transition:width .25s ease}
+  .an-load-pct{font-size:10px;font-weight:800;color:#fff;line-height:1;direction:ltr}100%{background-position:-200% 0}}
   .an-load-err{font-size:11px;color:#B42318;font-weight:700;margin-top:7px}
 </style>
 </head>
@@ -2665,7 +2665,7 @@ body.share-public { background:#F2F6F4; }
 
   
 
-  var BUILD = '2.9.144';
+  var BUILD = '2.9.145';
 
    
   var MIC_UI = true;
@@ -6223,7 +6223,7 @@ body.share-public { background:#F2F6F4; }
       var bar = '<section class="card an-load">' +
         '<div class="an-load-top"><span>بيانات الجهاز بتنزل…</span>' +
           '<span class="an-load-sz">حوالي 1.5 ميجا</span></div>' +
-        '<div class="an-load-line"></div>' +
+        '<div class="an-load-track"><div class="an-load-fill" data-an-bar><span class="an-load-pct" data-an-pct>0%</span></div></div>' +
         (anState.err ? '<div class="an-load-err">التحميل فشل: ' + esc(anState.err) + '</div>' : '') +
         '<div style="margin-top:8px"><button type="button" class="btn btn-sm btn-ghost" data-an-refresh>حاول تاني</button></div>' +
       '</section>';
