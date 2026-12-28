@@ -2655,7 +2655,7 @@ body.share-public { background:#F2F6F4; }
 
   
 
-  var BUILD = '2.9.139';
+  var BUILD = '2.9.140';
 
    
   var MIC_UI = true;
@@ -5976,6 +5976,7 @@ body.share-public { background:#F2F6F4; }
   }
 
 
+
    
   var AN_COLORS = {
     'authorized': '#2E7D5B', 'unauthorized': '#B03A2E', 'sick': '#C08A2E',
@@ -6045,10 +6046,25 @@ body.share-public { background:#F2F6F4; }
         cases.push({
           id: key, name: String(e.n || ''), date: date, status: st,
           comment: String(s[3] || ''), team: String(s[4] || '').trim() || hrTeam,
-          position: pos
+          position: pos, stamp: String(s[6] || '')
         });
       }
     }
+    var picked = {}, dupes = 0, k2, stamp, cur, i1;
+    for (i1 = 0; i1 < cases.length; i1++) {
+      cur = cases[i1];
+      k2 = cur.id + '|' + cur.date;
+      stamp = String(cur.stamp || '');
+      if (picked[k2]) {
+        dupes++;
+        if (stamp >= picked[k2].stamp) picked[k2] = { stamp: stamp, c: cur };
+      } else {
+        picked[k2] = { stamp: stamp, c: cur };
+      }
+    }
+    var dedup = [];
+    for (k2 in picked) if (Object.prototype.hasOwnProperty.call(picked, k2)) dedup.push(picked[k2].c);
+    cases = dedup;
     var byStatus = {}, byTeam = {}, byPos = {}, teamPos = {};
     var i2;
     for (i2 = 0; i2 < cases.length; i2++) {
@@ -6072,7 +6088,7 @@ body.share-public { background:#F2F6F4; }
     return {
       cases: cases, total: cases.length, statuses: statuses,
       byTeam: byTeam, byPos: byPos, teamPos: teamPos,
-      days: anRangeDays(from, to)
+      days: anRangeDays(from, to), dupes: dupes
     };
   }
   function anBar(label, total, parts, colors) {
@@ -6111,7 +6127,8 @@ body.share-public { background:#F2F6F4; }
         '<label class="an-f"><span>إلى</span><input type="date" data-an-to value="' + esc(state.anTo) + '"></label>' +
       '</div>' +
       '<div class="an-meta"><span class="an-chip">' + a.days + ' يوم</span>' +
-        '<span class="an-chip grey">' + a.total + ' حالة</span>' +
+        '<span class="an-chip grey">' + a.total + ' يوم موظف</span>' +
+        (a.dupes ? ('<span class="an-at">اتشال ' + a.dupes + ' صف مكرر</span>') : '') +
         '<span class="an-at">' + (atTxt ? ('النسخة اتحملت ' + atTxt) : '') + '</span></div>' +
     '</section>';
 
@@ -6193,6 +6210,10 @@ body.share-public { background:#F2F6F4; }
       '<table class="an-tbl"><tr><th>الحالة</th><th class="n">عدد</th><th class="p">%</th></tr>' + rows + '</table></section>';
 
     var shown = state.anStatus ? a.cases.filter(function (c) { return c.status === state.anStatus; }) : a.cases;
+    shown = shown.slice().sort(function (x, y) {
+      if (x.date !== y.date) return x.date < y.date ? 1 : -1;
+      return String(x.name) < String(y.name) ? -1 : 1;
+    });
     var groups = {}, order = [];
     for (i = 0; i < shown.length; i++) {
       var st = shown[i].status;
