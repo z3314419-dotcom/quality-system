@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f9d76">
 <title>Quality Platform</title>
 <style>
-/* ============================================================
-   Quality System — التنسيق
-   ============================================================ */
+ 
 
 :root {
   --brand: #0f9d76;
@@ -57,7 +58,7 @@
 
 * { box-sizing: border-box; }
 
-/* العناصر المخفية لازم تختفي مهما كان الـ display بتاعها */
+ 
 [hidden] { display: none !important; }
 
 html { height: 100%; overflow-x: hidden; }
@@ -78,7 +79,7 @@ p { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--brand-strong); }
 
-/* ===================== شاشة التحميل ===================== */
+ 
 
 .boot {
   position: fixed; inset: 0; display: grid; place-items: center; z-index: 100;
@@ -116,7 +117,7 @@ a { color: var(--brand-strong); }
 .boot-text { color: var(--muted); font-size: 14px; }
 @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .7; transform: scale(.97); } }
 
-/* ===================== الدخول ===================== */
+ 
 
 .auth {
   min-height: 100dvh;
@@ -125,7 +126,7 @@ a { color: var(--brand-strong); }
   background: #fafaf8;
 }
 
-/* العمود الداكن */
+ 
 .auth-side {
   position: relative; overflow: hidden; background: #0b0f10; color: #fff;
   display: flex; flex-direction: column; justify-content: space-between;
@@ -166,7 +167,7 @@ a { color: var(--brand-strong); }
 .auth-side-foot { position: relative; color: rgba(255, 255, 255, .7); font-size: 13px; }
 .auth-side-foot .rule { height: 1px; background: rgba(255, 255, 255, .14); margin-bottom: 16px; }
 
-/* الفورم */
+ 
 .auth-panel {
   display: flex; flex-direction: column; justify-content: center;
   padding: 0 8vw; background: #fafaf8;
@@ -215,7 +216,7 @@ a { color: var(--brand-strong); }
 .link-btn { border: none; background: none; color: #6b7280; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
 .link-btn:hover { color: #101828; }
 
-/* ===================== الهيكل ===================== */
+ 
 
 .shell {
   display: grid;
@@ -277,7 +278,7 @@ a { color: var(--brand-strong); }
 
 .view { padding: 22px 26px 64px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; max-width: 1280px; }
 
-/* ===================== عناصر ===================== */
+ 
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -340,7 +341,7 @@ a { color: var(--brand-strong); }
 .badge-danger { background: var(--danger-soft); color: var(--danger); }
 .badge-warn { background: var(--warn-soft); color: var(--warn); }
 .badge-info { background: var(--info-soft); color: var(--info); }
-/* شيب الحالة جوّه الدفعة: زرار بشكل بادج، بيفتح الطلب */
+ 
 .badge-btn { font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; line-height: 1.4; }
 .badge-btn:hover { filter: brightness(.96); }
 .log-block.is-focus { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
@@ -350,7 +351,7 @@ a { color: var(--brand-strong); }
 .stat small { color: var(--muted); font-size: 12px; display: block; }
 .stat strong { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
 
-/* الجداول */
+ 
 .table-wrap { overflow: auto; max-height: 62vh; border-radius: var(--radius); }
 table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 table.data th, table.data td { padding: 11px 12px; text-align: start; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -374,7 +375,7 @@ table.data td.actions { display: flex; gap: 6px; }
 .filter-bar .field.grow { flex: 2 1 200px; }
 .filter-bar .spacer { margin-inline-start: auto; display: flex; gap: 8px; }
 
-/* الطلبات */
+ 
 .request {
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
   padding: 14px 18px; border-bottom: 1px solid var(--border);
@@ -386,13 +387,13 @@ table.data td.actions { display: flex; gap: 6px; }
 .request .controls { margin-inline-start: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .request select { padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); }
 
-/* تعليقات */
+ 
 .comment-row { display: flex; align-items: center; gap: 12px; padding: 11px 18px; border-bottom: 1px solid var(--border); }
 .comment-row:last-child { border-bottom: none; }
 .comment-row .txt { flex: 1; min-width: 0; }
 .comment-row small { color: var(--muted); font-size: 12px; display: block; }
 
-/* toast — شريط إشعار رفيع أسفل الشاشة، مش زرار */
+ 
 .toasts {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 60; pointer-events: none;
   display: grid; justify-items: center; gap: 6px; padding: 0 16px 12px;
@@ -411,7 +412,7 @@ table.data td.actions { display: flex; gap: 6px; }
 .toast.err::before { content: "!"; color: #fda29b; font-weight: 700; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* modal */
+ 
 .modal-backdrop { position: fixed; inset: 0; background: rgba(16, 24, 40, .5); display: grid; place-items: center; z-index: 70; padding: 20px; }
 .modal { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-lg); width: 100%; max-width: 420px; padding: 22px; display: grid; gap: 14px; }
 .modal h3 { font-size: 17px; }
@@ -420,7 +421,7 @@ table.data td.actions { display: flex; gap: 6px; }
 
 .skeleton { height: 14px; border-radius: 6px; background: var(--surface-2); animation: pulse 1.4s infinite; }
 
-/* ===================== الشات ===================== */
+ 
 
 .chat-card { display: flex; flex-direction: column; min-height: min(660px, calc(100dvh - 210px)); }
 .chat-body {
@@ -444,7 +445,7 @@ table.data td.actions { display: flex; gap: 6px; }
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
 }
 .chat-send input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
-/* ===================== الحقول ===================== */
+ 
 
 .field { display: grid; gap: 6px; }
 .field > span { font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -466,7 +467,7 @@ table.data td.actions { display: flex; gap: 6px; }
 
 
 
-/* ===================== الرسايل الصوتية ===================== */
+ 
 
 .mic-btn {
   width: 42px; height: 42px; flex: none; border-radius: 50%;
@@ -511,7 +512,7 @@ table.data td.actions { display: flex; gap: 6px; }
 .voice audio { width: min(240px, 58vw); height: 36px; }
 
 
-/* ===================== رسايل المساعد والملفات ===================== */
+ 
 
 .msg.assistant {
   align-self: stretch; max-width: min(92%, 720px); margin-inline: auto;
@@ -539,7 +540,7 @@ table.data td.actions { display: flex; gap: 6px; }
 .file-meta small { color: var(--muted); font-size: 11.5px; }
 .file-card .btn { margin-inline-start: auto; flex: none; }
 
-/* ===================== الشات على الشاشة كلها ===================== */
+ 
 
 .drawer-close { display: none; }
 
@@ -558,7 +559,7 @@ body.chat-mode .chat-body { max-height: none; min-height: 0; min-width: 0; overf
 .chat-body .msg { min-width: 0; }
 body.chat-mode .chat-send { padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
 
-/* ===================== موبايل ===================== */
+ 
 
 @media (max-width: 980px) {
   .auth { grid-template-columns: 1fr; }
@@ -586,13 +587,13 @@ body.chat-mode .chat-send { padding: 10px 14px calc(10px + env(safe-area-inset-b
   .form-grid .span-2 { grid-column: auto; }
   .today { display: none; }
 
-  /* القايمة الجانبية كدرج فوق الصفحة، والصفحة مش بتتحرك */
+   
   body.drawer-open { overflow: hidden; }
   .drawer-close { display: grid; margin-inline-start: auto; }
   .sidebar { overflow-y: auto; overscroll-behavior: contain; }
   .sidebar.is-open { box-shadow: var(--shadow-lg); }
 
-  /* المستخدمين: كروت بدل جدول عريض */
+   
   .table-wrap { max-height: none; }
   table.data.stack { min-width: 0; }
   table.data.stack thead { display: none; }
@@ -615,7 +616,7 @@ body.chat-mode .chat-send { padding: 10px 14px calc(10px + env(safe-area-inset-b
   table.data.stack .row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; width: 100%; }
   table.data.stack .row-actions .btn { flex: 1 1 auto; }
 
-  /* المستخدمين: كارت بشبكة عمودين — عمود تسميات ثابت وعمود قيم واحد */
+   
   table.data.stack.users-grid tr {
     display: block; padding: 8px 14px 12px;
   }
@@ -646,7 +647,7 @@ body.chat-mode .chat-send { padding: 10px 14px calc(10px + env(safe-area-inset-b
   }
   table.data.stack.users-grid .row-actions .btn { width: 100%; }
 
-  /* طلبات التسجيل: كل طلب كارت */
+   
   .request { flex-direction: column; align-items: stretch; gap: 10px; }
   .request .who { min-width: 0; }
   .request .controls { margin-inline-start: 0; width: 100%; }
@@ -662,7 +663,7 @@ body.chat-mode .chat-send { padding: 10px 14px calc(10px + env(safe-area-inset-b
   .overlay { display: none; }
 }
 
-/* ===================== قناة الدعم ===================== */
+ 
 
 .support-grid {
   display: grid; grid-template-columns: minmax(240px, 320px) 1fr;
@@ -706,7 +707,7 @@ body.chat-mode .thread-list { max-height: none; }
   .support-grid.is-thread .support-list { display: none; }
 }
 
-/* ===================== الإشعارات ===================== */
+ 
 
 .notify-prompt {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -720,7 +721,7 @@ body.chat-mode .thread-list { max-height: none; }
 }
 .badge-warn { background: var(--danger); color: #fff; border-color: transparent; }
 
-/* ===================== زر الرسائل الجديدة ===================== */
+ 
 
 .chat-card { position: relative; }
 .new-pill {
@@ -731,7 +732,7 @@ body.chat-mode .thread-list { max-height: none; }
 }
 .new-pill:hover { filter: brightness(1.08); }
 
-/* ===================== حسابي ===================== */
+ 
 
 .account-card { max-width: 560px; }
 .account-who { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
@@ -741,7 +742,7 @@ body.chat-mode .thread-list { max-height: none; }
 .form-error { color: var(--danger); font-size: 13px; font-weight: 600; }
 .form-ok { color: var(--brand-strong); font-size: 13px; font-weight: 700; }
 
-/* ===================== الصورة والاسم ===================== */
+ 
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .avatar-lg { width: 56px; height: 56px; font-size: 16px; }
 .avatar-xs { width: 22px; height: 22px; font-size: 9px; }
@@ -749,7 +750,7 @@ body.chat-mode .thread-list { max-height: none; }
 .photo-pick { cursor: pointer; }
 .account-block { display: grid; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
 
-/* ===================== تسجيل الحضور ===================== */
+ 
 .att-card { display: grid; gap: 0; }
 .att-form { display: grid; gap: 14px; min-width: 0; }
 .att-card .table-wrap { overflow-x: auto; }
@@ -764,7 +765,7 @@ body.chat-mode .thread-list { max-height: none; }
 .att-batch summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .att-batch ul { margin: 8px 0 0; padding-inline-start: 18px; font-size: 12px; color: var(--muted); }
 
-/* ===================== الغياب والإجازات: تصميم الكروت ===================== */
+ 
 .att-wrap { display: grid; gap: 14px; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {
@@ -805,7 +806,7 @@ body.chat-mode .thread-list { max-height: none; }
 .att-row-meta { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
 
 
-/* ===================== السحب للتحديث ===================== */
+ 
 .ptr {
   position: fixed; inset-inline: 0; top: 0; z-index: 90; height: 56px;
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -828,12 +829,12 @@ body.chat-mode .thread-list { max-height: none; }
 .ptr.is-done { color: var(--brand); }
 @keyframes ptr-spin { to { transform: rotate(360deg); } }
 
-/* ===================== فورم الحضور: عمود واحد بعرض الشاشة ===================== */
+ 
 .att-card { min-width: 0; overflow: hidden; }
 .att-form > .field { min-width: 0; }
 .att-form input, .att-form select, .att-form textarea { max-width: 100%; box-sizing: border-box; }
 
-/* التاريخ: المعروض يوم/شهر/سنة، والـ picker الأصلي فوقه شفاف */
+ 
 .att-date { position: relative; display: flex; align-items: center; min-width: 0; }
 .att-date #attDateText {
   width: 100%; padding: 11px 13px; padding-inline-end: 42px;
@@ -848,7 +849,7 @@ body.chat-mode .thread-list { max-height: none; }
 }
 .att-date #attDate::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 
-/* الحالة: قايمة منسدلة بعرض الشاشة */
+ 
 .att-form select { width: 100%; box-sizing: border-box; font-size: 14px; }
 .att-status-tag {
   display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
@@ -856,17 +857,17 @@ body.chat-mode .thread-list { max-height: none; }
   font-size: 11px; font-weight: 700; white-space: nowrap;
 }
 
-/* الفريق: 3 خانات بعرض الشاشة */
+ 
 .att-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
 .att-team button { width: 100%; padding: 9px 0; }
 
-/* التعليقات: صندوق بيسكرول لوحده */
+ 
 #attCommentSearch { width: 100%; }
 .att-comment-chips { max-height: 168px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
 .att-hint { margin: 0; }
 .att-add-comment { align-self: flex-start; }
 
-/* ===================== منتقي التعليقات ===================== */
+ 
 .cp-modal {
   max-width: 460px; padding: 0; gap: 0; display: flex; flex-direction: column;
   max-height: min(88dvh, 620px); overflow: hidden;
@@ -898,7 +899,7 @@ body.chat-mode .thread-list { max-height: none; }
 .att-comment-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip-x { display: inline-flex; align-items: center; gap: 6px; }
 
-/* ===================== سجل الإرسالات ===================== */
+ 
 .log-block { overflow: hidden; }
 .log-head {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -918,7 +919,7 @@ body.chat-mode .thread-list { max-height: none; }
 .log-table table.data { min-width: 760px; }
 .log-table th, .log-table td { white-space: nowrap; font-size: 12.5px; }
 .log-table td.wrap { white-space: normal; min-width: 120px; }
-/* منع أي جدول من تكبير الصفحة كلها: الجدول بيسكرول جوه الكارت */
+ 
 .att-wrap, .day-group, .log-block, .log-table { min-width: 0; max-width: 100%; }
 .log-block .table-wrap, .log-table { overflow-x: auto; }
 .log-table table.data { width: max-content; min-width: 100%; }
@@ -954,7 +955,7 @@ body.chat-mode .thread-list { max-height: none; }
 .chat-search-btn.is-active { background: var(--brand-soft, #e6f0ff); }
 [data-theme="dark"] .day-head { background: #23262b; }
 
-/* شريط التعديل */
+ 
 .edit-banner {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 10px 14px; background: var(--brand-soft); color: var(--brand-strong);
@@ -962,7 +963,7 @@ body.chat-mode .thread-list { max-height: none; }
 }
 .edit-banner .btn { margin-inline-start: auto; }
 
-/* قائمة خيارات الرسالة */
+ 
 .sheet-modal { max-width: 380px; padding: 8px; gap: 6px; }
 .sheet-item {
   width: 100%; text-align: center; padding: 13px 12px; border-radius: 10px;
@@ -974,7 +975,7 @@ body.chat-mode .thread-list { max-height: none; }
 .sheet-item.is-danger:hover { background: var(--danger-soft); }
 .sheet-item.is-cancel { background: transparent; color: var(--muted); }
 
-/* رسالة فشل التحديث بدل الصفحة البيضا */
+ 
 .boot-fail {
   position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px;
   background: var(--bg); color: var(--text); font: inherit; text-align: center; padding: 24px; z-index: 200;
@@ -985,7 +986,7 @@ body.chat-mode .thread-list { max-height: none; }
   font: inherit; font-weight: 700; cursor: pointer;
 }
 
-/* شريط التحديث الجديد */
+ 
 .update-bar {
   position: fixed; inset-inline: 12px; top: 10px; z-index: 95;
   display: flex; align-items: center; gap: 10px;
@@ -1002,7 +1003,7 @@ body.chat-mode .thread-list { max-height: none; }
 .sidebar-user { padding: 0 6px 10px; }
 .sidebar-user .user-chip { background: var(--surface-2); }
 
-/* ===== جدول سجل الإرسالات على الموبايل: كله جوه الكارت بدون سكرول أفقي ===== */
+ 
 .log-table.is-narrow { overflow-x: visible; }
 .log-table.is-narrow table.data {
   min-width: 0; width: 100%; table-layout: fixed; border-collapse: collapse;
@@ -1036,8 +1037,8 @@ tr.row-detail .rd span {
   color: var(--muted); text-decoration: none; border-bottom: 1px dashed currentColor;
 }
 
-/* ===================== مرفقات الشات: صور وملفات ===================== */
-/* صورة جوه الفقاعة بعرض الشات زي واتساب */
+ 
+ 
 .img-msg { margin-top: 2px; max-width: 100%; }
 .img-msg img {
   display: block; width: 330px; max-width: 100%; max-height: 380px;
@@ -1055,7 +1056,7 @@ tr.row-detail .rd span {
 .img-load:hover { color: var(--brand-strong); border-color: var(--brand); }
 .msg.assistant .img-load { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .16); color: #f3f4f2; }
 
-/* قايمة المرفقات: كاميرا / صور / ملف */
+ 
 .attach-menu {
   position: fixed; z-index: 60; inset-inline-start: 12px;
   bottom: calc(88px + env(safe-area-inset-bottom, 0px));
@@ -1071,7 +1072,7 @@ tr.row-detail .rd span {
 }
 .attach-menu button:hover { background: var(--brand-soft); }
 
-/* ===================== شكل واتساب: الكومبوزر والشيت والعارض ===================== */
+ 
 .chat-send { align-items: center; gap: 6px; }
 .chat-send input {
   border-radius: 22px; padding: 11px 16px; background: var(--surface-2);
@@ -1140,10 +1141,10 @@ tr.row-detail .rd span {
   border-radius: 999px; padding: 9px 18px; font-size: 14px;
 }
 
-/* فقاعة الصوت بشكل واتساب */
+ 
 .voice { border-radius: 14px; }
 
-/* ===================== وضع المحرر قبل الإرسال ===================== */
+ 
 .pending-bar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface-2);
@@ -1163,14 +1164,14 @@ tr.row-detail .rd span {
 }
 .pending-count { font-size: 12px; color: var(--muted); }
 
-/* كارت الخطأ بتاع شاشة البداية */
+ 
 .boot-err { color: rgba(255, 255, 255, .92); font-size: 13px; max-width: 260px; line-height: 1.6; margin: 0; }
 .boot-retry {
   margin-top: 6px; padding: 10px 24px; border-radius: 999px; border: 0;
   background: #fff; color: var(--brand-strong); font: inherit; font-weight: 700; cursor: pointer;
 }
 
-/* اختيارات سريعة للمساعد الذكي */
+ 
 .quick-chips {
   display: flex; gap: 8px; padding: 10px 12px 2px; overflow-x: auto;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -1190,12 +1191,12 @@ tr.row-detail .rd span {
   background: var(--surface); color: var(--text); font: inherit;
 }
 
-/* صلاحيات بنود الحضور في شاشة المستخدمين */
+ 
 .perm-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .perm-chip { padding: 5px 10px; font-size: 12px; }
 .perm-chip[disabled] { opacity: .55; cursor: default; }
 
-/* دروب داون الصلاحيات في شاشة المستخدمين */
+ 
 .perm-dd { position: relative; }
 .perm-btn {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1219,9 +1220,7 @@ tr.row-detail .rd span {
 .perm-opt input { width: 18px; height: 18px; accent-color: var(--brand); }
 
 
-/* ============================================================
-   Line Defects — شاشة إنجليزي (الشكل زي الموك أب)
-   ============================================================ */
+ 
 .def-screen { padding: 0 0 92px; direction: ltr; text-align: left; }
 .def-sheet { direction: ltr; text-align: left; }
 .def-savebar { direction: ltr; }
@@ -1305,7 +1304,7 @@ tr.row-detail .rd span {
 .def-hist-comment { font-size: 11.5px; color: var(--muted); margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
 table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* بحث «المرسل سابقًا» — فلترة بس */
+ 
 .hist-search { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
 .hist-search svg { width: 16px; height: 16px; flex: none; stroke: var(--muted); fill: none; stroke-width: 2; stroke-linecap: round; }
 .hist-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13px; padding: 3px 0; color: inherit; }
@@ -1313,7 +1312,7 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 .hist-clear { border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 0 2px; cursor: pointer; }
 .hist-empty { margin-top: 12px; }
 
-/* صف عيوب منظم في «المرسل سابقًا» */
+ 
 .dhist-day { margin-top: 12px; }
 .dhist-row { border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; margin-top: 10px; background: var(--surface); }
 .dhist-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
@@ -1335,20 +1334,20 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 .dhist-note { margin: 0; font-size: 11.5px; }
 .dhist-acts .btn { margin: 0; }
 
-/* شريط تابات جوه الشاشة (زي زرّين الدخول / حساب جديد) */
+ 
 .screen-tabs { display: flex; gap: 22px; margin: 0 0 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
 .screen-tab {
   padding: 0 0 11px; background: none; border: none; border-bottom: 2px solid transparent;
   color: var(--muted); font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; font-family: inherit;
 }
 .screen-tab.is-active { color: var(--text); border-bottom-color: var(--brand); }
-/* على الموبايل: أربع تابات في «الحضور والغياب» بيلفّوا على سطرين بدل ما يتقصّوا */
+ 
 @media (max-width: 560px) {
   .screen-tabs { gap: 8px 16px; flex-wrap: wrap; }
   .screen-tab { font-size: 12.5px; }
 }
 
-/* شاشة «بحث عن موظف»: زرارين جانب بعض، وسبينر جوه زرار بحث */
+ 
 .emp-actions { display: flex; gap: 10px; margin-top: 12px; }
 .emp-actions .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .btn-spin {
@@ -1358,13 +1357,11 @@ table.data td.wrap.pre, .rd.pre { white-space: pre-wrap; overflow-wrap: anywhere
 }
 .emp-cat-head { background: var(--brand); border-radius: var(--radius) var(--radius) 0 0; }
 .emp-cat-head .log-when { color: #fff; font-weight: 700; }
-.emp-cat .table-wrap { direction: ltr; }   /* الجداول تبدأ من أول عمود (TEAM) */
+.emp-cat .table-wrap { direction: ltr; }    
 .emp-table table, table.emp-table { width: max-content; min-width: 100%; }
 table.emp-table th { white-space: nowrap; }
 
-/* ============================================================
-   2.9.32 — قاعدة الموافقة، سبب الطلب، ونتايج البحث المتعددة
-   ============================================================ */
+ 
 .att-note {
   font-size: 12px; line-height: 1.7; color: var(--muted);
   padding: 0 2px 10px; text-align: start;
@@ -1388,9 +1385,7 @@ table.emp-table th { white-space: nowrap; }
 .req-ed-head strong { font-size: 15px; }
 .req-ed-head span { color: var(--muted); font-size: 12.5px; }
 
-/* ============================================================
-   2.9.34 — كومبوزر الشات بيكبر مع الكتابة (سطر واحد → ٥ سطور)
-   ============================================================ */
+ 
 .chat-send { align-items: flex-end; }
 .chat-send textarea {
   flex: 1; min-width: 0; display: block;
@@ -1406,9 +1401,7 @@ table.emp-table th { white-space: nowrap; }
 }
 .chat-send textarea::placeholder { color: var(--muted); opacity: .75; }
 
-/* ============================================================
-   2.9.36 — حالة تحميل واحدة لكل الشاشات + تغذية راجعة للقرارات
-   ============================================================ */
+ 
 .loading-block {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 12px; padding: 48px 20px; color: var(--muted); font-size: 13px; font-weight: 600;
@@ -1425,12 +1418,10 @@ table.emp-table th { white-space: nowrap; }
   background: var(--surface-2); border: 1px solid var(--danger);
   border-radius: 10px; padding: 8px 12px;
 }
-/* التنبيهات لازم تبان فوق نافذة القرار */
+ 
 .toasts { z-index: 120; }
 
-/* ============================================================
-   2.9.37 — كارت الشخص من الشات + تكبير الصورة
-   ============================================================ */
+ 
 .pf-tap { cursor: pointer; }
 .msg-name.pf-tap { text-decoration: none; }
 .msg-name.pf-tap:active { opacity: .65; }
@@ -1463,7 +1454,7 @@ table.emp-table th { white-space: nowrap; }
 }
 .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
 
-/* 2.9.42 — الكومبوزر بشكل pill + تكبير صورتي في القايمة وحسابي */
+ 
 .pf-av-tap { display: inline-flex; cursor: zoom-in; }
 .chat-send { align-items: center; gap: 8px; }
 .chat-send textarea {
@@ -1473,25 +1464,25 @@ table.emp-table th { white-space: nowrap; }
 .chat-send textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 .chat-send .mic-btn, .chat-send .send-btn { width: 44px; height: 44px; }
 
-/* 2.9.43 — هيدر واحد قصير لشاشات الشات (بدون شيب عدد الرسايل) */
+ 
 body.chat-view .topbar { padding-top: 6px; padding-bottom: 6px; }
 body.chat-view #pageSub { display: none; }
 body.chat-view .topbar-title h1 { font-size: 17px; }
 body.chat-view .chat-card > .card-head { display: none; }
 body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 0; }
 
-/* 2.9.44 — أيقونة الإرسال سهم لفوق (نفس وزن باقي الأيقونات) */
+ 
 .send-btn svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2;
   stroke-linecap: round; stroke-linejoin: round; transform: none; }
 .send-btn { background: var(--brand); }
 .chat-send .send-btn { width: 44px; height: 44px; }
 
-/* 2.9.48 — الكومبوزر: الأزرار ملزوقة تحت والمايك يختفي مع النص */
+ 
 .chat-send { align-items: flex-end; }
 .chat-send .mic-btn[hidden] { display: none; }
 .chat-send textarea { align-self: flex-end; }
 
-/* ===== 2.9.52 — الكومبوزر بعرض الشاشة: + | نص | سلوت واحد (مايك/سهم) ===== */
+ 
 .chat-send {
   display: flex; align-items: flex-end; gap: 2px; width: 100%;
   padding: 6px; background: var(--surface);
@@ -1519,9 +1510,7 @@ body.chat-view .chat-card { border-top-left-radius: 0; border-top-right-radius: 
 .chat-send .slot.has-text .mic-btn { display: none; }
 .chat-send .slot .send-btn:only-child { display: grid; }
 
-/* ============================================================
-   الشير — صفحة اللينكات + صفحة القراءة العامة
-   ============================================================ */
+ 
 .share-wrap { padding: 4px 2px 40px; }
 .share-lead { color:#5d6b70; font-size:13px; line-height:1.7; max-width:720px; margin:0 0 18px; }
 .share-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-bottom:26px; }
@@ -1562,7 +1551,7 @@ body.share-public { background:#F2F6F4; }
 .share-public-block h2 { font-size:13.5px; color:#17343b; margin:20px 0 8px; }
 .share-public-foot { margin:22px 0 0; font-size:11.5px; line-height:1.7; color:#8b999e; border-top:1px solid #EDF1EF; padding-top:14px; }
 
-/* ===================== الشير: صفحة الإرسال ===================== */
+ 
 
 .send-wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 16px; }
 .send-lead { color: var(--muted); font-size: 13.5px; margin: 0; }
@@ -1651,7 +1640,7 @@ body.share-public { background:#F2F6F4; }
 [data-theme="dark"] .echip-x { background: #20252d; }
 [data-theme="dark"] .send-time input { background: #20252d; }
 
-/* شريط آخر تحديث (كاش المتصفح) */
+ 
 .stamp-bar {
   display: flex;
   align-items: center;
@@ -1674,7 +1663,7 @@ body.share-public { background:#F2F6F4; }
   color: #b8c2cc;
 }
 
-/* تحذير: مفيش داتا لليوم ده */
+ 
 .send-warn {
   margin: 10px 0 0;
   padding: 10px 12px;
@@ -1692,7 +1681,7 @@ body.share-public { background:#F2F6F4; }
   color: #f3d99a;
 }
 
-/* سطر مزامنة الداتا في صفحة الشير */
+ 
 .send-sync {
   margin-top: 8px;
   font-size: 12px;
@@ -1701,7 +1690,7 @@ body.share-public { background:#F2F6F4; }
 .send-sync .stamp-btn { margin-inline-start: 6px; padding: 2px 10px; font-size: 12px; min-height: 0; }
 [data-theme="dark"] .send-sync { color: #b8c2cc; }
 
-/* تابات صفحة القبول + سطر العملية اللي حصلت */
+ 
 .req-tabs { margin: 0 0 10px; }
 .req-done {
   margin: 8px 0 0;
@@ -1719,7 +1708,7 @@ body.share-public { background:#F2F6F4; }
   color: #a7f3d0;
 }
 
-/* ===================== صورة التسجيل + سطر من قرر الطلب ===================== */
+ 
 .su-photo { display: flex; align-items: center; gap: 12px; padding: 12px 0 4px; }
 .su-photo-btn {
   width: 64px; height: 64px; border-radius: 50%; flex: none; padding: 0; overflow: hidden;
@@ -1734,7 +1723,7 @@ body.share-public { background:#F2F6F4; }
 .su-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .req-approver { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted, #6b7280); }
 
-/* ===================== رسائل الخطأ وإعادة المحاولة ===================== */
+ 
 .err-detail {
   display: block; font-size: 12px; color: var(--muted, #6b7280);
   margin: 4px 0 10px; word-break: break-word;
@@ -1745,7 +1734,7 @@ body.share-public { background:#F2F6F4; }
 
 .stamp-off { font-size: 11px; color: #b45309; margin: 0 8px; }
 
-/* ===================== المستخدمين: قايمة مضغوطة ===================== */
+ 
 .users-card { padding-bottom: 6px; }
 .u-list { display: grid; }
 .u-row { border-top: 1px solid var(--border); }
@@ -1781,13 +1770,10 @@ body.share-public { background:#F2F6F4; }
   .u-head { padding: 8px 10px; }
 }
 
-/* اقتراحات بحث الموظف: بتتفلتر على الجهاز */
+ 
 #empSuggest { margin-top: 6px; }
 
-/* ============================================================
-   قايمة الحالات (الإجازات والغياب): صف مطوي لكل حالة
-   التاريخ والتعليق جنب بعض، والتعليق بيتقص بدل ما يمد الصف
-   ============================================================ */
+ 
 .lv-list { display: flex; flex-direction: column; }
 .lv-case { border-top: 1px solid var(--border); min-width: 0; }
 .lv-case:first-child { border-top: 0; }
@@ -1828,11 +1814,81 @@ body.share-public { background:#F2F6F4; }
 .appr-sync { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .appr-sync span { font-size: 11.5px; color: var(--muted); }
 
+
+   
+  .apr-wrap { margin-bottom: 12px; }
+  .apr-filter { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #E2E8F0;
+    border-radius: 14px; padding: 9px 11px; margin-bottom: 10px; }
+  .apr-filter-lbl { font-size: 12.5px; font-weight: 700; color: #46586A; flex: 0 0 auto; }
+  .apr-select { flex: 1 1 auto; font-family: inherit; font-size: 13px; font-weight: 600; color: #12222E;
+    background: #F5F8FC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 10px; outline: none; }
+  .apr-count { flex: 0 0 auto; font-size: 11.5px; color: #6B7A88; font-weight: 700; }
+  .apr-group { background: #F7F9FC; border: 1px solid #E1E8F1; border-radius: 18px; padding: 10px 9px 4px; }
+  .apr-group-head { display: flex; align-items: center; justify-content: space-between; padding: 0 5px 9px; }
+  .apr-group-head .t { font-size: 12.5px; font-weight: 700; color: #46586A; }
+  .apr-group-head .hint { font-size: 11px; color: #8A98A6; }
+  .apr-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; margin-bottom: 9px;
+    overflow: hidden; box-shadow: 0 1px 2px rgba(18,34,46,.04); }
+  .apr-card.is-open { border-color: #C9D8E8; box-shadow: 0 3px 10px rgba(31,59,87,.09); }
+  .apr-head { display: grid; grid-template-columns: 36px 1fr auto; grid-template-areas: "av nm ch" "av mt mt";
+    gap: 5px 10px; align-items: center; padding: 11px 12px; cursor: pointer; text-align: right; }
+  .apr-av { grid-area: av; width: 36px; height: 36px; border-radius: 11px; background: #E8EEF6; color: #2B5378;
+    font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .apr-who { grid-area: nm; min-width: 0; }
+  .apr-nm { font-size: 13px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; }
+  .apr-chev { grid-area: ch; font-size: 11px; color: #93A2B0; }
+  .apr-meta { grid-area: mt; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .apr-sub { font-size: 11.5px; color: #6B7A88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .apr-dot { margin: 0 5px; color: #C3CCD6; }
+  .apr-st { font-size: 11px; font-weight: 700; padding: 3.5px 8px; border-radius: 8px; border: 1px solid transparent;
+    flex: 0 0 auto; white-space: nowrap; }
+  .apr-st.ok { color: #1E8E5A; background: #E7F5EE; border-color: #CDEBDC; }
+  .apr-st.no { color: #B5342B; background: #FBEAE8; border-color: #F3D3CE; }
+  .apr-st.mid { color: #9A6A00; background: #FDF3DC; border-color: #F2E1B8; }
+  .apr-st.neu { color: #46586A; background: #EEF2F7; border-color: #E1E8F1; }
+  .apr-body { display: none; padding: 0 12px 12px; border-top: 1px dashed #E7EDF4; }
+  .apr-card.is-open .apr-body { display: block; }
+  .apr-cmp { display: flex; align-items: stretch; gap: 8px; margin-top: 11px; }
+  .apr-side { flex: 1 1 0; min-width: 0; background: #F8FAFC; border: 1px solid #E6EDF4; border-radius: 11px; padding: 8px 9px; }
+  .apr-side .apr-lbl { font-size: 10.5px; color: #8494A3; font-weight: 700; margin-bottom: 6px; }
+  .apr-cm { font-size: 12px; color: #33475B; margin-top: 7px; line-height: 1.45; min-height: 17px; word-break: break-word; }
+  .apr-arrow { flex: 0 0 22px; display: flex; align-items: center; justify-content: center; color: #A9B7C4; font-size: 15px; }
+  .apr-rows { margin-top: 11px; border-top: 1px solid #EDF1F6; padding-top: 9px; }
+  .apr-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 3.5px 0; }
+  .apr-row .k { color: #8494A3; flex: 0 0 auto; }
+  .apr-row .v { color: #28394A; font-weight: 600; text-align: left; word-break: break-word; }
+  .apr-done { margin-top: 9px; font-size: 12px; font-weight: 700; color: #46586A; }
+  .apr-acts { display: flex; gap: 8px; margin-top: 12px; }
+  .apr-btn { flex: 1 1 0; border-radius: 11px; padding: 10px 0; font-size: 13.5px; font-weight: 700;
+    font-family: inherit; border: 1px solid transparent; cursor: pointer; }
+  .apr-btn.primary { background: #1F3B57; color: #fff; }
+  .apr-btn.ghost { background: #fff; border-color: #E1C7C3; color: #B5342B; }
+  .apr-edit { display: block; width: 100%; margin-top: 8px; background: none; border: 0; padding: 6px 0;
+    font-family: inherit; font-size: 12px; font-weight: 600; color: #2B5378; cursor: pointer; }
+  .apr-decided { margin-top: 10px; font-size: 11.5px; color: #6B7A88; }
+  .apr-empty { text-align: center; font-size: 12.5px; color: #8A98A6; padding: 22px 8px; }
+
+  .apr-filter { display: flex; align-items: flex-end; gap: 8px; background: #fff; border: 1px solid #E2E8F0;
+    border-radius: 14px; padding: 9px 11px; margin-bottom: 10px; }
+  .apr-f { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .apr-f .apr-filter-lbl { font-size: 10.5px; font-weight: 700; color: #8494A3; }
+  .apr-f .apr-select { width: 100%; }
+
+   
+  .ver-tag { position: fixed; bottom: 4px; left: 8px; z-index: 40; font-size: 10px; color: #98A2B3;
+    opacity: .8; pointer-events: none; direction: ltr; }
+  .ver-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; background: #B42318; color: #fff;
+    font-size: 12.5px; font-weight: 700; line-height: 1.5; padding: 8px 12px; text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 </style>
 </head>
 <body>
+<div id="verBar" class="ver-bar" hidden></div>
+<div class="ver-tag" id="verTag"></div>
 
-<!-- ===================== مؤشر السحب للتحديث ===================== -->
+
+
 <div id="ptr" class="ptr" aria-hidden="true">
   <span class="ptr-arrow" id="ptrArrow">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
@@ -1841,7 +1897,7 @@ body.share-public { background:#F2F6F4; }
   <span class="ptr-text" id="ptrText">اسحب للتحديث</span>
 </div>
 
-<!-- ===================== أول تحميل ===================== -->
+
 <div id="boot" class="boot">
   <div class="boot-card">
     <div class="boot-logo">QS</div>
@@ -1851,7 +1907,7 @@ body.share-public { background:#F2F6F4; }
   </div>
 </div>
 
-<!-- ===================== الدخول والتسجيل ===================== -->
+
 <section id="authScreen" class="auth" hidden>
 
   <div class="auth-panel">
@@ -1864,7 +1920,7 @@ body.share-public { background:#F2F6F4; }
         <button type="button" class="auth-tab" data-tab="signup" role="tab">حساب جديد</button>
       </div>
 
-      <!-- دخول -->
+      
       <form id="loginForm" class="auth-form" novalidate>
         <label class="field">
           <span>ID</span>
@@ -1879,7 +1935,7 @@ body.share-public { background:#F2F6F4; }
         <p class="auth-hint">الحساب الجديد بيتفتح بعد موافقة الأدمن.</p>
       </form>
 
-      <!-- تسجيل -->
+      
       <form id="signupForm" class="auth-form" hidden novalidate>
         <label class="field">
           <span>ID</span>
@@ -1919,7 +1975,7 @@ body.share-public { background:#F2F6F4; }
         <p class="auth-hint">الصلاحية بيحددها الأدمن، والحساب بيفتح بعد موافقته.</p>
       </form>
 
-      <!-- تم إرسال الطلب -->
+      
       <div id="signupDone" class="auth-done" hidden>
         <div class="auth-done-icon">✓</div>
         <h3>طلبك اتبعت</h3>
@@ -1927,7 +1983,7 @@ body.share-public { background:#F2F6F4; }
         <button type="button" class="btn btn-ghost btn-block" id="backToLogin">رجوع لتسجيل الدخول</button>
       </div>
 
-      <!-- أول تشغيل -->
+      
       <div id="bootstrapBox" class="auth-form" hidden>
         <div class="notice">
           <strong>أول تشغيل</strong>
@@ -1971,7 +2027,7 @@ body.share-public { background:#F2F6F4; }
   </div>
 </section>
 
-<!-- ===================== البرنامج ===================== -->
+
 <div id="appShell" class="shell" hidden>
   <aside id="sidebar" class="sidebar" aria-label="القائمة">
     <div class="sidebar-head">
@@ -2024,8 +2080,8 @@ body.share-public { background:#F2F6F4; }
 <div id="modalRoot"></div>
 
 <script>
-  /* حرس ضد الصفحة البيضا: لو التطبيق ماقامش خلال ٨ ثواني (نسخة جديدة لسه
-     بتتنشر أو الملف اتكسر)، بنعرض رسالة وزرار تحديث بدل شاشة فاضية. */
+  
+
   setTimeout(function () {
     try {
       var shell = document.getElementById('appShell');
@@ -2038,14 +2094,12 @@ body.share-public { background:#F2F6F4; }
       box.innerHTML = '<p>حصلت مشكلة في التحديث.</p>' +
         '<button type="button" onclick="location.replace(location.pathname)">حدّث الصفحة</button>';
       document.body.appendChild(box);
-    } catch (e) { /* مفيش حاجة نعملها */ }
+    } catch (e) {   }
   }, 8000);
 </script>
 <script>
-/* ============================================================
-   core.js — pure logic shared by the app and the tests.
-   No DOM, no network. Everything here is a plain function.
-   ============================================================ */
+
+
 (function (root) {
   'use strict';
 
@@ -2061,7 +2115,7 @@ body.share-public { background:#F2F6F4; }
   var TEAMS = ['A', 'B', 'C'];
   var DEPARTMENTS = ['ASSEMPLY', 'LP'];
 
-  /* ---------- تقرير العيوب: القوايم ---------- */
+   
 
   var DEFECT_TYPES = [
     { value: 'dimensional', label: 'عيب أبعاد', tone: 'warn' },
@@ -2084,9 +2138,8 @@ body.share-public { background:#F2F6F4; }
     { value: 'closed', label: 'مغلق', tone: 'ok' }
   ];
 
-  /* حقول فورم تقرير العيوب.
-     عشان تغيّر الفورم بكرة: عدّل القايمة دي بس، وزوّد نفس الأعمدة في
-     تابة Reports في الشيت. مفيش أي مكان تاني بيعرف أسماء الحقول. */
+  
+
   var REPORT_FIELDS = [
     { key: 'date', label: 'التاريخ', type: 'date', required: true },
     { key: 'department', label: 'القسم', type: 'select', options: DEPARTMENTS, required: true },
@@ -2130,7 +2183,7 @@ body.share-public { background:#F2F6F4; }
     return { ok: Object.keys(errors).length === 0, errors: errors };
   }
 
-  /* أول اسمين بس للعرض؛ الاسم الكامل بيفضل زي ما هو في HR و Users */
+   
   function shortName(name) {
     var full = String(name === null || name === undefined ? '' : name).trim();
     var parts = full.split(/\s+/).filter(function (x) { return x; });
@@ -2160,7 +2213,7 @@ body.share-public { background:#F2F6F4; }
     return role === ROLES.ADMIN || role === ROLES.ADMIN_ASM || role === ROLES.ADMIN_LP;
   }
 
-  /* What a role may do. The server enforces the same table. */
+   
   function permissions(role) {
     if (role === ROLES.ADMIN) {
       return {
@@ -2192,16 +2245,16 @@ body.share-public { background:#F2F6F4; }
     };
   }
 
-  /* اللي شغال النهاردة: الدخول والشات. فورم تقرير العيوب و«المرسل سابقًا»
-     مبنيين وبيتشغلوا بكرة بمفتاح واحد: FEATURES.report = true. */
+  
+
   var FEATURES = { report: false, attendance: true };
 
-  /* عيوب اللاينات: نفس الـ54 لاينة اللي في ملفه، بالترتيب، من غير أي تعديل */
+   
   var DEFECT_LINES = ['Back Door 1 346D','Back Door 2 346D','Luggage Room 346D','Rear Door 1 346D','Rear Door 2 346D','Roof 346D','Front Door LH 346D','Front Door RH 346D','Back Door 1 369D','Back Door 2 369D','Front Door RH 369D','Front Door LH 369D','Luggage Room 412B','Roof 369D','Rear Door 1 369D','Rear Door 2 369D','Cord Assy 412B','Floor Sub 412B','IP RHD 537D','IP LHD 537D C1','IP LHD 537D C2','IP CHR (LHD) C1','IP CHR (LHD) C2','IP CHR (LHD) C3','IP CHR (RHD)','Roof 537D','Front 537D','Rear Door 1 419D','Luggage 537D&419B','BACK DOOR 2 419D','BACK DOOR 1 419D','CH-R 130D IPNo.02','CH-R 130D ROOF','CH-R SmallFloor,No.3','CH-R SmallFloor,No.6','FRDOOR,RH130D','FRDOOR,LH130D','WIRE RR DOOR NO.1 130D','WIRE RR DOOR NO.2 130D','WIRE RR BUMPER 130D','WIRE BACK DOOR NO.1 130D','82191-F4170','8219B-02180','82191-04010','82191-F4090','8219B-F4050','82192-F4100','82191-F4140','82192-02470-2460','82192-02370-2360','578W Engine','578W Front Bumper','578W Rear Bumper','578W Luggage 2-3'];
 
   var DEFECT_SHIFTS = ['1st shift', '2nd shift', '3rd shift'];
 
-  /* الأقسام زي الرسم: كل قسم شريحة، والقسم المفتوح بس هو اللي بيظهر */
+   
   var DEFECT_SECTIONS = [
     { id: 'inspection', label: 'Inspection', fields: [['i1', '1st Inspection'], ['i2', '2nd Inspection'], ['i3', '3rd Inspection']] },
     { id: 'defects', label: 'Defects', fields: [['misslocation', 'Misslocation'], ['pack', 'Pack'], ['firewall', 'Firewall']] },
@@ -2210,9 +2263,8 @@ body.share-public { background:#F2F6F4; }
     { id: 'waiting', label: 'Waiting', fields: [['w1', 'Waiting 1st shift'], ['w2', 'Waiting 2nd shift'], ['w3', 'Waiting 3rd shift'], ['oven', 'Waiting oven'], ['hand', 'Hand'], ['et', 'E.T'], ['wFirewall', 'Waiting Firewall'], ['etLink', 'E.T Link Half']] }
   ];
 
-  /* القيمة المخزّنة إنجليزي زي النظام القديم (وبتتكتب في الشيت بالحرف،
-     «Line Stopagge» بجيم مضعّفة عن قصد)، والمعروض في القايمة زي ما هو مكتوب:
-     الورديات إنجليزي، والإجازات عربي. */
+  
+
   var ATT_STATUS = [
     { value: '1st Shift', label: '1st Shift' },
     { value: '2nd Shift', label: '2nd Shift' },
@@ -2239,7 +2291,7 @@ body.share-public { background:#F2F6F4; }
     return 'info';
   }
 
-  /* التنقل فوق بس. «حسابي» و«الدعم» و«تسجيل الخروج» في بلوك تحت. */
+   
   var NAV = [
     { id: 'home', label: 'الرئيسية', icon: 'chat', always: true },
     { id: 'attendance', label: 'الحضور والغياب', icon: 'clock', feature: 'attendance', group: 'attendance' },
@@ -2255,10 +2307,10 @@ body.share-public { background:#F2F6F4; }
     { id: 'share', label: 'الشير', icon: 'link', adminOnly: true }
   ];
 
-  /* بنود الحضور التلاتة بقت صلاحية لكل حساب، والأدمن العام معاه الكل */
+   
   var PERM_BY_VIEW = { attendance: 'attendance', submitted: 'submitted', requests: 'requests', empSearch: 'attendance', reqApprovals: 'approvals', reqHistory: 'approvals', defects: 'defects', defectsHistory: 'defects', assistant: 'assistant' };
 
-  /* تاب واحد جوه كل مجموعة: نفس شكل زرّين تسجيل الدخول / حساب جديد */
+   
   var TABS = {
     attendance: [
       { view: 'attendance', label: 'الغياب والإجازات', perm: 'attendance' },
@@ -2276,8 +2328,8 @@ body.share-public { background:#F2F6F4; }
 
   function groupOf(view) { return GROUP_OF[view] || ''; }
 
-  /* بند واحد لكل عنصر في الشريط: «الحضور والغياب» بيغطي تاباته التلاتة،
-     و«عيوب اللاينات» بيغطي تاباته الاتنين. أي منح قديم بيفتح المجموعة كلها. */
+  
+
   function normPerms(perms) {
     var p = perms || {};
     var att = p.attendance !== false || p.submitted !== false || p.requests !== false;
@@ -2320,7 +2372,7 @@ body.share-public { background:#F2F6F4; }
     return perms[need] !== false;
   }
 
-  /* ---------- validation ---------- */
+   
 
   function defectLabel(value) { return labelFor(DEFECT_TYPES, value); }
   function defectTone(value) { return toneFor(DEFECT_TYPES, value); }
@@ -2346,7 +2398,7 @@ body.share-public { background:#F2F6F4; }
     return null;
   }
 
-  /* ---------- data view helpers ---------- */
+   
 
   function filterRows(rows, filters) {
     filters = filters || {};
@@ -2403,7 +2455,7 @@ body.share-public { background:#F2F6F4; }
     return s;
   }
 
-  /* Excel needs a BOM to show Arabic properly. */
+   
   function toCsv(rows) {
     var lines = [CSV_HEADERS.map(function (h) { return csvCell(h[1]); }).join(',')];
     (rows || []).forEach(function (r) {
@@ -2412,7 +2464,7 @@ body.share-public { background:#F2F6F4; }
     return '\uFEFF' + lines.join('\r\n');
   }
 
-  /* ---------- HR ---------- */
+   
 
   function findEmployee(hrList, id) {
     var key = String(id || '').trim().toLowerCase();
@@ -2423,7 +2475,7 @@ body.share-public { background:#F2F6F4; }
     return null;
   }
 
-  /* ---------- dates ---------- */
+   
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -2461,7 +2513,7 @@ body.share-public { background:#F2F6F4; }
     return Number(m[3]) + ' ' + AR_MONTHS[Number(m[2]) - 1] + ' ' + h12 + ':' + m[5] + ' ' + suffix;
   }
 
-  /* ---------- misc ---------- */
+   
 
   function initials(name) {
     var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -2530,26 +2582,25 @@ body.share-public { background:#F2F6F4; }
 </script>
 <script>
 
-/* ============================================================
-   app.js — واجهة البرنامج
-   ============================================================ */
+
+
 
 (function () {
   'use strict';
 
-  /* ======== الإعداد ======== */
-  /* رابط الـ Web App بتاع Apps Script — متسجل هنا ومحدش بيشوفه في الواجهة.
-     لو عملت Deploy جديد، غيّر السطر ده وخلاص. */
+   
+  
+
   var API_URL = 'https://script.google.com/macros/s/AKfycbyUoBZxVJvdjSOHmCSsL7m0jrh3cwHzmScHm2BFiNCTei-swExBXaEMQXxhJIXD3_P1/exec';
 
-  /* رقم النسخة اللي الصفحة دي اتحمّلت بيه. لازم يطابق APP.VERSION في Code.gs.
-     لو مختلف معناها فيه Deploy جديد، والسحب للتحديث بيعمل Reload كامل. */
-  var BUILD = '2.9.118-voice';
+  
 
-  /* واجهة المايك: بتتولّد true لنسخة التطبيق و false لنسخة المتصفح النصية */
+  var BUILD = '2.9.138';
+
+   
   var MIC_UI = true;
 
-  /* نفس نقاط الفورم القديم — صفحة الحضور بتشتغل بيهم زي الأصل */
+   
   var OLD_TABLE_KEY = 'attendance_table_data';
   var OLD_HR_KEY = 'HR_DATA';
   var OLD_HISTORY_KEY = 'SEND_HISTORY';
@@ -2564,10 +2615,8 @@ body.share-public { background:#F2F6F4; }
     notify: 'qs.notify.v1'
   };
 
-  /* ============================================================
-     كاش المتصفح: الصفحة تفتح من الكاش فورًا وبعدين تجيب الجديد
-     المفتاح فيه رقم النسخة، فأي Deploy جديد بيلغي الكاش القديم
-     ============================================================ */
+  
+
 
   var CACHE_PREFIX = 'qs.cache.' + BUILD + '.';
 
@@ -2591,9 +2640,9 @@ body.share-public { background:#F2F6F4; }
     try {
       localStorage.setItem(cacheKey(name), payload);
     } catch (e) {
-      /* المساحة اتملت: نفضّي الكاش كله ونجرب مرة واحدة بس */
+       
       cacheClearAll();
-      try { localStorage.setItem(cacheKey(name), payload); } catch (e2) { /* ignore */ }
+      try { localStorage.setItem(cacheKey(name), payload); } catch (e2) {   }
     }
   }
 
@@ -2605,10 +2654,10 @@ body.share-public { background:#F2F6F4; }
         if (k && k.indexOf('qs.cache.') === 0) kill.push(k);
       }
       for (var j = 0; j < kill.length; j++) localStorage.removeItem(kill[j]);
-    } catch (e) { /* ignore */ }
+    } catch (e) {   }
   }
 
-  /* بيمسح كاش أي نسخة قديمة من البرنامج */
+   
   function cacheCleanOld() {
     try {
       var kill = [];
@@ -2617,10 +2666,10 @@ body.share-public { background:#F2F6F4; }
         if (k && k.indexOf('qs.cache.') === 0 && k.indexOf(CACHE_PREFIX) !== 0) kill.push(k);
       }
       for (var j = 0; j < kill.length; j++) localStorage.removeItem(kill[j]);
-    } catch (e) { /* ignore */ }
+    } catch (e) {   }
   }
 
-  /* دمج قوايم بالـ id: الجديد بيتضاف، الموجود بيتحدّث، ومفيش حاجة بتتمسح */
+   
   function mergeByIdList(prev, next) {
     var out = (prev || []).slice();
     var idx = {};
@@ -2638,14 +2687,13 @@ body.share-public { background:#F2F6F4; }
     try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; }
   }
 
-  /* بينت من الكاش فورًا، وبعدين بيجيب الجديد ويحدّث الكاش.
-     لو الجديد مفيش فيه أي تغيير: مفيش إعادة رسم (يعني مفيش رعشة).
-     لو النت وقع: بنفضل على الكاش وبنقول إننا أوفلاين. */
+  
+
   function cached(action, payload, name, apply, opts) {
     opts = opts || {};
     var hit = cacheGet(name);
     if (hit) {
-      try { apply(hit.data); state.dataAt = hit.at; state.fromCache = true; } catch (e) { /* كاش مش متوافق */ }
+      try { apply(hit.data); state.dataAt = hit.at; state.fromCache = true; } catch (e) {   }
     }
     return api(action, payload).then(function (data) {
       var merged = opts.merge ? opts.merge(hit ? hit.data : null, data) : data;
@@ -2661,7 +2709,7 @@ body.share-public { background:#F2F6F4; }
       return merged;
     }).catch(function (err) {
       if (hit) {
-        /* عندنا نسخة محفوظة: نعرضها ونقول أوفلاين بدل ما نفضل ندور */
+         
         state.offline = true;
         if (opts.offlineRender) opts.offlineRender();
         return hit.data;
@@ -2672,6 +2720,27 @@ body.share-public { background:#F2F6F4; }
   }
 
   var STAMP_VIEWS = { requests: 1, reqApprovals: 1, approvals: 1, users: 1, share: 1, attendance: 1, submitted: 1, defectsHistory: 1 };
+
+   
+  function verCheck() {
+    try {
+      var tag = el('verTag');
+      if (tag) tag.textContent = 'v' + BUILD;
+    } catch (e) {   }
+    try {
+      fetch(API_URL + '?action=version&_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var v = (j && j.data && j.data.version) || '';
+          if (!v || v === BUILD) return;
+          var bar = el('verBar');
+          if (!bar) return;
+          bar.textContent = 'في نسخة أحدث (' + v + ') — اقفل التطبيق وافتحه.';
+          bar.hidden = false;
+        })
+        .catch(function () {   });
+    } catch (e) {   }
+  }
 
   function stampBar() {
     if (!state.dataAt) return '';
@@ -2771,7 +2840,7 @@ body.share-public { background:#F2F6F4; }
 
   var C = window.Core;
 
-  /* ---------- الأفاتار ---------- */
+   
 
   function avatarHtml(employeeId, name, extra) {
     var key = String(employeeId || '');
@@ -2788,7 +2857,7 @@ body.share-public { background:#F2F6F4; }
       if (!data || !data.data) return;
       state.avatars[employeeId] = 'data:' + (data.mime || 'image/jpeg') + ';base64,' + data.data;
       applyAvatar(employeeId);
-    }).catch(function () { /* مفيش صورة */ });
+    }).catch(function () {   });
   }
 
   function applyAvatar(employeeId) {
@@ -2799,9 +2868,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     كارت الشخص: صورة كبيرة + الاسم + الوظيفة، والضغط على الصورة يكبّرها
-     ============================================================ */
+  
+
   function personById(employeeId) {
     var id = String(employeeId || '');
     if (!id) return null;
@@ -2823,7 +2891,7 @@ body.share-public { background:#F2F6F4; }
     return null;
   }
 
-  /* اسم صاحب الصورة: من HR أو المستخدمين أو الشات، وإلا الـ ID زي ما هو */
+   
   function personName(employeeId) {
     var p = personById(employeeId);
     return (p && p.name) || String(employeeId || '');
@@ -2860,7 +2928,7 @@ body.share-public { background:#F2F6F4; }
       '</div>';
     if (!state.avatars[id] && !state.avatarTried[id]) {
       loadAvatar(id);
-      /* أول ما الصورة توصل بنعيد رسم الكارت */
+       
       setTimeout(function () {
         var card = document.querySelector('.pf-card');
         if (card && card.getAttribute('data-pf-id') === id && state.avatars[id]) openProfile(id);
@@ -2870,7 +2938,7 @@ body.share-public { background:#F2F6F4; }
       loadOldHr().then(function () {
         var card = document.querySelector('.pf-card');
         if (card && card.getAttribute('data-pf-id') === id) openProfile(id);
-      }).catch(function () { /* ignore */ });
+      }).catch(function () {   });
     }
   }
 
@@ -2891,17 +2959,16 @@ body.share-public { background:#F2F6F4; }
     if (root.querySelector('.pf-card') || root.querySelector('.lightbox')) root.innerHTML = '';
   }
 
-  /* ============================================================
-     أدوات صغيرة
-     ============================================================ */
+  
+
 
   function el(id) { return document.getElementById(id); }
 
-  /* معرّف للرسالة يتولد عند الضغط على الإرسال، والسيرفر بيرفض التكرار بيه */
+   
   function newClientId() {
     try {
       if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
-    } catch (e) { /* ignore */ }
+    } catch (e) {   }
     return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
 
@@ -2948,7 +3015,7 @@ body.share-public { background:#F2F6F4; }
 
   function toast(message, kind) {
     var box = el('toasts');
-    /* نفس الرسالة مش بتتكرر فوق بعضها */
+     
     Array.prototype.slice.call(box.children).forEach(function (n) {
       if (n.getAttribute('data-msg') === message) n.remove();
     });
@@ -3000,9 +3067,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     الاتصال بالباك إند
-     ============================================================ */
+  
+
 
   function ApiError(code, message) {
     this.code = code;
@@ -3024,7 +3090,7 @@ body.share-public { background:#F2F6F4; }
     var url = API_URL;
     var init = { method: 'GET' };
 
-    /* أي طلب فيه توكن بيروح POST، عشان التوكن ما يظهرش في أي URL */
+     
     if (POST_ACTIONS[action] || (state.token && !options.forceGet)) {
       body.action = action;
       init = {
@@ -3042,14 +3108,14 @@ body.share-public { background:#F2F6F4; }
       url += (url.indexOf('?') >= 0 ? '&' : '?') + qs.join('&');
     }
 
-    /* مهلة: أي طلب بيقف من غير رد بيطلع خطأ بدل ما الشاشة تفضل على Loading */
+     
     var ms = options.timeout || (action === 'sendNow' ? 180000 : 25000);
     var ctrl = null;
     var timer = null;
     if (typeof AbortController !== 'undefined') {
       ctrl = new AbortController();
       init.signal = ctrl.signal;
-      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { /* ignore */ } }, ms);
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {   } }, ms);
     }
     var clearTimer = function () {
       if (timer) { clearTimeout(timer); timer = null; }
@@ -3081,21 +3147,20 @@ body.share-public { background:#F2F6F4; }
     }).then(function (v) { clearTimer(); return v; }, function (e) { clearTimer(); throw e; });
   }
 
-  /* ============================================================
-     الجلسة
-     ============================================================ */
+  
+
 
   function saveSession() {
     try {
       localStorage.setItem(STORE.session, JSON.stringify({ token: state.token, user: state.user }));
-    } catch (e) { /* التخزين مقفول */ }
+    } catch (e) {   }
   }
 
   function clearSession() {
     state.token = '';
     state.user = null;
     cacheClearAll();
-    try { localStorage.removeItem(STORE.session); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem(STORE.session); } catch (e) {   }
   }
 
   function loadSession() {
@@ -3125,9 +3190,8 @@ body.share-public { background:#F2F6F4; }
     refreshPing();
   }
 
-  /* ============================================================
-     المسودة (localStorage)
-     ============================================================ */
+  
+
 
   function draftKey() {
     return STORE.draft + '.' + (state.user ? state.user.employeeId : 'anon');
@@ -3144,12 +3208,11 @@ body.share-public { background:#F2F6F4; }
   function saveDraft() {
     try {
       localStorage.setItem(draftKey(), JSON.stringify(state.draft));
-    } catch (e) { /* ignore */ }
+    } catch (e) {   }
   }
 
-  /* ============================================================
-     شاشة الدخول
-     ============================================================ */
+  
+
 
   function setAuthTab(tab) {
     var tabs = el('authTabs');
@@ -3190,7 +3253,7 @@ body.share-public { background:#F2F6F4; }
     if (el('signupBtn')) el('signupBtn').disabled = true;
   }
 
-  /* ---------- صورة التسجيل: اختيار من الكاميرا أو الصور + معاينة ---------- */
+   
   var SU_PHOTO_HINT = 'من الكاميرا أو من الصور، وبتتصغّر لوحدها قبل الإرسال.';
 
   function setSignupPhoto(shot) {
@@ -3241,7 +3304,7 @@ body.share-public { background:#F2F6F4; }
     hint.className = 'form-hint' + (bad ? ' bad' : '');
   }
 
-  /* الاسم بيتجيب من قايمة HR أول ما يتكتب الـ ID */
+   
   function lookupSignupId() {
     var field = el('suId');
     if (!field) return;
@@ -3268,14 +3331,14 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* نسخة الصفحات: تخزين الصفحة نفسها في المتصفح عشان تفتح حتى لو النت واقع */
+   
   function registerShell() {
     try {
       if (!('serviceWorker' in navigator)) return;
       if (location.protocol !== 'https:') return;
       if (location.hostname.indexOf('github.io') < 0) return;
-      navigator.serviceWorker.register('sw.js').catch(function () { /* مش حرج */ });
-    } catch (e) { /* مش حرج */ }
+      navigator.serviceWorker.register('sw.js').catch(function () {   });
+    } catch (e) {   }
   }
 
   function watchNetwork() {
@@ -3286,7 +3349,7 @@ body.share-public { background:#F2F6F4; }
         if (state.user && state.view === 'attendance') startAttendanceView(true);
         else if (state.user) render();
       });
-    } catch (e) { /* مش حرج */ }
+    } catch (e) {   }
   }
 
   function refreshPing() {
@@ -3397,16 +3460,16 @@ body.share-public { background:#F2F6F4; }
       });
   }
 
-  /* ============================================================
-     الدخول للتطبيق
-     ============================================================ */
+  
+
 
   function enterApp() {
     el('authScreen').hidden = true;
     el('appShell').hidden = false;
     loadDraft();
     buildSidebar();
-    go('home');       /* بعد الدخول على طول على الرئيسية */
+    loadBulkData();
+    go('home');        
     refreshSupportBadge();
     startSupportBadgePoll();
     loadSeen();
@@ -3432,7 +3495,7 @@ body.share-public { background:#F2F6F4; }
       el('supportNav').onclick = function () { go('support'); };
       el('supportNav').classList.toggle('is-active', state.view === 'support');
     }
-    /* المساعد الذكي: الأدمن العام دايمًا، وأي حساب متفتحله الصلاحية */
+     
     if (el('assistantNav')) {
       var canAssistant = C.canView(state.user, 'assistant');
       el('assistantNav').hidden = !canAssistant;
@@ -3504,7 +3567,7 @@ body.share-public { background:#F2F6F4; }
     if (view === 'home') { loadMessages(true); startChatPoll(); } else { stopChatPoll(); }
     if (view === 'support') { loadSupport(true); startSupportPoll(); } else { stopSupportPoll(); }
     if (view === 'assistant') { loadAssistant(true); startAssistantPoll(); } else { stopAssistantPoll(); }
-    /* بند مش ممنوح للحساب: بنرجعه للرئيسية بدل ما نعرضله شاشة فاضية */
+     
     if (!C.canView(state.user, view)) {
       toast('البند ده مش ممنوح لحسابك. كلّم الأدمن العام.', 'err');
       go('home');
@@ -3524,7 +3587,7 @@ body.share-public { background:#F2F6F4; }
     if (view === 'empSearch') warmEmpSearch();
   }
 
-  /* ===== حالة تحميل واحدة لكل الشاشات ===== */
+   
   function loadingBlock(label) {
     return '<section class="card"><div class="loading-block">' +
       '<span class="spinner" aria-hidden="true"></span>' +
@@ -3543,7 +3606,7 @@ body.share-public { background:#F2F6F4; }
     try {
       paintView(view);
     } catch (e) {
-      /* أي شاشة ترمي خطأ: نعرض رسالة وزر «حاول تاني» بدل ما تفضل على اللودينج */
+       
       view.innerHTML = errorBlock('الشاشة مش راضية تترسم', e, state.view);
       bindView();
       return;
@@ -3572,12 +3635,12 @@ body.share-public { background:#F2F6F4; }
       if (card) {
         state.focusRequest = '';
         card.classList.add('is-focus');
-        try { card.scrollIntoView({ block: 'center' }); } catch (e) { /* مش حرج */ }
+        try { card.scrollIntoView({ block: 'center' }); } catch (e) {   }
       }
     }
   }
 
-  /* رسالة خطأ واضحة + زر إعادة محاولة بدل لودينج ما بيخلصش */
+   
   function errorBlock(title, err, viewName) {
     var msg = (err && (err.message || String(err))) || 'خطأ غير معروف';
     return '<section class="card"><div class="empty">' +
@@ -3607,9 +3670,8 @@ body.share-public { background:#F2F6F4; }
     else if (state.view === 'empSearch') view.innerHTML = renderEmpSearch();
   }
 
-  /* ============================================================
-     فورم الإرسال
-     ============================================================ */
+  
+
 
   function ensureHr(force) {
     if (state.hrLoaded && !force) return Promise.resolve();
@@ -3640,12 +3702,11 @@ body.share-public { background:#F2F6F4; }
         }).join('');
       }
       if (state.view === 'comments') render();
-    }).catch(function () { /* الصفحة بتشتغل من غير تعليقات */ });
+    }).catch(function () {   });
   }
 
-  /* ============================================================
-     الرئيسية — الشات العام
-     ============================================================ */
+  
+
 
   function chatCacheKey() {
     return STORE.chat + '.' + (state.user ? state.user.employeeId : 'anon');
@@ -3661,7 +3722,7 @@ body.share-public { background:#F2F6F4; }
   }
 
   function saveChatCache(list) {
-    try { localStorage.setItem(chatCacheKey(), JSON.stringify((list || []).slice(-120))); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(chatCacheKey(), JSON.stringify((list || []).slice(-120))); } catch (e) {   }
   }
 
   function mergeMessages(incoming) {
@@ -3670,7 +3731,7 @@ body.share-public { background:#F2F6F4; }
     (incoming || []).forEach(function (m) { if (m && m.id && !state.deleted[m.id]) byId[m.id] = m; });
     var list = Object.keys(byId).map(function (k) { return byId[k]; });
     list.sort(function (a, b) {
-      if (a.createdAt === b.createdAt) return 0;   /* نفس الثانية: بيفضل ترتيب الشيت */
+      if (a.createdAt === b.createdAt) return 0;    
       return a.createdAt < b.createdAt ? -1 : 1;
     });
     state.messages = list;
@@ -3695,7 +3756,7 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* تحديث صريح للشات: بيشتغل من أي مكان في المحادثة، وبيقوله وصل جديد ولا لأ */
+   
   function refreshChatNow() {
     var before = state.messages.length;
     var btn = el('chatRefresh');
@@ -3788,7 +3849,7 @@ body.share-public { background:#F2F6F4; }
       '</section>';
   }
 
-  /* مشغل الصوت المحفوظ على الجهاز: بيفضل موجود بعد أي إعادة رسم للشات */
+   
   var VOICE_URLS = {};
 
   function voicePlayerHtml(id, url) {
@@ -3842,7 +3903,7 @@ body.share-public { background:#F2F6F4; }
   }
 
 
-  /* ---------- الضغط الطويل على رسالة: نسخ / حذف ---------- */
+   
   function canDeleteMessage(m) {
     if (!m || m.isAssistant) return C.isAdminRole(state.user.role);
     if (C.isAdminRole(state.user.role)) return true;
@@ -3875,7 +3936,7 @@ body.share-public { background:#F2F6F4; }
     body.addEventListener('touchend', cancel, { passive: true });
     body.addEventListener('touchcancel', cancel, { passive: true });
 
-    /* مسار تاني بنفس السلوك: pointer events (بتشتغل في الـ WebView وبالماوس) */
+     
     var pTimer = null;
     var pStart = null;
     function pCancel() { if (pTimer) { clearTimeout(pTimer); pTimer = null; } }
@@ -3970,7 +4031,7 @@ body.share-public { background:#F2F6F4; }
     }
   }
 
-  /* ---------- بحث في الشات (على السيرفر) ---------- */
+   
   function chatSearchState() {
     if (!state.chatSearch) state.chatSearch = { open: false, q: '', items: [], count: 0, timer: null, scroll: 0 };
     return state.chatSearch;
@@ -4014,7 +4075,7 @@ body.share-public { background:#F2F6F4; }
     st.open = false;
     if (bar) bar.hidden = true;
     if (el('chatSearchBtn')) el('chatSearchBtn').classList.remove('is-active');
-    if (body) body.scrollTop = st.scroll || body.scrollTop;   /* نرجّع مكان القراءة */
+    if (body) body.scrollTop = st.scroll || body.scrollTop;    
   }
 
   function paintChatSearch() {
@@ -4046,7 +4107,7 @@ body.share-public { background:#F2F6F4; }
     st.q = q;
     if (q.length < 2) { st.items = []; st.count = 0; paintChatSearch(); return; }
     api('searchMessages', { q: q }).then(function (data) {
-      if (st.q !== q) return;             /* نتيجة قديمة: اتجاهلها */
+      if (st.q !== q) return;              
       st.items = (data && data.items) || [];
       st.count = (data && data.count) || 0;
       paintChatSearch();
@@ -4077,10 +4138,10 @@ body.share-public { background:#F2F6F4; }
       node.scrollIntoView({ block: 'center', behavior: 'smooth' });
       node.classList.add('msg-flash');
       setTimeout(function () { node.classList.remove('msg-flash'); }, 1800);
-    } catch (e) { /* مش حرج */ }
+    } catch (e) {   }
   }
 
-  /* علامة اتشافت: دفعة واحدة لكل فتح للشات، وبس للرسايل المعروضة فعلًا */
+   
   function markSeenBatch() {
     if (!state.user || document.hidden || state.view !== 'home') return;
     var me = String(state.user.employeeId);
@@ -4112,7 +4173,7 @@ body.share-public { background:#F2F6F4; }
       hidePill('chatNewPill');
       if (!document.hidden) markChatSeen();
     } else {
-      body.scrollTop = keepScroll;           /* مانقفزش: نسيب مكان القراءة زي ما هو */
+      body.scrollTop = keepScroll;            
       if (after > before) showPill('chatNewPill', after - before);
     }
     markSeenBatch();
@@ -4135,7 +4196,7 @@ body.share-public { background:#F2F6F4; }
     if (body) body.scrollTop = body.scrollHeight;
   }
 
-  /* الكومبوزر: سطر واحد في الأول، بيكبر مع الكتابة لحد ٥ سطور وبعد كده بيتحرك من جوه */
+   
   var COMPOSER_MAX_H = 132;
   function autoGrowComposer(node) {
     if (!node) return;
@@ -4143,7 +4204,7 @@ body.share-public { background:#F2F6F4; }
     var h = node.scrollHeight || 0;
     node.style.height = Math.min(h, COMPOSER_MAX_H) + 'px';
     node.style.overflowY = h > COMPOSER_MAX_H ? 'auto' : 'hidden';
-    /* السلوت الواحد: مايك وهو فاضي، وسهم إرسال أول ما يكتب */
+     
     var bar = node.parentNode;
     if (!bar) return;
     var slot = bar.querySelector('.slot');
@@ -4165,7 +4226,7 @@ body.share-public { background:#F2F6F4; }
     state.chatBusy = true;
     var clientId = newClientId();
     var btn = el('chatSend');
-    var btnIcon = btn ? btn.innerHTML : '';   /* الزرار فيه أيقونة — بنرجّعها بعد الإرسال */
+    var btnIcon = btn ? btn.innerHTML : '';    
     if (btn) { btn.disabled = true; btn.textContent = 'جاري الإرسال…'; }
     input.disabled = true;
     api('sendMessage', { text: text, clientId: clientId }).then(function (data) {
@@ -4176,7 +4237,7 @@ body.share-public { background:#F2F6F4; }
       paintChat();
       var body = el('chatBody');
       if (body) body.scrollTop = body.scrollHeight;
-      loadMessages(true);          /* بولينج فوري بعد الإرسال */
+      loadMessages(true);           
     }).catch(function (err) {
       toast(err.message, 'err');
     }).then(function () {
@@ -4188,9 +4249,8 @@ body.share-public { background:#F2F6F4; }
 
 
 
-  /* ============================================================
-     حسابي — تغيير كلمة المرور
-     ============================================================ */
+  
+
 
   function renderAccount() {
     var user = state.user || {};
@@ -4244,7 +4304,7 @@ body.share-public { background:#F2F6F4; }
     if (ok) { ok.hidden = kind !== 'ok'; }
   }
 
-  /* قص مربع في النص + تصغير، وبعدين base64 */
+   
   function squarePhoto(file, maxSide) {
     return new Promise(function (resolve, reject) {
       if (!file) { reject(new Error('مفيش صورة.')); return; }
@@ -4390,9 +4450,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     تسجيل الحضور — دفعة واحدة، والمسودة بتتحفظ في المتصفح
-     ============================================================ */
+  
+
 
   function attDraftKey() {
     return STORE.att + '.' + (state.user ? state.user.employeeId : 'anon');
@@ -4407,7 +4466,7 @@ body.share-public { background:#F2F6F4; }
   }
 
   function saveAttDraft() {
-    try { localStorage.setItem(attDraftKey(), JSON.stringify(state.att.rows)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(attDraftKey(), JSON.stringify(state.att.rows)); } catch (e) {   }
   }
 
   function attStatusOptions(current) {
@@ -4420,7 +4479,7 @@ body.share-public { background:#F2F6F4; }
     return String(v).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[Number(d)]; });
   }
 
-  /* طابع الوقت زي النظام القديم: ٢٠٢٦/١/١٩ ٨:٢٨:٥٥ ص */
+   
   function arStamp(iso) {
     var d = new Date(iso);
     if (!iso || isNaN(d.getTime())) return String(iso || '');
@@ -4462,7 +4521,7 @@ body.share-public { background:#F2F6F4; }
     }).join('') + '</div>';
   }
 
-  /* ---------- التعليقات: منتقي واحد ببحث واختيار متعدد ---------- */
+   
   function attCommentItems() {
     return (state.att.comments || []).map(function (c) {
       return typeof c === 'string' ? { text: c, source: 'app' } : c;
@@ -4487,7 +4546,7 @@ body.share-public { background:#F2F6F4; }
     }).join('');
   }
 
-  /* منتقي التعليقات: بحث جوه القايمة، اختيار متعدد، وإضافة جديد */
+   
   function openCommentPicker(focusNew) {
     var items = attCommentItems();
     var picked = attPicked();
@@ -4548,7 +4607,7 @@ body.share-public { background:#F2F6F4; }
     el('cpAddNew').onclick = function () {
       var value = String(el('cpNew').value || '').trim();
       if (value.length < 2) { toast('اكتب التعليق', 'err'); return; }
-      /* التعليق الجديد بيتكتب في تاب Comments بتاعنا */
+       
       api('attendanceAddComment', { text: value }).then(function () {
         if (picked.indexOf(value) < 0) picked.push(value);
         items.unshift({ text: value, source: 'app' });
@@ -4685,21 +4744,21 @@ body.share-public { background:#F2F6F4; }
         if (shown) shown.value = ddmmyyyy(date.value);
       };
       date.onclick = function () {
-        if (date.showPicker) { try { date.showPicker(); } catch (e) { /* مش مدعم */ } }
+        if (date.showPicker) { try { date.showPicker(); } catch (e) {   } }
       };
     }
 
     var search = el('attSearch');
     if (search) {
-      /* مفيش بحث وانت بتكتب — الزرار أو Enter بس */
+       
       search.oninput = function () {
         state.att.searchQuery = String(search.value || '');
-        state.att.seq = (state.att.seq || 0) + 1; /* أي رد قديم بيترمي */
+        state.att.seq = (state.att.seq || 0) + 1;  
       };
       search.onkeydown = function (ev) {
         if (ev.key === 'Enter') { ev.preventDefault(); runAttSearch(); }
       };
-      search.onfocus = function () { ensureHr().catch(function () { /* بيتبلّغ وقت البحث */ }); };
+      search.onfocus = function () { ensureHr().catch(function () {   }); };
     }
     if (el('attSearchGo')) el('attSearchGo').onclick = runAttSearch;
     Array.prototype.forEach.call(document.querySelectorAll('[data-att-pick]'), function (btn) {
@@ -4775,16 +4834,12 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* البحث عن الموظف:
-     - رقم: مطابقة الـ ID بالظبط، بعده البداية، بعده أي جزء من الرقم.
-     - نص: مطابقة الاسم (أول حروف أي كلمة).
-     - مفيش نتايج = رسالة، مش قايمة الموظفين كلها. */
+  
+
   var ATT_RESULT_LIMIT = 8;
 
-  /* بحث صريح: بيشتغل بس من زرار «بحث» أو Enter.
-     - نتيجة واحدة: بتتحوّل لموظف مختار والفورم يتعبّى.
-     - أكتر من واحدة: بتتعرض القايمة تختار منها.
-     - ولا واحدة: رسالة في الفورم، مش سكوت. */
+  
+
   function runAttSearch() {
     var input = el('attSearch');
     var q = input ? String(input.value || '').trim() : String(state.att.searchQuery || '').trim();
@@ -4851,9 +4906,9 @@ body.share-public { background:#F2F6F4; }
       return;
     }
 
-    /* مفيش في قايمة HR: نجرب بحث الـ ID في المستخدمين قبل ما نقول مفيش */
-    /* مفيش في القايمة المحلية: بنسأل السيرفر على الرقم على طول (مهما كان طوله)،
-       لأنه بيقرا تاب HR من الشيت مباشرةً — القايمة المحلية ممكن تكون قديمة. */
+     
+    
+
     state.att.results = [];
     state.att.searchCount = 0;
     state.att.searchNote = isNum ? 'بيدور…' : 'مفيش موظف بالاسم ده في قايمة الموظفين.';
@@ -4915,7 +4970,7 @@ body.share-public { background:#F2F6F4; }
       position: person.position || '',
       team: team
     };
-    /* الفريق بيتعبّى من سجل الموظف لو موجود؛ الحالة بيفضل هو اللي بيحددها */
+     
     if (team === 'A' || team === 'B' || team === 'C') state.att.team = team;
     state.att.results = [];
     state.att.searchQuery = '';
@@ -4945,7 +5000,7 @@ body.share-public { background:#F2F6F4; }
     var dupe = state.att.rows.some(function (r) {
       return String(r.employeeId) === String(person.employeeId) && r.date === date;
     });
-    /* التكرار مابقاش ممنوع: الصف المكرر بيتحول لطلب مستني موافقة على السيرفر */
+     
     if (dupe) showAttError('الموظف ' + person.employeeId + ' متكرر في نفس اليوم — الدفعة دي هتتحول لطلب مستني موافقة.');
 
     state.att.rows.push({
@@ -4972,7 +5027,7 @@ body.share-public { background:#F2F6F4; }
     var loginId = state.user ? String(state.user.employeeId) : '';
     if (!loginId) { showAttError('لازم تسجل دخول الأول.'); return; }
 
-    /* نفس الشكل اللي الفورم القديم كان بيبعته بالحرف */
+     
     var rows = state.att.rows.map(function (r) {
       return {
         loginId: loginId,
@@ -4996,8 +5051,8 @@ body.share-public { background:#F2F6F4; }
       if (b2) { b2.disabled = false; b2.textContent = 'إرسال الدفعة'; }
     }
 
-    /* التعديل بيمشي على نظامنا (بيستبدل صفوف دفعة قديمة عندنا) */
-    /* تعديل دفعة اتبعتت = طلب تعديل، مش تعديل مباشر */
+     
+     
     if (editId) {
       var batch = findBatch(editId);
       var changes = [];
@@ -5034,11 +5089,11 @@ body.share-public { background:#F2F6F4; }
       return;
     }
 
-    /* الإرسال: السيرفر بتاعنا هو اللي بيكتب الدفعة في شيت الساعة ٦،
-       مفيش أي نداء من المتصفح لنقاط الفورم القديم. */
+    
+
     var clientId = state.att.sendClientId || (state.att.sendClientId = newClientId());
-    /* سجل الإرسال = شيتنا + شيت الحضور الجديد. شيت الساعة ٦ بيتحاول بعده،
-       ولو اترفض (الشيت للقراءة بس) بيتحفظ في طابور السيرفر ومش بيمنع الإرسال. */
+    
+
     api('attendanceSubmit', { clientId: clientId, rows: state.att.rows })
       .then(function (data) {
         state.att.lastSubmit = data || {};
@@ -5052,10 +5107,13 @@ body.share-public { background:#F2F6F4; }
             rows: rows
           });
           localStorage.setItem(OLD_HISTORY_KEY, JSON.stringify(history));
-        } catch (e) { /* ignore */ }
-        /* مفيش أي كتابة على شيت الساعة ٦ من المتصفح ولا من السيرفر.
-           كل حاجة بتتحفظ في سجلات التطبيق بس. */
-        return { written: 0, none: true };
+        } catch (e) {   }
+         
+        var direct = (data && data.appendedRows) || [];
+        if (!direct.length) return { written: 0, none: true };
+        return api('attendanceSendSixAm', { rows: direct, clientId: clientId })
+          .then(function (r) { return r || {}; })
+          .catch(function () { return { error: true }; });
       })
       .then(function (result) {
         var queued = !!(result && result.queued);
@@ -5071,7 +5129,7 @@ body.share-public { background:#F2F6F4; }
         if (queued) msg += ' — هيتكتب في شيت الساعة ٦ أول ما يبقى متاح';
         toast(msg, 'ok');
         showAttError('');
-        /* لو كل الصفوف بقت طلبات، نوديه على شاشة الطلبات يشوفها */
+         
         if (!sub.appended && reqCount) { go('requests'); return; }
         render();
       })
@@ -5082,9 +5140,8 @@ body.share-public { background:#F2F6F4; }
       .then(done);
   }
 
-  /* ============================================================
-     Line Defects — الشاشة (إنجليزي بالكامل زي ما طلب)
-     ============================================================ */
+  
+
   function defState() {
     if (!state.defects) {
       state.defects = { date: C.isoToday(), team: '', shift: '2nd shift', line: '', counts: {}, comment: '', open: 'inspection', review: false };
@@ -5108,8 +5165,8 @@ body.share-public { background:#F2F6F4; }
     return n;
   }
 
-  /* النوته اللي هتتبعت: بس الخانات اللي فيها رقم */
-  /* نفس الرندرر للاتنين: نوته المراجعة قبل الحفظ وصف «المرسل سابقًا» */
+   
+   
   function defectsNoteText(row) {
     var d = row || {};
     var counts = d.counts || {};
@@ -5296,8 +5353,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* بلوكات العيوب جوه «المرسل سابقًا» */
-  /* نص منظم لصف عيوب — نفس شكل نوته المراجعة قبل الحفظ */
+   
+   
   function defectRowText(it) {
     return defectsNoteText(it);
   }
@@ -5340,7 +5397,7 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* كل صف زي نوته المراجعة بالحرف: سطر لكل بند، والتعليق والتوتال في الآخر */
+   
   function defectsHistoryHtml() {
     var items = (state.att && state.att.defects) || [];
     if (!items.length) return '';
@@ -5373,7 +5430,7 @@ body.share-public { background:#F2F6F4; }
     }).join('');
   }
 
-  /* بحث «المرسل سابقًا»: فلترة بس، مفيش أي كتابة */
+   
   function histSearchBar(placeholder) {
     var q = state.att.histQuery || '';
     return '<div class="hist-search">' +
@@ -5412,7 +5469,7 @@ body.share-public { background:#F2F6F4; }
     applyHistFilter();
   }
 
-  /* شريط التابات جوه الشاشة: نفس شكل زرّين تسجيل الدخول / حساب جديد */
+   
   function tabsStrip(tabs) {
     return '<div class="screen-tabs" role="tablist">' + tabs.map(function (t) {
       var on = state.view === t.view;
@@ -5441,8 +5498,8 @@ body.share-public { background:#F2F6F4; }
       (b && b.createdAt ? arStamp(b.createdAt) : '')].join(' ').toLowerCase();
   }
 
-  /* دفعات المستخدم نفسه بس — بنفس رقم الموظف اللي اتسجل وقت الإرسال.
-     نفس القاعدة لكل الأدوار، الأدمن مش استثناء. */
+  
+
   function ownBatches() {
     var me = String((state.user && state.user.employeeId) || '');
     return (state.att.batches || []).filter(function (b) {
@@ -5470,10 +5527,10 @@ body.share-public { background:#F2F6F4; }
       '</section>';
     }
 
-    /* على الموبايل: التاريخ/اللوجين/الفريق/الاسم بس، والباقي بيتفتح تحت كل صف */
-    /* كل حالة بقت صف مطوي واحد: التاريخ والتعليق جنب بعض، والسهم بيفتح الباقي */
+     
+     
     var narrow = isNarrowScreen();
-    /* تجميع الدفعات باليوم: الأحدث يوم أولًا، وجوه اليوم الأحدث دفعة أولًا */
+     
     var groups = [];
     var groupIndex = {};
     batches.forEach(function (b) {
@@ -5547,8 +5604,8 @@ body.share-public { background:#F2F6F4; }
     return '<section class="att-wrap">' + '<section class="card">' + head + '</section>' + searchCard + blocks + '</section>';
   }
 
-  /* نص النسخ بالظبط زي الفورم القديم: سطر الوقت، وبعدين لكل صف
-     Date / Team / Name / ID / Position / Status / Comment وسطر فاصل. */
+  
+
   function batchCopyText(b) {
     var text = '\u{1F552} ' + arStamp(b.createdAt) + '\n\n';
     (b.items || []).forEach(function (it) {
@@ -5626,9 +5683,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     الطلبات: طلبات التعديل، معلقة الأول
-     ============================================================ */
+  
+
   function loadRequests() {
     return cached('attendanceRequests', null, 'requests', function (data) {
       state.requests = (data && data.items) || [];
@@ -5644,7 +5700,7 @@ body.share-public { background:#F2F6F4; }
 
   var LEAVE_STATUSES = ['Sick', 'Unauthorized', 'Authorized', 'Line Stopagge'];
 
-  /* حالة الطلب من القرار المخزن، مش تخمين من الواجهة */
+   
   function requestStateOf(r) {
     if (r && r.state) return r.state;
     var s = (r && r.status) || '';
@@ -5673,8 +5729,8 @@ body.share-public { background:#F2F6F4; }
     return LEAVE_STATUSES.indexOf(r.newStatus) >= 0 ? 'إجازة' : 'تعديل';
   }
 
-  /* كارت الطلب — بيستخدمه تاب الطلبات (قراءة) وشاشة القبول (بقرارات) */
-  /* نص العملية اللي حصلت فعلاً: قبول / رفض / تعديل من حالة لحالة */
+   
+   
   function decidedOpText(r) {
     var st = requestStateOf(r);
     if (st === 'rejected') return 'تم الرفض';
@@ -5729,7 +5785,7 @@ body.share-public { background:#F2F6F4; }
     '</section>';
   }
 
-  /* تاب «طلبات التعديل» جوه الحضور: طلبات الحساب نفسه وحالتها بس، مفيش أزرار قرار */
+   
   function renderRequests() {
     if (!state.requestsLoaded) return loadingBlock('جاري تحميل طلباتك…');
     var items = state.requests || [];
@@ -5746,12 +5802,12 @@ body.share-public { background:#F2F6F4; }
     return '<section class="att-wrap"><section class="card">' + head + '</section>' + cards + '</section>';
   }
 
-  /* شاشة «قبول طلبات التعديل» — للموافقة بس */
+   
   function loadApprovalsState() {
     return api('attendanceApprovalsState', {}).then(function (data) {
       state.approvalsOn = !(data && data.on === false);
       if (state.view === 'reqApprovals') render();
-    }).catch(function () { /* مش حرج */ });
+    }).catch(function () {   });
   }
 
   function loadApprovals() {
@@ -5769,6 +5825,94 @@ body.share-public { background:#F2F6F4; }
   }
 
 
+  function aprStatusKind(s) {
+    var t = String(s || '');
+    if (/^unauthor/i.test(t)) return 'no';
+    if (/^sick/i.test(t)) return 'mid';
+    if (/author|shift/i.test(t)) return 'ok';
+    return 'neu';
+  }
+
+  function aprInitials(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(function (x) { return x; });
+    if (!parts.length) return '؟';
+    var a = parts[0].charAt(0);
+    var b = parts.length > 1 ? parts[1].charAt(0) : '';
+    return (a + b).toUpperCase();
+  }
+
+  function aprDayLabel(iso) {
+    var s = String(iso || '').slice(0, 10);
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return s;
+    var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    var mi = Number(m[2]) - 1;
+    return Number(m[3]) + ' ' + (months[mi] || m[2]);
+  }
+
+  function aprStatusChip(s) {
+    var t = String(s || '');
+    if (!t) return '<span class="apr-st neu">—</span>';
+    return '<span class="apr-st ' + aprStatusKind(t) + '">' + esc(t) + '</span>';
+  }
+
+  function aprCard(r, withActions, opText) {
+    var st = requestStateOf(r);
+    var pending = st === 'pending';
+    var open = String(state.reqOpen || '') === String(r.id);
+    var team = String(r.team || '');
+    var byName = '';
+    try { byName = personName(r.requestedBy) || ''; } catch (eP) { byName = ''; }
+    var sub = '<span dir="ltr">ID ' + esc(r.employeeId) + '</span>' +
+      (team ? '<span class="apr-dot">·</span><span dir="ltr">Team ' + esc(team) + '</span>' : '') +
+      '<span class="apr-dot">·</span><span>' + esc(aprDayLabel(r.date)) + '</span>';
+    var chip = pending ? aprStatusChip(r.newStatus) : requestChip(st);
+    var rows = '<div class="apr-row"><span class="k">رقم الطلب</span><span class="v" dir="ltr">' + esc(r.id || '—') + '</span></div>' +
+      '<div class="apr-row"><span class="k">اللي بعته</span><span class="v">' + esc(r.requestedBy || '—') + (byName ? ' — ' + esc(byName) : '') + '</span></div>' +
+      '<div class="apr-row"><span class="k">السبب</span><span class="v">' + esc(r.reason || '—') + '</span></div>' +
+      '<div class="apr-row"><span class="k">وقت الإرسال</span><span class="v" dir="ltr">' + esc(arStamp(r.requestedAt)) + '</span></div>' +
+      (r.decisionNote ? '<div class="apr-row"><span class="k">ملاحظة القرار</span><span class="v">' + esc(r.decisionNote) + '</span></div>' : '');
+    var body = '<div class="apr-body">' +
+      '<div class="apr-cmp">' +
+        '<div class="apr-side"><div class="apr-lbl">قبل</div>' + aprStatusChip(r.oldStatus) +
+          '<div class="apr-cm">' + esc(r.oldComment || '—') + '</div></div>' +
+        '<div class="apr-arrow">←</div>' +
+        '<div class="apr-side"><div class="apr-lbl">بعد</div>' + aprStatusChip(r.newStatus) +
+          '<div class="apr-cm">' + esc(r.newComment || '—') + '</div></div>' +
+      '</div>' +
+      '<div class="apr-rows">' + rows + '</div>' +
+      (opText ? '<div class="apr-done">' + esc(opText) + '</div>' : '') +
+      (withActions && pending
+        ? '<div class="apr-acts">' +
+            '<button type="button" class="apr-btn primary" data-req-ok="' + esc(r.id) + '">موافقة</button>' +
+            '<button type="button" class="apr-btn ghost" data-req-no="' + esc(r.id) + '">رفض</button>' +
+          '</div>' +
+          '<button type="button" class="apr-edit" data-req-edit="' + esc(r.id) + '">تعديل الطلب</button>'
+        : '') +
+      (r.decidedBy ? '<div class="apr-decided">قرار: ' + esc(personName(r.decidedBy) || r.decidedBy) + ' — ' + esc(arStamp(r.decidedAt)) + '</div>' : '') +
+      '</div>';
+    return '<section class="apr-card' + (open ? ' is-open' : '') + '" data-req-card="' + esc(r.id) + '">' +
+      '<div class="apr-head" data-apr-toggle="' + esc(r.id) + '">' +
+        '<div class="apr-av">' + esc(aprInitials(r.name)) + '</div>' +
+        '<div class="apr-who"><div class="apr-nm">' + esc(r.name || '') + '</div></div>' +
+        '<div class="apr-chev">' + (open ? '▲' : '▼') + '</div>' +
+        '<div class="apr-meta"><div class="apr-sub">' + sub + '</div>' + chip + '</div>' +
+      '</div>' + body +
+    '</section>';
+  }
+
+  function aprTypeLabel(reason) {
+    var t = String(reason || '').trim();
+    var map = {
+      'طلب متأخر الإرسال': 'إرسال متأخر',
+      'طلب تعديل': 'تغيير حالة',
+      'تعديل على سجل موجود': 'تعديل تعليق',
+      'مكرر في نفس اليوم': 'مكرر في نفس اليوم',
+      'الدفعة فيها أكتر من يوم': 'دفعة فيها أكتر من يوم'
+    };
+    return map[t] || t || 'بدون نوع';
+  }
+
   function renderReqApprovals() {
     if (!state.approvalsLoaded) return loadingBlock('جاري تحميل الطلبات…');
     var items = state.approvals || [];
@@ -5785,19 +5929,57 @@ body.share-public { background:#F2F6F4; }
       '<button type="button" data-req-tab="pending" class="' + (tab === 'pending' ? 'is-active' : '') + '">قبول الطلبات (' + pending.length + ')</button>' +
       '<button type="button" data-req-tab="history" class="' + (tab === 'history' ? 'is-active' : '') + '">العمليات السابقة (' + decided.length + ')</button>' +
     '</div>';
-    var head = '<div class="card-head"><h2>' + (tab === 'pending' ? 'قبول الطلبات' : 'العمليات السابقة') + '</h2>' +
-      '<span class="badge badge-muted">' + (tab === 'pending' ? pending.length : decided.length) + '</span>' +
-      '<div class="spacer"></div>' +
-    '</div>';
     var body;
     if (tab === 'pending') {
-      body = pending.length
-        ? pending.map(function (r) { return requestCard(r, true); }).join('')
-        : '<section class="card"><div class="empty"><strong>مفيش طلبات مستنية قرار</strong><span>أي تعديل على دفعة اتبعتت هيظهر هنا للموافقة أو الرفض.</span></div></section>';
+      var days = {}, types = {};
+      pending.forEach(function (r) {
+        var d = String(r.date || '').slice(0, 10);
+        if (d) days[d] = (days[d] || 0) + 1;
+        var ty = aprTypeLabel(r.reason);
+        types[ty] = (types[ty] || 0) + 1;
+      });
+      var dayList = Object.keys(days).sort();
+      var typeList = Object.keys(types).sort();
+      var pickedDay = (state.reqDate && days[state.reqDate]) ? state.reqDate : '';
+      var pickedType = (state.reqType && types[state.reqType]) ? state.reqType : '';
+      var shown = pending.filter(function (r) {
+        if (pickedDay && String(r.date || '').slice(0, 10) !== pickedDay) return false;
+        if (pickedType && aprTypeLabel(r.reason) !== pickedType) return false;
+        return true;
+      });
+      var dayOpts = '<option value="">كل الأيام (' + pending.length + ')</option>' + dayList.map(function (d) {
+        return '<option value="' + esc(d) + '"' + (d === pickedDay ? ' selected' : '') + '>' + esc(aprDayLabel(d)) + ' (' + days[d] + ')</option>';
+      }).join('');
+      var typeOpts = '<option value="">كل الأنواع (' + pending.length + ')</option>' + typeList.map(function (t) {
+        return '<option value="' + esc(t) + '"' + (t === pickedType ? ' selected' : '') + '>' + esc(t) + ' (' + types[t] + ')</option>';
+      }).join('');
+      var filt = pending.length
+        ? '<div class="apr-filter">' +
+            '<div class="apr-f"><label class="apr-filter-lbl">اليوم</label>' +
+              '<select class="apr-select" data-apr-date>' + dayOpts + '</select></div>' +
+            '<div class="apr-f"><label class="apr-filter-lbl">النوع</label>' +
+              '<select class="apr-select" data-apr-type>' + typeOpts + '</select></div>' +
+          '</div>'
+        : '';
+      var cards = shown.length
+        ? shown.map(function (r) { return aprCard(r, true); }).join('')
+        : '<div class="apr-empty">مفيش طلبات بالفلتر ده</div>';
+      var headTxt = 'مستنية الموافقة';
+      if (pickedDay) headTxt += ' — ' + aprDayLabel(pickedDay);
+      if (pickedType) headTxt += ' — ' + pickedType;
+      var head = '<div class="apr-group-head"><div class="t">' + esc(headTxt) + '</div>' +
+        '<div class="hint">' + shown.length + ' طلب · اضغط على الطلب تفتحه</div></div>';
+      body = '<section class="apr-wrap">' + filt +
+        (pending.length
+          ? '<div class="apr-group">' + head + cards + '</div>'
+          : '<div class="apr-group"><div class="apr-empty">مفيش طلبات مستنية قرار</div></div>') +
+        '</section>';
     } else {
-      body = decided.length
-        ? decided.map(function (r) { return requestCard(r, false, decidedOpText(r)); }).join('')
-        : '<section class="card"><div class="empty"><strong>مفيش عمليات سابقة</strong><span>أي طلب يتحسم هيظهر هنا بمن قرره وامتى.</span></div></section>';
+      body = '<section class="apr-wrap"><div class="apr-group">' +
+        (decided.length
+          ? decided.map(function (r) { return aprCard(r, false, decidedOpText(r)); }).join('')
+          : '<div class="apr-empty">مفيش عمليات سابقة</div>') +
+        '</div></section>';
     }
     var on = state.approvalsOn !== false;
     var sw = '<section class="card appr-switch">' +
@@ -5811,14 +5993,8 @@ body.share-public { background:#F2F6F4; }
         ? 'أي تعديل أو إرسال متأخر بيستنى موافقة هنا قبل ما يتنفذ.'
         : 'الخدمة متقفلة: أي إرسال بيتنفذ فورًا على السجل من غير موافقة.') + '</p>' +
     '</section>';
-    return '<section class="att-wrap">' + tabs + sw + '<section class="card">' + head + '</section>' + body + '</section>';
+    return '<section class="att-wrap">' + tabs + body + sw + '</section>';
   }
-
-  /* ============================================================
-     «بحث عن موظف»: كل اللي اتسجل على موظف واحد، جدول لكل نوع
-     ============================================================ */
-  var EMP_COLUMNS = ['TEAM', 'Month', 'Date', 'ID LEADER', 'DATE SENT', 'Name', 'ID', 'Status', 'Comment'];
-
   function renderEmpSearch() {
     var r = state.empResult;
     var form = '<section class="card">' +
@@ -5826,6 +6002,7 @@ body.share-public { background:#F2F6F4; }
         '<input id="empSearchQ" type="search" inputmode="search" autocomplete="off" dir="ltr" ' +
           'placeholder="Employee ID" value="' + esc(state.empQuery || '') + '"></label>' +
       '<div class="att-results" id="empSuggest" hidden></div>' +
+      bulkStatusLine() +
       '<div class="emp-actions">' +
         '<button type="button" class="btn btn-primary" id="empSearchBtn"' + (state.empBusy ? ' disabled' : '') + '>' +
           (state.empBusy ? '<span class="btn-spin"></span>' : '') + 'بحث</button>' +
@@ -5834,7 +6011,8 @@ body.share-public { background:#F2F6F4; }
     '</section>';
 
     if (state.empBusy) {
-      return '<section class="att-wrap">' + form + loadingBlock('جاري البحث…') + '</section>';
+      return '<section class="att-wrap">' + form + loadingBlock('جاري البحث…') +
+        '<section class="card"><div class="req-meta">أول بحث للموظف ده على الجهاز — بعد كده بيرجع فورًا من الكاش.</div></section></section>';
     }
     if (!r) {
       return '<section class="att-wrap">' + form +
@@ -5864,6 +6042,8 @@ body.share-public { background:#F2F6F4; }
             return esc(o.id) + (o.name ? ' — ' + esc(o.name) : '');
           }).join(' · ') + '</div>'
         : '') +
+      (state.empStale ? '<div class="req-meta">النتايج دي محفوظة على الجهاز — بيتحدّث في الخلفية…</div>' : '') +
+      (state.empNote ? '<div class="req-meta">' + esc(state.empNote) + '</div>' : '') +
     '</section>';
 
     var cats = (r.categories || []).map(function (c) {
@@ -5877,7 +6057,7 @@ body.share-public { background:#F2F6F4; }
           c.rows.map(function (row) {
             return '<tr>' + row.map(function (cell, idx) {
               var v = cell === null || cell === undefined ? '' : String(cell);
-              /* الحالة زي ما هي مخزنة في الشيت بالحرف، من غير ترجمة */
+               
               return '<td class="wrap">' + esc(v) + '</td>';
             }).join('') + '</tr>';
           }).join('') +
@@ -5920,7 +6100,16 @@ body.share-public { background:#F2F6F4; }
   }
 
   function warmEmpSearch() {
-    api('attendanceSearchWarm').catch(function () { /* مش حرج */ });
+    api('attendanceSearchWarm').catch(function () {   });
+    loadBulkData();
+     
+    var wq = state.empQuery;
+    if (!wq) return;
+    var wkey = empCacheKeyFor(wq, '');
+    if (!wkey) return;
+    api('attendanceEmployeeSearch', { q: wq, pick: '' }).then(function (data) {
+      if (data) cacheSet(wkey, data);
+    }).catch(function () {   });
   }
 
   function resetEmpSearch() {
@@ -5930,7 +6119,7 @@ body.share-public { background:#F2F6F4; }
     if (state.view === 'empSearch') render();
   }
 
-  /* فهرس الأسماء: بيتجاب مرة ويتخزن على الموبايل، والبحث بيدوّر فيه على الجهاز */
+   
   function loadNameIndex() {
     if (state.empIndexBusy) return Promise.resolve(state.empIndex || []);
     var hit = cacheGet('nameIndex');
@@ -6005,9 +6194,138 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* البحث صريح: الزرار أو Enter بس. مفيش بحث أثناء الكتابة.
-     pickId = الموظف اللي اتختار من الاقتراحات: بنبحث بيه بالظبط وبنكتبه في الخانة.
-     empSeq = رقم كل طلب، وأي رد قديم بيترمي — عشان رد بطيء مايدهسش نتيجة أحدث. */
+  
+
+   
+  function empDigits(v) { return String(v || '').replace(/[^0-9]/g, '').replace(/^0+/, ''); }
+  function empCacheKeyFor(q, picked) {
+    var id = empDigits(picked);
+    if (!id) {
+      var raw = String(q || '').trim();
+      if (/^[0-9]+$/.test(raw)) id = empDigits(raw);
+      else {
+        var hit = empIndexMatches(raw, 1);
+        if (hit && hit.length) id = empDigits(hit[0][0]);
+      }
+    }
+    return id ? 'emp:' + id : '';
+  }
+
+  
+
+  var BULK_KEY = 'attBulk';
+  function bulkSave(data) {
+    try { localStorage.setItem(cacheKey(BULK_KEY), JSON.stringify({ at: Date.now(), data: data })); }
+    catch (e) {   }
+  }
+  function loadBulkData(force) {
+    if (!state.attData) {
+      var hit = cacheGet(BULK_KEY);
+      if (hit && hit.data && hit.data.byEmp) {
+        state.attData = hit.data;
+        state.attBulkAt = hit.at || 0;
+      }
+    }
+    if (!force && state.attBulkAt && (Date.now() - state.attBulkAt) < 60 * 60 * 1000) return Promise.resolve(state.attData);
+    if (state.attBulkBusy) return Promise.resolve(state.attData);
+    state.attBulkBusy = true;
+    return api('attendanceBulk', {}, { timeout: 90000 }).then(function (data) {
+      state.attBulkBusy = false;
+      if (data && data.byEmp) {
+        state.attData = data;
+        state.attBulkAt = Date.now();
+        bulkSave(data);
+        if (state.view === 'empSearch') paintEmpSuggestions();
+      }
+      return state.attData;
+    }).catch(function (err) {
+       
+      return api('attendanceBulk', {}, { timeout: 90000 }).then(function (data2) {
+        state.attBulkBusy = false;
+        if (data2 && data2.byEmp) {
+          state.attData = data2;
+          state.attBulkAt = Date.now();
+          bulkSave(data2);
+          if (state.view === 'empSearch') paintEmpSuggestions();
+        }
+        return state.attData;
+      }).catch(function (err2) {
+        state.attBulkBusy = false;
+        state.attBulkErr = (err2 && err2.message) || (err && err.message) || 'فشل';
+        return state.attData;
+      });
+    });
+  }
+
+  function empCategoryOfLocal(status) {
+    var d = state.attData;
+    var st = String(status == null ? '' : status).trim().toLowerCase();
+    var list = (d && d.categories) || [];
+    for (var i = 0; i < list.length; i++) {
+      if ((list[i].statuses || []).indexOf(st) >= 0) return list[i].key;
+    }
+    return 'other';
+  }
+
+   
+   
+  function bulkStatusLine() {
+    var d = state.attData;
+    var msg = '';
+    if (d && d.byEmp) {
+      var n = 0; for (var k in d.byEmp) n++;
+      var at = state.attBulkAt ? new Date(state.attBulkAt) : null;
+      var hh = at ? ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2) : '';
+      msg = 'بيانات الجهاز: ' + n + ' موظف' + (hh ? (' · اتحملت ' + hh) : '');
+    } else if (state.attBulkBusy) {
+      msg = 'بيانات الجهاز لسه بتنزّل…';
+    } else if (state.attBulkErr) {
+      msg = 'التحميل فشل: ' + state.attBulkErr;
+    } else {
+      msg = 'مفيش نسخة على الجهاز لسه';
+    }
+    return '<div class="req-meta" id="bulkStatusLine">' + esc(msg) + '</div>';
+  }
+
+  function localEmpResult(empKey, q) {
+    var d = state.attData;
+    if (!d || !d.byEmp || !d.byEmp[empKey]) return null;
+    var e = d.byEmp[empKey];
+    var nm0 = e.n || (e.h && e.h.name) || '';
+    
+
+    var recs = [];
+    for (var z = 0; z < (e.r || []).length; z++) {
+      var s0 = e.r[z];
+      recs.push([s0[4], s0[1], s0[0], s0[5], s0[6], nm0, empKey, s0[2], s0[3]]);
+    }
+    var cats = {};
+    var i;
+    for (i = 0; i < d.categories.length; i++) cats[d.categories[i].key] = [];
+    for (i = 0; i < recs.length; i++) {
+      var k = empCategoryOfLocal(recs[i][7]);
+      if (!cats[k]) cats[k] = [];
+      cats[k].push(recs[i]);
+    }
+    var categories = [];
+    for (i = 0; i < d.categories.length; i++) {
+      var cat = d.categories[i];
+      var list = (cats[cat.key] || []).slice();
+      list.sort(function (a, b) { return a[2] < b[2] ? 1 : (a[2] > b[2] ? -1 : 0); });
+      categories.push({ key: cat.key, label: cat.label, count: list.length, rows: list.slice(0, 400) });
+    }
+    var nm = nm0;
+    return {
+      query: q,
+      employee: { id: empKey, name: nm, hr: e.h || null },
+      categories: categories,
+      requests: e.q || [],
+      total: recs.length,
+      others: [],
+      matches: [{ id: empKey, name: nm, count: recs.length }]
+    };
+  }
+
   function runEmpSearch(pickId) {
     var input = el('empSearchQ');
     var picked = pickId ? String(pickId).trim() : '';
@@ -6016,6 +6334,8 @@ body.share-public { background:#F2F6F4; }
       state.empQuery = '';
       state.empResult = null;
       state.empBusy = false;
+      state.empStale = null;
+      state.empNote = '';
       if (input) input.value = '';
       if (state.view === 'empSearch') render();
       toast('اكتب رقم الموظف الأول.', 'err');
@@ -6023,21 +6343,67 @@ body.share-public { background:#F2F6F4; }
     }
     if (picked && input) input.value = picked;
     state.empQuery = q;
-    state.empResult = null;
-    state.empBusy = true;
+    state.empNote = '';
     var seq = (state.empSeq = (state.empSeq || 0) + 1);
     var started = Date.now();
-    render();
+    var key = empCacheKeyFor(q, picked);
+    var empKey = key ? key.replace(/^emp:/, '') : '';
+     
+    if (!state.empMemo) state.empMemo = {};
+    var local = empKey ? (localEmpResult(empKey, q) || state.empMemo[empKey] || null) : null;
+    if (local) {
+      state.empResult = local;
+      state.empStale = state.attBulkAt || Date.now();
+      state.empBusy = false;
+      if (state.view === 'empSearch') render();
+    } else {
+      var cached = key ? cacheGet(key) : null;
+      if (cached && cached.data) {
+        state.empResult = cached.data;
+        state.empStale = cached.at;
+        state.empBusy = false;
+        if (state.view === 'empSearch') render();
+      } else {
+        state.empResult = null;
+        state.empStale = null;
+        state.empBusy = true;
+        if (state.attBulkBusy) state.empNote = 'بيحمّل بيانات الحضور كلها… أول مرة بس، وبعدها البحث فوري.';
+        if (state.view === 'empSearch') render();
+      }
+    }
+     
+    if (!state.empResult && empKey) {
+      loadBulkData().then(function () {
+        if (seq !== state.empSeq || state.empResult) return;
+        var late = localEmpResult(empKey, q);
+        if (!late) return;
+        state.empResult = late;
+        state.empStale = state.attBulkAt || Date.now();
+        state.empBusy = false;
+        state.empNote = '';
+        if (state.view === 'empSearch') render();
+      });
+    }
+     
     api('attendanceEmployeeSearch', { q: q, pick: picked }).then(function (data) {
       if (seq !== state.empSeq) return;
       state.empBusy = false;
       state.empMs = Date.now() - started;
+      state.empStale = null;
+      state.empNote = '';
       state.empResult = data || { query: q, employee: null, categories: [], requests: [], total: 0, others: [] };
+      if (key) cacheSet(key, state.empResult);
+      if (empKey) { state.empMemo = state.empMemo || {}; state.empMemo[empKey] = state.empResult; }
       if (state.view === 'empSearch') render();
     }).catch(function (err) {
       if (seq !== state.empSeq) return;
       state.empBusy = false;
       state.empMs = Date.now() - started;
+      if (state.empResult) {
+        state.empNote = 'السيرفر اتأخر — اللي معروض محفوظ على الجهاز من آخر مرة.';
+        if (state.view === 'empSearch') render();
+        return;
+      }
       if (state.view === 'empSearch') render();
       toast((err && err.message) || 'البحث فشل.', 'err');
     });
@@ -6067,19 +6433,19 @@ body.share-public { background:#F2F6F4; }
     if (!state.empIndex) loadNameIndex();
   }
 
-  /* بعد أي تعديل أو قرار: نعيد البحث المفتوح عشان البيانات تفضل ظاهرة ومحدّثة */
+   
   function refreshEmpSearch() {
     if (!state.empQuery) return;
     var pick = (state.empResult && state.empResult.employee && state.empResult.employee.id) || '';
     var seq = state.empSeq || 0;
     api('attendanceEmployeeSearch', { q: state.empQuery, pick: pick }).then(function (data) {
       if (seq !== (state.empSeq || 0)) return;
-      if (data) state.empResult = data;
+      if (data) { state.empResult = data; var rk = empCacheKeyFor(state.empQuery, pick); if (rk) cacheSet(rk, data); }
       if (state.view === 'empSearch') render();
-    }).catch(function () { /* مش حرج */ });
+    }).catch(function () {   });
   }
 
-  /* تحديث الطلب في الذاكرة فورًا بعد القرار، عشان الكارت يتغيّر من غير انتظار السيرفر */
+   
   function patchLocalRequest(id, patch) {
     [state.approvals, state.requests].forEach(function (list) {
       (list || []).forEach(function (x) {
@@ -6095,7 +6461,7 @@ body.share-public { background:#F2F6F4; }
     return null;
   }
 
-  /* مودال واحد للاتنين: تعديل الطلب المعلّق، أو الموافقة بالحالة والتعليق اللي الأدمن يكتبهم */
+   
   function openRequestEditor(id, mode) {
     var r = requestById(id);
     if (!r) { toast('الطلب مش موجود.', 'err'); return; }
@@ -6149,7 +6515,7 @@ body.share-public { background:#F2F6F4; }
             });
             close();
             toast((data && data.message) || 'اتحفظ تعديل الطلب', 'ok');
-            render();                 /* الكارت يتغيّر في مكانه على طول */
+            render();                  
             refreshEmpSearch();
             return loadApprovals();
           })
@@ -6165,7 +6531,7 @@ body.share-public { background:#F2F6F4; }
           });
           close();
           toast((data && data.message) || 'تمت الموافقة', 'ok');
-          render();                   /* الكارت يبقى «مقبول» والعداد ينقص فورًا */
+          render();                    
           refreshEmpSearch();
           return loadApprovals();
         })
@@ -6190,14 +6556,14 @@ body.share-public { background:#F2F6F4; }
     }).catch(function (err) { toast((err && err.message) || 'مش قادر أسجل القرار، جرّب تاني.', 'err'); });
   }
 
-  /* من «المرسل سابقًا» للطلب نفسه في تاب الطلبات */
+   
   function openRequest(requestId) {
     state.focusRequest = requestId || '';
     go(C.canView(state.user, 'reqApprovals') ? 'reqApprovals' : 'requests');
   }
 
   function bindRequests() {
-    /* تابات الشاشة: قبول الطلبات / العمليات السابقة */
+     
     Array.prototype.forEach.call(document.querySelectorAll('[data-req-tab]'), function (btn) {
       btn.onclick = function (ev) {
         if (ev && ev.preventDefault) ev.preventDefault();
@@ -6228,6 +6594,27 @@ body.share-public { background:#F2F6F4; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-req-no]'), function (btn) {
       btn.onclick = function () { decideRequest(btn.getAttribute('data-req-no'), 'reject'); };
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-apr-toggle]'), function (el) {
+      el.onclick = function () {
+        var id = el.getAttribute('data-apr-toggle') || '';
+        state.reqOpen = (String(state.reqOpen || '') === id) ? '' : id;
+        render();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-apr-date]'), function (sel) {
+      sel.onchange = function () {
+        state.reqDate = sel.value || '';
+        render();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-apr-type]'), function (sel) {
+      sel.onchange = function () {
+        state.reqType = sel.value || '';
+        render();
+      };
+    });
+
+
   }
 
   function isNarrowScreen() {
@@ -6235,7 +6622,7 @@ body.share-public { background:#F2F6F4; }
     catch (e) { return window.innerWidth <= 640; }
   }
 
-  /* لما المقاس يتغير بين موبايل وشاشة كبيرة: نعيد الرسم */
+   
   function watchWidth() {
     if (state.widthWatched) return;
     state.widthWatched = true;
@@ -6246,7 +6633,7 @@ body.share-public { background:#F2F6F4; }
       };
       if (mq.addEventListener) mq.addEventListener('change', onChange);
       else if (mq.addListener) mq.addListener(onChange);
-    } catch (e) { /* مش حرج */ }
+    } catch (e) {   }
   }
 
   function bindHistory() {
@@ -6268,7 +6655,7 @@ body.share-public { background:#F2F6F4; }
         var row = document.getElementById(id);
         if (!row) return;
         var open = !row.hidden;
-        /* حالة واحدة مفتوحة بس: اقفل الباقي قبل ما تفتح ده */
+         
         Array.prototype.forEach.call(document.querySelectorAll('.lv-detail, tr.row-detail'), function (r) {
           if (r !== row) r.hidden = true;
         });
@@ -6324,7 +6711,7 @@ body.share-public { background:#F2F6F4; }
     toast('بتعدل دفعة ' + arStamp(b.createdAt), 'ok');
   }
 
-  /* التعليقات من تاب Comments بتاعنا (نسخة من شيت الساعة ٦) */
+   
   function loadAttComments(silent) {
     var hit = cacheGet('attComments');
     if (hit && hit.data && hit.data.length) state.att.comments = hit.data.slice();
@@ -6340,11 +6727,11 @@ body.share-public { background:#F2F6F4; }
       if (mapped.length) cacheSet('attComments', mapped);
       if (silent || !changed) return;
       if (state.view === 'attendance') render();
-    }).catch(function () { /* القايمة مش حرجة */ });
+    }).catch(function () {   });
   }
 
-  /* قايمة الموظفين من HR_API القديم، وبتتخزن في HR_DATA زي الأصل */
-  /* قايمة الموظفين من عندنا (نسخة من تاب HR في شيت الساعة ٦)، وبتتخزن في HR_DATA زي الأصل */
+   
+   
   function loadOldHr(force) {
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(OLD_HR_KEY) || 'null'); } catch (e) { cached = null; }
@@ -6355,11 +6742,11 @@ body.share-public { background:#F2F6F4; }
     }
     return api('hr').then(function (data) {
       var fresh = (data && data.employees) || [];
-      /* دمج: مفيش موظف بيختفي لو الرد جه ناقص */
+       
       var list = mergeByIdList(cached instanceof Array ? cached : [], fresh);
       state.hr = list;
       state.hrLoaded = true;
-      try { localStorage.setItem(OLD_HR_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
+      try { localStorage.setItem(OLD_HR_KEY, JSON.stringify(list)); } catch (e) {   }
       return list;
     }).catch(function () {
       if (cached instanceof Array) { state.hr = cached; state.hrLoaded = true; return cached; }
@@ -6369,7 +6756,7 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* الجدول بيتحفظ بنفس مفتاح ومقاس الفورم القديم */
+   
   function saveOldTable() {
     var data = (state.att.rows || []).map(function (r) {
       return {
@@ -6377,7 +6764,7 @@ body.share-public { background:#F2F6F4; }
         team: r.team, status: r.status, comment: r.comment || ''
       };
     });
-    try { localStorage.setItem(OLD_TABLE_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(OLD_TABLE_KEY, JSON.stringify(data)); } catch (e) {   }
   }
 
   function loadOldTable() {
@@ -6391,27 +6778,27 @@ body.share-public { background:#F2F6F4; }
           comment: d.comment || ''
         };
       });
-    } catch (e) { /* ignore */ }
+    } catch (e) {   }
   }
 
-  /* شاشة الحضور: الفورم بيترسم على طول من المسودة المحلية، والبيانات بتتجاب في الخلفية.
-     أي تعطيل في الشبكة بيظهر كتحذير + زر «حاول تاني»، مش لودينج ما بيخلصش. */
+  
+
   function startAttendanceView(isRefresh) {
     state.attFormReady = true;
     if (!isRefresh) state.attLoadError = '';
     if (state.view === 'attendance') render();
     var hrBefore = (state.hr || []).length;
     var hr = loadOldHr(true).then(function (list) {
-      /* بنعيد الرسم بس لو القايمة اتغيّرت، عشان مفيش رعشة */
+       
       if ((list || []).length !== hrBefore && state.view === 'attendance') render();
-    }).catch(function () { /* القايمة مش حرجة */ });
+    }).catch(function () {   });
     var comments = loadAttComments();
     var data = loadAttendance();
     startAttWatchdog();
     return Promise.all([hr, comments, data]);
   }
 
-  /* لو البيانات ما وصلتش في ٢٠ ثانية: تحذير ظاهر بدل ما الشاشة تفضل معلّقة */
+   
   function startAttWatchdog() {
     if (state.attWatch) { clearTimeout(state.attWatch); state.attWatch = null; }
     state.attWatch = setTimeout(function () {
@@ -6452,9 +6839,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     الإشعارات والعدّادات
-     ============================================================ */
+  
+
 
   function seenKey() { return STORE.seen + '.' + (state.user ? state.user.employeeId : 'anon'); }
 
@@ -6467,7 +6853,7 @@ body.share-public { background:#F2F6F4; }
   }
 
   function saveSeen() {
-    try { localStorage.setItem(seenKey(), JSON.stringify(state.seen)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(seenKey(), JSON.stringify(state.seen)); } catch (e) {   }
   }
 
   function loadNotifyState() {
@@ -6476,7 +6862,7 @@ body.share-public { background:#F2F6F4; }
 
   function saveNotifyState(value) {
     state.notifyState = value;
-    try { localStorage.setItem(STORE.notify, value); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORE.notify, value); } catch (e) {   }
   }
 
   function updateUnreadBadges() {
@@ -6514,7 +6900,7 @@ body.share-public { background:#F2F6F4; }
         osc.start(at);
         osc.stop(at + 0.12);
       });
-    } catch (e) { /* الصوت مش حرج */ }
+    } catch (e) {   }
   }
 
   function canNotify() {
@@ -6526,7 +6912,7 @@ body.share-public { background:#F2F6F4; }
     try {
       var n = new Notification(title, { body: body || '', tag: tag || '', dir: 'rtl', lang: 'ar' });
       n.onclick = function () { try { window.focus(); } catch (e) {} try { n.close(); } catch (e) {} };
-    } catch (e) { /* الإشعار مش حرج */ }
+    } catch (e) {   }
   }
 
   function notifyChatMessage(m) {
@@ -6539,7 +6925,7 @@ body.share-public { background:#F2F6F4; }
     pushNotification('رد جديد على الدعم', 'افتح «الدعم» عشان تشوف الرد.', 'support');
   }
 
-  /* الرسايل اللي لسه ما اتعرضتش للمستخدم */
+   
   function collectFresh() {
     var me = state.user ? String(state.user.employeeId) : '';
     if (!state.seen.chatAt) {
@@ -6577,7 +6963,7 @@ body.share-public { background:#F2F6F4; }
     updateUnreadBadges();
   }
 
-  /* بعد أي تحميل للرسايل: إشعار للجديد، وبعدين تحديث العدّاد */
+   
   function afterMessages() {
     var fresh = collectFresh();
     if (fresh.length) {
@@ -6592,7 +6978,7 @@ body.share-public { background:#F2F6F4; }
     else { state.unread.chat = countUnreadChat(); updateUnreadBadges(); }
   }
 
-  /* رجوع التاب أو التركيز: بنسأل فورًا بدل ما نستنى البولينج */
+   
   function refreshActiveView() {
     if (!state.user || document.hidden) return;
     if (state.view === 'home') return loadMessages(true);
@@ -6601,7 +6987,7 @@ body.share-public { background:#F2F6F4; }
     return pollUnread();
   }
 
-  /* عدّاد خفيف للأندرويد وللشاشات التانية (نفس البولينج، مش أسرع) */
+   
   function pollUnread() {
     if (!state.user) return Promise.resolve();
     return api('unread', { since: state.seen.chatAt || '' }).then(function (data) {
@@ -6619,14 +7005,14 @@ body.share-public { background:#F2F6F4; }
         beep();
         notifySupportReply();
       }
-    }).catch(function () { /* العدّاد مش حرج */ });
+    }).catch(function () {   });
   }
 
   function startNotifyPoll() {
     if (state.notifyTimer) clearInterval(state.notifyTimer);
     state.notifyTimer = setInterval(function () {
       if (document.hidden) return;
-      if (state.view === 'home') return;   /* الشات بيحدّث نفسه كل 8 ثواني */
+      if (state.view === 'home') return;    
       pollUnread();
     }, 30000);
   }
@@ -6649,9 +7035,8 @@ body.share-public { background:#F2F6F4; }
       '</div>';
   }
 
-  /* ============================================================
-     قناة الدعم (الموظف ↔ المساعد الذكي)
-     ============================================================ */
+  
+
 
   function supportIntro() {
     return '<div class="msg assistant support-intro">' +
@@ -6661,7 +7046,7 @@ body.share-public { background:#F2F6F4; }
       '</div>';
   }
 
-  /* كومبوزر واحد الشكل للتلات شاشات: «+» في طرف، السلوت في الطرف التاني */
+   
   function supportComposerHtml_(placeholder) {
     return '<div class="chat-send" id="supportComposer">' +
         '<button type="button" class="plus-btn" id="supportAttachBtn" aria-label="إرفاق صورة أو ملف" title="إرفاق">' +
@@ -6701,9 +7086,8 @@ body.share-public { background:#F2F6F4; }
     }).join('');
   }
 
-  /* ============================================================
-     المساعد الذكي — شاشة الأدمن العام
-     ============================================================ */
+  
+
 
   function renderAssistant() {
     return '<section class="card chat-card">' +
@@ -6769,7 +7153,7 @@ body.share-public { background:#F2F6F4; }
     }).join('');
   }
 
-  /* الاختيارات السريعة: بتتبني جملة في خانة الكتابة، والباقي يقدر يعدله أو يكتب من الأول */
+   
   var ASSIST_PICK = { day: '', delivery: '' };
 
   function assistantCompose() {
@@ -6823,7 +7207,7 @@ body.share-public { background:#F2F6F4; }
     }
   }
 
-  /* الرد بيوصل من غير ما يقفل الشاشة: بنسأل كل ٢٠ ثانية وهي مفتوحة */
+   
   var ASSIST_POLL = null;
 
   function startAssistantPoll() {
@@ -7031,7 +7415,7 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* مرفق في الدعم أو المساعد: نفس مسار الصور المصغّرة */
+   
   function onSupportFilePicked(input) {
     if (!input || !input.files || !input.files.length) return;
     var file = input.files[0];
@@ -7085,7 +7469,7 @@ body.share-public { background:#F2F6F4; }
       paintSupport();
       var body = el('supportBody');
       if (body) body.scrollTop = body.scrollHeight;
-      loadSupport(true);          /* بولينج فوري بعد الإرسال */
+      loadSupport(true);           
     }).catch(function (err) {
       toast(err.message, 'err');
     }).then(function () {
@@ -7111,11 +7495,11 @@ body.share-public { background:#F2F6F4; }
     if (!state.user) return Promise.resolve();
     if (C.isAdminRole(state.user.role)) {
       return api('supportThreads').then(function (d) { updateSupportBadge(d.unread || 0); })
-        .catch(function () { /* الشارة مش حرجة */ });
+        .catch(function () {   });
     }
     return api('mySupport', { peek: 1 }).then(function (d) {
       updateSupportBadge(d.thread ? (d.thread.unreadEmployee || 0) : 0);
-    }).catch(function () { /* الشارة مش حرجة */ });
+    }).catch(function () {   });
   }
 
   function startSupportBadgePoll() {
@@ -7126,9 +7510,8 @@ body.share-public { background:#F2F6F4; }
     }, 60000);
   }
 
-  /* ============================================================
-     الرسايل الصوتية
-     ============================================================ */
+  
+
 
   var REC = { recorder: null, chunks: [], stream: null, startedAt: 0, timer: null, maxMs: 60000,
     blob: null, ms: 0, url: '', audio: null, playing: false };
@@ -7147,14 +7530,11 @@ body.share-public { background:#F2F6F4; }
     return ext.slice(0, 4);
   }
 
-  /* ============================================================
-     مرفقات الشات: صور وملفات
-     الملف بيتحفظ على جهاز المرسل في IndexedDB، ونسخة بتمشي في الشيت
-     عشان الطرف التاني يقدر يفتحها، وأول ما تفتح عنده بتتحفظ على جهازه.
-     ============================================================ */
+  
+
 
   var FILE_URLS = {};
-  var FILE_MAX_B64 = 1750000;      /* أقل من حد السيرفر ١٨٠٠٠٠٠ */
+  var FILE_MAX_B64 = 1750000;       
   var FILE_MAX_BYTES = 1300000;
   var IMG_MAX_PX = 1600;
 
@@ -7169,9 +7549,9 @@ body.share-public { background:#F2F6F4; }
     return null;
   }
 
-  /* من الجهاز الأول، ولو مش موجود بنجيبه مرة واحدة من السيرفر ونحفظه */
-  /* كاش متزامن للملفات: التنزيل لازم يبدأ جوه نفس لمسة المستخدم،
-     لأن كروم بيمنع التنزيل من iframe من غير لمسة (بيحصل من غير أي رسالة). */
+   
+  
+
   var FILE_HITS = {};
   function fileHitOf(id) { return FILE_HITS[String(id)] || null; }
   function rememberFileHit(id, hit) { if (hit && hit.blob) FILE_HITS[String(id)] = hit; }
@@ -7218,7 +7598,7 @@ body.share-public { background:#F2F6F4; }
       '</div>' + extra;
   }
 
-  /* فقاعة مرفق موحّدة للتلات شاشات: الصورة بتتعرض جوه الشات، وأي ملف تاني بيفضل كارت */
+   
   function attachBubbleHtml(m) {
     if (!m || !m.hasFile) return '';
     var id = String(m.id);
@@ -7239,7 +7619,7 @@ body.share-public { background:#F2F6F4; }
       '</div>';
   }
 
-  /* الصور بتحمّل لوحدها بالترتيب، واحدة ورا التانية، عشان الشات ما يتلخمش */
+   
   var IMG_AUTOLOAD = { busy: false };
   function autoLoadChatImages(root) {
     if (!root) return;
@@ -7255,7 +7635,7 @@ body.share-public { background:#F2F6F4; }
       if (FILE_URLS[id]) { paintImage(id, null); next(); return; }
       blobLoadOrFetch(id).then(function (hit) {
         if (hit && hit.blob) paintImage(id, hit.blob);
-      }).catch(function () { /* الكارت بيفضل مكانه لو التحميل فشل */ })
+      }).catch(function () {   })
         .then(function () { setTimeout(next, 120); });
     })();
   }
@@ -7297,7 +7677,7 @@ body.share-public { background:#F2F6F4; }
     if (box) box.hidden = true;
   }
 
-  /* تنزيل عادي: بلوب + رابط فيه اسم الملف — كروم بيحفظه في التنزيلات، وأندرويد بيفتحه بأي برنامج PDF */
+   
   function downloadBlob(hit) {
     var name = hit.name || 'file';
     var url = URL.createObjectURL(hit.blob);
@@ -7315,9 +7695,8 @@ body.share-public { background:#F2F6F4; }
     return true;
   }
 
-  /* لمسة واحدة: لو الملف متحضّر في الكاش، التنزيل بيبدأ فورًا جوه اللمسة.
-     لو لسه بيتحمّل، بنحضّره وبعدها بنعرض زرار «تنزيل» صريح — اللمسة التانية
-     هي اللي بتبدأ التنزيل، وكروم بيسمح بيها. */
+  
+
   function openChatFile(id) {
     var hit = fileHitOf(id);
     if (hit) { startFileOpen(id, hit, true); return Promise.resolve(); }
@@ -7343,9 +7722,8 @@ body.share-public { background:#F2F6F4; }
     }
   }
 
-  /* جوه تطبيق الأندرويد (WebView) التنزيل بالـ blob مش بيشتغل خالص.
-     العقد مع التطبيق: QSBridge.saveFile(base64, fileName, mime) ويرجّع
-     "ok:<uri>" أو "err:<reason>" — وأي حاجة تانية = فشل، وبنرجع للتنزيل العادي. */
+  
+
   function bridgeSaver() {
     var b = window.QSBridge;
     if (!b || typeof b.saveFile !== 'function') return null;
@@ -7369,7 +7747,7 @@ body.share-public { background:#F2F6F4; }
     };
   }
 
-  /* زرار الكارت بيتغيّر لـ «تنزيل» لما الملف يبقى متحضّر */
+   
   function markFileReady(id) {
     var key = String(id);
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-file="' + key.replace(/"/g, '') + '"]'), function (b) {
@@ -7380,7 +7758,7 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* تحضير مسبق لآخر ملف في الشات عشان اللمسة تبقى تنزيل فوري */
+   
   var PREFETCH_DONE = {};
   function prefetchChatFiles(root) {
     if (!root) return;
@@ -7394,7 +7772,7 @@ body.share-public { background:#F2F6F4; }
       if (Number(m.fileSize || 0) > 3000000) continue;
       PREFETCH_DONE[id] = true;
       count++;
-      blobLoadOrFetch(id).then(function () { markFileReady(id); }).catch(function () { /* بيتبلّغ وقت اللمس */ });
+      blobLoadOrFetch(id).then(function () { markFileReady(id); }).catch(function () {   });
     }
   }
 
@@ -7414,7 +7792,7 @@ body.share-public { background:#F2F6F4; }
     if (back) back.hidden = !open;
   }
 
-  /* تلات مصادر: كاميرا، صور الجهاز، أي ملف — لكل المستخدمين زي بعض */
+   
   var ATTACH_TARGET = 'chat';
   function openPicker(which) {
     hideAttachMenu();
@@ -7427,7 +7805,7 @@ body.share-public { background:#F2F6F4; }
     input.click();
   }
 
-  /* الصور بتتصغّر على الجهاز قبل الإرسال، والباقي بيتبعت زي ما هو */
+   
   function shrinkImage(file) {
     return new Promise(function (resolve, reject) {
       var small = file.size <= 260000;
@@ -7481,7 +7859,7 @@ body.share-public { background:#F2F6F4; }
     }).then(function (data) {
       if (data && data.message) {
         mergeMessages([data.message]);
-        /* نسخة على الجهاز فورًا، والشيت ناقل بس */
+         
         voiceStore(data.message.id, blob, mime, name);
         if (isImageMime(mime)) FILE_URLS[data.message.id] = URL.createObjectURL(blob);
         voicePersist();
@@ -7497,10 +7875,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     وضع المحرر: المرفقات بتتجمع هنا الأول، ومفيش أي حاجة بتتبعت
-     غير لما المستخدم يدوس إرسال — والتعليق بيتكتب في خانة الرسالة.
-     ============================================================ */
+  
+
 
   function pendingList() {
     if (!state.pending) state.pending = [];
@@ -7541,7 +7917,7 @@ body.share-public { background:#F2F6F4; }
   function removePending(i) {
     var items = pendingList();
     if (!items[i]) return;
-    try { URL.revokeObjectURL(items[i].url); } catch (e) { /* ignore */ }
+    try { URL.revokeObjectURL(items[i].url); } catch (e) {   }
     items.splice(i, 1);
     renderPending();
   }
@@ -7549,7 +7925,7 @@ body.share-public { background:#F2F6F4; }
   function clearPending() {
     var items = pendingList();
     for (var i = 0; i < items.length; i++) {
-      try { URL.revokeObjectURL(items[i].url); } catch (e) { /* ignore */ }
+      try { URL.revokeObjectURL(items[i].url); } catch (e) {   }
     }
     state.pending = [];
     renderPending();
@@ -7598,7 +7974,7 @@ body.share-public { background:#F2F6F4; }
       saveDraft();
       toast(sent === 1 ? 'اتبعت' : 'اتبعت ' + sent + ' مرفقات', 'ok');
     }).catch(function () {
-      /* uploadFile بيظهر الغلط بنفسه، وسايبين الباقي في المحرر */
+       
     }).then(function () {
       if (btn) btn.classList.remove('is-busy');
     });
@@ -7652,7 +8028,7 @@ body.share-public { background:#F2F6F4; }
       REC.stream = stream;
       REC.chunks = [];
       var mime = pickMime();
-      var opts = { audioBitsPerSecond: 24000 };   /* صوت كلام واضح وحجم صغير */
+      var opts = { audioBitsPerSecond: 24000 };    
       if (mime) opts.mimeType = mime;
       try { REC.recorder = new MediaRecorder(stream, opts); }
       catch (e) { REC.recorder = new MediaRecorder(stream); }
@@ -7671,8 +8047,8 @@ body.share-public { background:#F2F6F4; }
       REC.blob = null;
       REC.ms = 0;
       REC.playing = false;
-      if (REC.audio) { try { REC.audio.pause(); } catch (e) { /* ignore */ } REC.audio = null; }
-      if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } REC.url = ''; }
+      if (REC.audio) { try { REC.audio.pause(); } catch (e) {   } REC.audio = null; }
+      if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) {   } REC.url = ''; }
       REC.recorder.start();
       el('chatComposer').hidden = true;
       el('recBar').hidden = false;
@@ -7705,14 +8081,14 @@ body.share-public { background:#F2F6F4; }
     if (el('recTime')) el('recTime').textContent = '0:00';
   }
 
-  /* بعد ما التسجيل يخلص: بنعرضه للسماع قبل الإرسال، وبعدها إرسال أو إعادة تسجيل */
+   
   function resetRecUI() {
     REC.wantSend = false;
     REC.blob = null;
     REC.ms = 0;
     REC.playing = false;
-    if (REC.audio) { try { REC.audio.pause(); } catch (e) { /* ignore */ } REC.audio = null; }
-    if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } REC.url = ''; }
+    if (REC.audio) { try { REC.audio.pause(); } catch (e) {   } REC.audio = null; }
+    if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) {   } REC.url = ''; }
     cleanupRecording();
   }
 
@@ -7720,7 +8096,7 @@ body.share-public { background:#F2F6F4; }
     REC.blob = blob;
     REC.ms = ms;
     REC.playing = false;
-    if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) { /* ignore */ } }
+    if (REC.url) { try { URL.revokeObjectURL(REC.url); } catch (e) {   } }
     REC.url = URL.createObjectURL(blob);
     if (el('chatComposer')) el('chatComposer').hidden = true;
     if (el('recBar')) el('recBar').hidden = false;
@@ -7799,7 +8175,7 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* الصوت بيتحفظ على جهاز المستخدم في IndexedDB، والسيرفر ناقل بس */
+   
   var VDB_NAME = 'qs_voice', VDB_STORE = 'blobs', VDB_VER = 1;
 
   function vdbOpen() {
@@ -7840,7 +8216,7 @@ body.share-public { background:#F2F6F4; }
   }
 
   function voicePersist() {
-    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {   }
   }
 
   function sendVoice(blob, ms) {
@@ -7857,7 +8233,7 @@ body.share-public { background:#F2F6F4; }
     }).then(function (data) {
       if (data && data.message) {
         mergeMessages([data.message]);
-        /* نسخة على الجهاز فورًا، والسيرفر ناقل بس */
+         
         voiceStore(data.message.id, blob, blob.type);
         voicePersist();
       }
@@ -7880,8 +8256,8 @@ body.share-public { background:#F2F6F4; }
       '<a class="voice-dl" download="voice-' + esc(String(id).replace(/[^\w-]/g, '')) + '.webm" href="' + VOICE_URLS[id] + '">تحميل</a>';
   }
 
-  /* التشغيل من الجهاز الأول؛ لو التسجيل مش محفوظ هنا بعد، بنجيبه مرة واحدة
-     من السيرفر ونحفظه على الجهاز، وبعد كده بيشتغل من غير نت. */
+  
+
   function playVoice(id, holder) {
     if (!holder || holder.getAttribute('data-loaded') === '1') return;
     holder.setAttribute('data-loaded', '1');
@@ -7906,9 +8282,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     فورم إرسال تقرير العيوب
-     ============================================================ */
+  
+
 
   function fieldInput(field) {
     var id = 'rf_' + field.key;
@@ -8111,9 +8486,8 @@ body.share-public { background:#F2F6F4; }
   }
 
 
-  /* ============================================================
-     المرسل سابقًا
-     ============================================================ */
+  
+
 
   function ensureRows(force) {
     if (state.rowsLoaded && !force) return Promise.resolve();
@@ -8211,9 +8585,8 @@ body.share-public { background:#F2F6F4; }
   }
 
 
-  /* ============================================================
-     طلبات التسجيل
-     ============================================================ */
+  
+
 
   function loadPending() {
     return cached('pending', null, 'pending', function (data) {
@@ -8289,9 +8662,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     المستخدمين
-     ============================================================ */
+  
+
 
   function loadUsers() {
     return cached('users', null, 'users', function (data) {
@@ -8303,7 +8675,7 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* بند واحد لكل عنصر في الشريط الجانبي */
+   
   function attGroupOn(u) {
     var p = (u && u.perms) || {};
     return p.attendance !== false || p.submitted !== false || p.requests !== false;
@@ -8334,7 +8706,7 @@ body.share-public { background:#F2F6F4; }
     return parts.length ? parts.join(' + ') : 'ولا حاجة';
   }
 
-  /* قايمة المستخدمين: صف رفيع لكل حساب، وبيفتح على أدواته */
+   
   function permDdHtml(u) {
     return '<div class="perm-dd">' +
       '<button type="button" class="perm-btn" data-perm-menu="' + esc(u.id) + '"' +
@@ -8497,9 +8869,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     التعليقات
-     ============================================================ */
+  
+
 
   function renderComments() {
     var canManage = C.permissions(state.user.role).manageComments;
@@ -8534,9 +8905,8 @@ body.share-public { background:#F2F6F4; }
     });
   }
 
-  /* ============================================================
-     ربط الأحداث
-     ============================================================ */
+  
+
 
   function bindDraft() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-draft-del]'), function (btn) {
@@ -8649,7 +9019,7 @@ body.share-public { background:#F2F6F4; }
           playVoice(btn.getAttribute('data-voice'), btn.closest('.voice'));
         };
       });
-      /* تفويض على الحاوية: يشتغل حتى للرسايل اللي وصلت بعد الربط */
+       
       var chatBox = el('chatBody');
       if (chatBox) {
         chatBox.onclick = function (ev) {
@@ -8922,14 +9292,13 @@ body.share-public { background:#F2F6F4; }
     }
   }
 
-  /* ============================================================
-     السحب للتحديث + كشف نسخة جديدة
-     ============================================================ */
+  
+
 
   var PTR = {
-    threshold: 56,   /* المسافة اللي بعدها بيعمل تحديث */
+    threshold: 56,    
     max: 120,
-    resist: 0.55,    /* مقاومة السحب عشان الإحساس يبقى طبيعي */
+    resist: 0.55,     
     dist: 0,
     start: 0,
     active: false,
@@ -8940,7 +9309,7 @@ body.share-public { background:#F2F6F4; }
     return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
   }
 
-  /* الشات عنده صندوق بيسكرول لوحده، وباقي الشاشات الصفحة نفسها */
+   
   function viewScroller() {
     if (state.view === 'home') return el('chatBody');
     if (state.view === 'support') return el('supportBody');
@@ -8953,14 +9322,14 @@ body.share-public { background:#F2F6F4; }
     return pageScrollTop() <= 0;
   }
 
-  /* التحديث بالسحب بيبدأ من شريط فوق أو من عنوان الشاشة بس.
-     أي سحب جوه المحادثة أو الجدول بيسكرول عادي ومش بيحدّث حاجة. */
+  
+
   function inHeaderBand(node) {
     if (!node || !node.closest) return false;
     return !!node.closest('.topbar, .card-head, #view > .card > .card-head');
   }
 
-  /* لمسة جوه صندوق بيسكرول لوحده (جدول، قايمة محادثات، مودال، خانة كتابة): مانلمسوش */
+   
   function inNestedScroller(node) {
     return !!(node && node.closest && node.closest('.table-wrap, .thread-list, .modal, .sidebar, .chat-send, textarea, input'));
   }
@@ -9004,8 +9373,8 @@ body.share-public { background:#F2F6F4; }
     var modals = el('modalRoot');
     if (modals && modals.children.length) return;
     if (inNestedScroller(ev.target)) return;
-    /* في الشات: السحب من رأس الكارت (أو أي حاجة فوق المحادثة) بيحدّث
-       مهما كان مكانه في المحادثة — مش لازم يطلع لآخر فوق الأول. */
+    
+
     var inChatTop = !!(ev.target.closest && ev.target.closest('.chat-card') && !ev.target.closest('#chatBody'));
     if (!inHeaderBand(ev.target) && !inChatTop) { PTR.active = false; return; }
     if (!inChatTop && !atTop()) { PTR.active = false; return; }
@@ -9020,7 +9389,7 @@ body.share-public { background:#F2F6F4; }
     if (ev.touches.length !== 1) { PTR.active = false; ptrReset(); return; }
     var dy = ev.touches[0].clientY - PTR.start;
     if (dy <= 0 || (!PTR.inChatTop && !atTop())) { PTR.active = false; ptrReset(); return; }
-    if (dy < 8) return;                       /* منطقة ميتة: السكرول العادي مايتلخبطش */
+    if (dy < 8) return;                        
     if (ev.cancelable) ev.preventDefault();
     PTR.dist = Math.min(PTR.max, dy * PTR.resist);
     ptrPaint('pull');
@@ -9040,11 +9409,10 @@ body.share-public { background:#F2F6F4; }
     return new Promise(function (res) { setTimeout(res, left); });
   }
 
-  /* نفس اللي زرار «تحديث» في كل شاشة بيعمله */
+   
 
-  /* ============================================================
-     الشير — لينكات قراءة فقط
-     ============================================================ */
+  
+
 
   var SHARE_DESC = {
     'attendance-summary': 'إجماليات الحضور والغياب: أعداد لكل حالة، ولكل تيم، ولكل وظيفة — من غير أسماء ولا أرقام موظفين.',
@@ -9064,8 +9432,8 @@ body.share-public { background:#F2F6F4; }
       ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   }
 
-  /* لو التحميل فشل: الشاشة بتقول الخطأ بالإنجليزي وبتدي زرار Retry،
-     ومحاولة تانية لوحدها بعد شوية لو المشكلة كانت نت بطيء. */
+  
+
   function shareRetryLater(which) {
     var flag = which === 'send' ? 'sendRetried' : 'shareRetried';
     if (state[flag]) return;
@@ -9204,12 +9572,11 @@ function renderSendCard(s) {
 
       '<section class="send-card">' +
         '<div class="send-head"><span class="send-num">2</span><div><h2>Which day\'s data</h2><small>This decides the data inside every file</small></div></div>' +
-        '<div class="send-row"><div class="segmented">' +
-          '<button type="button" data-send-day="today" class="' + (day === 'today' ? 'is-active' : '') + '">Today</button>' +
-          '<button type="button" data-send-day="prev" class="' + (day === 'prev' ? 'is-active' : '') + '">Previous day</button>' +
-        '</div><span class="badge badge-ok">Today ' + esc(sendShortDate(s.today)) + ' · Previous ' + esc(sendShortDate(s.prev)) + '</span></div>' +
+        '<div class=\"send-row\"><label class=\"send-day-pick\" for=\"send-day\">' +
+          '<input type=\"date\" id=\"send-day\" value=\"' + sendDayIso() + '\" max=\"' + localIso(0) + '\">' +
+        '</label><span class=\"badge badge-ok\">Today ' + esc(sendShortDate(s.today)) + ' · Previous ' + esc(sendShortDate(s.prev)) + '</span></div>' +
         (state.sendWarn === 'nodata'
-          ? '<div class="send-warn"><p><strong>No attendance data for ' + esc(sendShortDate(day === 'prev' ? s.prev : s.today)) + '.</strong> Nothing was sent. Send the previous day instead?</p>' +
+          ? '<div class="send-warn"><p><strong>No attendance data for ' + esc(pickDayLabel()) + '.</strong> Nothing was sent. Send the previous day instead?</p>' +
             '<div class="send-actions"><button type="button" class="btn btn-primary" data-send-prev>Send previous day</button>' +
             '<button type="button" class="btn btn-ghost" data-send-warn-close>Cancel</button></div></div>'
           : '') +
@@ -9304,6 +9671,37 @@ function renderSendCard(s) {
     '</section>';
   }
 
+  function loadMailState() {
+    return api('mailState').then(function (res) {
+      var d = (res && res.data) ? res.data : (res || {});
+      state.mailOn = d.on === true || d.mailOn === true || d.enabled === true || d.mailEnabled === true;
+      if (d.recipients) state.mailRecipients = d.recipients;
+      state.mailLoaded = true;
+      if (state.view === 'share') render();
+    }).catch(function (err) {
+      state.mailLoaded = true;
+      if (err && err.code === 'FORBIDDEN') return;
+      if (err && err.message) toast(err.message, 'err');
+    });
+  }
+
+  function localIso(offsetDays) {
+    var d = new Date();
+    d.setDate(d.getDate() + (offsetDays || 0));
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  function pickDayLabel(iso) {
+    var p = String(iso || sendDayIso()).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso || '');
+  }
+  function sendDayIso() {
+    var max = localIso(0);
+    if (!state.sendDayIso) state.sendDayIso = localIso(-1);
+    if (state.sendDayIso > max) state.sendDayIso = max;
+    return state.sendDayIso;
+  }
+
   function renderShare() {
     if (state.mailLoaded !== true) { state.mailLoaded = true; loadMailState(); }
     var mailOn = state.mailOn === true;
@@ -9318,6 +9716,12 @@ function renderSendCard(s) {
 
 
   function bindShare() {
+    var dayInput = document.getElementById('send-day');
+    if (dayInput) {
+      dayInput.onchange = function () {
+        state.sendDayIso = this.value || localIso(-1);
+      };
+    }
     var view = el('view');
     if (!view) return;
 
@@ -9434,7 +9838,9 @@ function renderSendCard(s) {
 
       if (t.hasAttribute('data-send-now')) {
         if (state.sendBusy) return;
-        var day = state.sendDay === 'prev' ? 'prev' : 'today';
+        var dayEl = document.getElementById('send-day');
+              var day = (dayEl && dayEl.value) ? dayEl.value : sendDayIso();
+              if (dayEl && dayEl.value) state.sendDayIso = dayEl.value;
         state.sendBusy = true;
         state.sendSaved = false;
         render();
@@ -9626,7 +10032,7 @@ function renderSendCard(s) {
     else if (state.view === 'home') p = loadMessages(false);
     else if (state.view === 'support') p = loadSupport(false);
     else if (state.view === 'attendance') {
-      /* الفورم بيترسم فورًا، والبيانات بتتحدّث في الخلفية */
+       
       p = startAttendanceView(true);
     }
     else if (state.view === 'submitted') p = loadAttendance();
@@ -9676,9 +10082,8 @@ function renderSendCard(s) {
     document.addEventListener('touchcancel', function () { PTR.active = false; ptrReset(); }, { passive: true });
   }
 
-  /* ============================================================
-     القائمة والوضع الليلي
-     ============================================================ */
+  
+
 
   function openSidebar() {
     el('sidebar').classList.add('is-open');
@@ -9694,12 +10099,11 @@ function renderSendCard(s) {
 
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    try { localStorage.setItem(STORE.theme, theme); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORE.theme, theme); } catch (e) {   }
   }
 
-  /* ============================================================
-     التشغيل
-     ============================================================ */
+  
+
 
   function wireShell() {
     document.addEventListener('visibilitychange', function () {
@@ -9713,7 +10117,7 @@ function renderSendCard(s) {
       var btn = ev.target.closest ? ev.target.closest('[data-view]') : null;
       if (btn) { closeSidebar(); go(btn.getAttribute('data-view')); }
     });
-    /* تابات الشاشة جوه #view، فمستمع على المستند مش على القايمة الجانبية */
+     
     document.addEventListener('click', function (ev) {
       if (!ev.target || !ev.target.closest) return;
       var tabBtn = ev.target.closest('[data-tab-view]');
@@ -9731,7 +10135,7 @@ function renderSendCard(s) {
       if (hit) { ev.preventDefault(); openProfile(hit.getAttribute('data-profile')); }
     });
     el('logoutBtn').onclick = function () {
-      api('logout').catch(function () { /* بنطلع برضه */ }).then(function () {
+      api('logout').catch(function () {   }).then(function () {
         signOut(false);
         toast('تم تسجيل الخروج', 'ok');
       });
@@ -9776,10 +10180,8 @@ function renderSendCard(s) {
     }
   }
 
-  /* ============================================================
-     شاشة البداية: بتفضل ظاهرة لحد ما أول شاشة تترسم فعلًا.
-     أي غلط قبل كده بيطلع كارت خطأ عربي بدل شاشة بيضا.
-     ============================================================ */
+  
+
 
   var BOOT = { ready: false, timer: null, failed: false };
 
@@ -9789,14 +10191,14 @@ function renderSendCard(s) {
     if (BOOT.timer) { clearTimeout(BOOT.timer); BOOT.timer = null; }
     var boot = el('boot');
     if (boot) boot.hidden = true;
-    /* إشارة للتطبيق إن الصفحة جاهزة، مش مجرد إن الـ HTML وصل */
+     
     try {
       if (window.QSBridge && typeof window.QSBridge.pageReady === 'function') window.QSBridge.pageReady();
-    } catch (e) { /* ignore */ }
+    } catch (e) {   }
   }
 
   function bootFail(message) {
-    if (BOOT.ready) return;          /* بعد ما التطبيق قام، مانكسرش الشاشة */
+    if (BOOT.ready) return;           
     if (BOOT.failed) return;
     BOOT.failed = true;
     if (BOOT.timer) { clearTimeout(BOOT.timer); BOOT.timer = null; }
@@ -9839,6 +10241,7 @@ function renderSendCard(s) {
     wireShell();
     ptrInit();
     registerShell();
+    verCheck();
     watchNetwork();
 
     var hadSession = loadSession();
@@ -9871,7 +10274,7 @@ function renderSendCard(s) {
     boot();
   }
 
-  /* للاختبار المحلي */
+   
   window.App = {
     state: state,
     build: BUILD,
