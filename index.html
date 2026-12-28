@@ -2655,7 +2655,7 @@ body.share-public { background:#F2F6F4; }
 
   
 
-  var BUILD = '2.9.140';
+  var BUILD = '2.9.141';
 
    
   var MIC_UI = true;
@@ -5977,6 +5977,7 @@ body.share-public { background:#F2F6F4; }
 
 
 
+
    
   var AN_COLORS = {
     'authorized': '#2E7D5B', 'unauthorized': '#B03A2E', 'sick': '#C08A2E',
@@ -5986,6 +5987,7 @@ body.share-public { background:#F2F6F4; }
   var AN_ORDER = ['Authorized', 'Unauthorized', 'Sick', '2nd Shift', '1st Shift', 'Line Stopagge', '3rd Shift'];
   var AN_POS_COLORS = ['#0f9d76', '#2E90FA', '#F79009', '#98A2B3'];
   var anTriedAt = 0;
+  var anTimer = null;
 
   function anColor(st) {
     var k = String(st || '').trim().toLowerCase();
@@ -6109,13 +6111,19 @@ body.share-public { background:#F2F6F4; }
   function renderAnalysis() {
     anRangeInit();
     if (!analysisEnsureData()) {
-      var busy = state.attBulkBusy || !anTriedAt;
-      return '<section class="att-wrap"><section class="card">' +
-        (busy ? loadingBlock('جاري تحميل بيانات التحليل…')
-          : '<div class="an-empty">مفيش نسخة داتا على الجهاز' +
-            (state.attBulkErr ? ' — ' + esc(state.attBulkErr) : '') +
-            '<div style="margin-top:10px"><button type="button" class="btn btn-primary" data-an-refresh>حاول تاني</button></div>') +
-        '</section></section>';
+      var filter0 = '<section class="card an-filter">' +
+        '<div class="an-frow">' +
+          '<label class="an-f"><span>من</span><input type="date" data-an-from value="' + esc(state.anFrom) + '"></label>' +
+          '<label class="an-f"><span>إلى</span><input type="date" data-an-to value="' + esc(state.anTo) + '"></label>' +
+        '</div></section>';
+      var waitCard = '<section class="card">' +
+        '<div class="an-wait-t" data-an-wait>بيانات الجهاز بتنزل… 00:00</div>' +
+        '<div class="an-wait-s">التحليل بيتحسب من نسخة الداتا اللي على الجهاز، وحجمها حوالي 1.5 ميجا. أول مرة بس — بعد كده الصفحة بتفتح فورًا من الكاش.</div>' +
+        (state.attBulkErr ? '<div class="an-wait-e">التحميل فشل: ' + esc(state.attBulkErr) + '</div>' : '') +
+        '<div style="margin-top:10px"><button type="button" class="btn btn-primary" data-an-refresh' +
+          (state.attBulkErr ? '' : ' hidden data-an-retry') + '>حاول تاني</button></div>' +
+      '</section>';
+      return '<section class="att-wrap">' + filter0 + waitCard + '</section>';
     }
     var a = anAgg();
     var at = state.attBulkAt ? new Date(state.attBulkAt) : null;
@@ -6243,6 +6251,20 @@ body.share-public { background:#F2F6F4; }
     return '<section class="att-wrap">' + filter + donut + teamCard + tpCard + posCard + tblCard + casesCard + '</section>';
   }
   function bindAnalysis() {
+    if (anTimer) { clearInterval(anTimer); anTimer = null; }
+    var waitEl = document.querySelector('[data-an-wait]');
+    if (waitEl) {
+      var t0 = Date.now();
+      anTimer = setInterval(function () {
+        if (!document.querySelector('[data-an-wait]')) { clearInterval(anTimer); anTimer = null; return; }
+        var sec = Math.round((Date.now() - t0) / 1000);
+        waitEl.textContent = 'بيانات الجهاز بتنزل… ' + ('0' + Math.floor(sec / 60)).slice(-2) + ':' + ('0' + (sec % 60)).slice(-2);
+        if (sec >= 20) {
+          var rb = document.querySelector('[data-an-retry]');
+          if (rb) rb.hidden = false;
+        }
+      }, 1000);
+    }
     var f = document.querySelector('[data-an-from]');
     var t = document.querySelector('[data-an-to]');
     if (f) f.onchange = function () {
