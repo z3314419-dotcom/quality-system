@@ -1453,6 +1453,14 @@ table.emp-table th { white-space: nowrap; }
   display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out;
 }
 .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+.lightbox .lb-close {
+  position: fixed; top: 14px; inset-inline-end: 14px; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff;
+  font-size: 20px; line-height: 1; cursor: pointer; z-index: 131;
+}
+.lightbox .lb-close:active { background: rgba(255,255,255,.3); }
+/* 2.9.153 — الضغط على صورة الحساب في قايمة المستخدمين يفتحها بالحجم الكامل */
+.u-head .avatar.has-photo { cursor: zoom-in; }
 
  
 .pf-av-tap { display: inline-flex; cursor: zoom-in; }
@@ -2661,7 +2669,7 @@ body.share-public { background:#F2F6F4; }
 
   
 
-  var BUILD = '2.9.152';
+  var BUILD = '2.9.153';
 
    var EMP_COLUMNS = ['TEAM', 'Month', 'Date', 'ID LEADER', 'DATE SENT', 'Name', 'ID', 'Status', 'Comment'];
 
@@ -2899,7 +2907,7 @@ body.share-public { background:#F2F6F4; }
   function avatarHtml(employeeId, name, extra) {
     var key = String(employeeId || '');
     var src = key ? state.avatars[key] : '';
-    var cls = 'avatar' + (extra ? ' ' + extra : '');
+    var cls = 'avatar' + (src ? ' has-photo' : '') + (extra ? ' ' + extra : '');
     if (src) return '<span class="' + cls + '" data-avatar="' + esc(key) + '"><img src="' + src + '" alt=""></span>';
     if (key && !state.avatarTried[key]) loadAvatar(key);
     return '<span class="' + cls + '" data-avatar="' + esc(key) + '">' + esc(C.initials(name || '')) + '</span>';
@@ -2919,6 +2927,7 @@ body.share-public { background:#F2F6F4; }
     if (!src) return;
     Array.prototype.forEach.call(document.querySelectorAll('[data-avatar="' + employeeId + '"]'), function (node) {
       node.innerHTML = '<img src="' + src + '" alt="">';
+      node.classList.add('has-photo');
     });
   }
 
@@ -3004,6 +3013,7 @@ body.share-public { background:#F2F6F4; }
     root.innerHTML =
       '<div class="lightbox" data-profile-close="1">' +
         '<img src="' + src + '" alt="">' +
+        '<button type="button" class="lb-close" data-profile-close="1" aria-label="إغلاق">✕</button>' +
       '</div>';
   }
 
@@ -9683,7 +9693,16 @@ body.share-public { background:#F2F6F4; }
 
     if (state.view === 'users') {
       Array.prototype.forEach.call(document.querySelectorAll('[data-u-open]'), function (btn) {
-        btn.onclick = function () {
+        btn.onclick = function (ev) {
+          /* 2.9.153: الضغط على صورة الحساب يفتحها بالحجم الكامل بدل ما يفتح الصف */
+          var av = (ev && ev.target && ev.target.closest) ? ev.target.closest('[data-avatar]') : null;
+          if (av) {
+            ev.preventDefault();
+            var eid = av.getAttribute('data-avatar');
+            if (state.avatars[eid]) openPhotoFull(eid);
+            else toast('مفيش صورة على الحساب', 'err');
+            return;
+          }
           var id = btn.getAttribute('data-u-open');
           state.openUser = state.openUser === id ? null : id;
           state.openPermMenu = null;
